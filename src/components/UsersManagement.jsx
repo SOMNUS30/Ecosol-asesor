@@ -1,0 +1,1016 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { 
+  Users, 
+  UserPlus, 
+  Phone, 
+  Mail, 
+  Edit2, 
+  Trash2, 
+  Search, 
+  Check, 
+  X, 
+  Camera, 
+  Upload, 
+  ShieldCheck, 
+  ShieldOff, 
+  UserCheck, 
+  UserX, 
+  AlertTriangle,
+  TrendingUp,
+  DollarSign,
+  CheckCircle2,
+  Lock,
+  Unlock
+} from 'lucide-react';
+
+export default function UsersManagement({ 
+  users, 
+  leads, 
+  onSaveUser, 
+  onUpdateUser, 
+  onDeleteUser 
+}) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [accessConfirmUser, setAccessConfirmUser] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    role: 'asesor',
+    active: true,
+    photo: ''
+  });
+
+  const presetPhotos = [
+    { label: 'Hombre 1', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80' },
+    { label: 'Mujer 1', url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80' },
+    { label: 'Hombre 2', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80' },
+    { label: 'Mujer 2', url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80' }
+  ];
+
+  // Close modals on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (accessConfirmUser) setAccessConfirmUser(null);
+        else if (isModalOpen) setIsModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen, accessConfirmUser]);
+
+  const openNewModal = () => {
+    setEditingUser(null);
+    setFormData({
+      name: '',
+      email: '',
+      phone: '+51 ',
+      role: 'asesor',
+      active: true,
+      photo: ''
+    });
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (user) => {
+    setEditingUser(user);
+    setFormData({
+      name: user.name,
+      email: user.email,
+      phone: user.phone || '+51 ',
+      role: user.role,
+      active: user.active,
+      photo: user.photo || ''
+    });
+    setIsModalOpen(true);
+  };
+
+  const handlePhotoFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2.5 * 1024 * 1024) {
+      alert('La foto seleccionada supera los 2.5MB. Por favor selecciona una imagen más ligera.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setFormData(prev => ({
+        ...prev,
+        photo: event.target.result
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemovePhoto = () => {
+    setFormData(prev => ({ ...prev, photo: '' }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.email.trim()) {
+      alert('Por favor completa el nombre y correo electrónico.');
+      return;
+    }
+
+    if (editingUser) {
+      onUpdateUser(editingUser.id, formData);
+    } else {
+      onSaveUser(formData);
+    }
+    setIsModalOpen(false);
+  };
+
+  const handleToggleAccess = (user) => {
+    if (user.id === 'usr-1' && user.active) {
+      alert('No se puede revocar el acceso a la cuenta principal de Administrador.');
+      return;
+    }
+
+    if (user.active) {
+      setAccessConfirmUser(user);
+    } else {
+      onUpdateUser(user.id, { active: true });
+    }
+  };
+
+  const confirmRevokeAccess = () => {
+    if (accessConfirmUser) {
+      onUpdateUser(accessConfirmUser.id, { active: false });
+      setAccessConfirmUser(null);
+    }
+  };
+
+  const getUserStats = (userId) => {
+    const userLeads = leads.filter(l => l.advisorId === userId);
+    const total = userLeads.length;
+    const cerrados = userLeads.filter(l => l.status === 'cerrado').length;
+    const separados = userLeads.filter(l => l.status === 'separado').length;
+    const enGestion = userLeads.filter(l => l.status === 'en_gestion').length;
+    const totalFacturado = userLeads
+      .filter(l => l.status === 'cerrado')
+      .reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
+    const conversionRate = total > 0 ? Math.round((cerrados / total) * 100) : 0;
+
+    return { total, cerrados, separados, enGestion, totalFacturado, conversionRate };
+  };
+
+  // Global metrics for header cards
+  const totalUsersCount = users.length;
+  const activeAdvisorsCount = users.filter(u => u.role === 'asesor' && u.active).length;
+  const revokedAccessCount = users.filter(u => !u.active).length;
+  const totalClosedLots = leads.filter(l => l.status === 'cerrado').length;
+  const totalBilled = leads
+    .filter(l => l.status === 'cerrado')
+    .reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
+
+  const filteredUsers = users.filter(u => {
+    const matchesSearch = u.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (u.phone && u.phone.includes(searchTerm));
+    const matchesRole = roleFilter === 'all' || u.role === roleFilter;
+    return matchesSearch && matchesRole;
+  });
+
+  return (
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      
+      {/* 1. Header KPI Cards */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: '16px'
+      }}>
+        {/* Card 1: Total Equipo */}
+        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{
+            width: '42px',
+            height: '42px',
+            borderRadius: '10px',
+            background: 'var(--primary-light)',
+            color: 'var(--primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}>
+            <Users size={20} strokeWidth={2.2} />
+          </div>
+          <div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Total Equipo
+            </div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.15 }}>
+              {totalUsersCount}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Admin y Asesores de Ventas
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Asesores Activos */}
+        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{
+            width: '42px',
+            height: '42px',
+            borderRadius: '10px',
+            background: 'rgba(16, 185, 129, 0.1)',
+            color: '#059669',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}>
+            <UserCheck size={20} strokeWidth={2.2} />
+          </div>
+          <div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Asesores Activos
+            </div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#059669', lineHeight: 1.15 }}>
+              {activeAdvisorsCount}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Habilitados para recibir prospectos
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Accesos Revocados */}
+        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{
+            width: '42px',
+            height: '42px',
+            borderRadius: '10px',
+            background: revokedAccessCount > 0 ? 'rgba(239, 68, 68, 0.1)' : 'var(--bg-main)',
+            color: revokedAccessCount > 0 ? '#dc2626' : 'var(--slate-500)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}>
+            <ShieldOff size={20} strokeWidth={2.2} />
+          </div>
+          <div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Accesos Revocados
+            </div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: revokedAccessCount > 0 ? '#dc2626' : 'var(--text-main)', lineHeight: 1.15 }}>
+              {revokedAccessCount}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {revokedAccessCount > 0 ? 'Sin ingreso al sistema' : 'Todos con acceso activo'}
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Total Lotes Cerrados */}
+        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{
+            width: '42px',
+            height: '42px',
+            borderRadius: '10px',
+            background: 'rgba(245, 158, 11, 0.1)',
+            color: '#b45309',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}>
+            <TrendingUp size={20} strokeWidth={2.2} />
+          </div>
+          <div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Ventas Totales
+            </div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.15 }}>
+              {totalClosedLots} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>lotes</span>
+            </div>
+            <div style={{ fontSize: '0.72rem', color: '#059669', fontWeight: 700, marginTop: '2px' }}>
+              S/. {totalBilled.toLocaleString()} facturados
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Main Content Card with Table and Toolbar */}
+      <div className="clean-card" style={{ overflow: 'hidden' }}>
+        
+        {/* Card Header & Controls Toolbar */}
+        <div style={{
+          padding: '16px 20px',
+          borderBottom: '1px solid var(--border-color)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '14px',
+          background: '#ffffff'
+        }}>
+          <div>
+            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+              Directorio de Usuarios y Asesores
+            </h3>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+              Administra fotos de perfil, credenciales, roles y permisos de acceso al CRM
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {/* Search */}
+            <div style={{ position: 'relative', width: '260px' }}>
+              <input
+                type="text"
+                placeholder="Buscar por nombre, correo..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="form-input"
+                style={{ paddingLeft: '32px', fontSize: '0.82rem', height: '36px' }}
+              />
+              <Search size={14} color="var(--slate-400)" style={{ position: 'absolute', left: '10px', top: '11px' }} />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm('')}
+                  style={{
+                    position: 'absolute',
+                    right: '8px',
+                    top: '9px',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--slate-400)'
+                  }}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            {/* Role Filter */}
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="form-select"
+              style={{ width: 'auto', fontSize: '0.82rem', height: '36px', padding: '0 10px' }}
+            >
+              <option value="all">Todos los Roles</option>
+              <option value="asesor">Solo Asesores</option>
+              <option value="admin">Solo Administradores</option>
+            </select>
+
+            {/* New User Button */}
+            <button
+              onClick={openNewModal}
+              className="btn btn-primary"
+              style={{ height: '36px', padding: '0 14px', fontSize: '0.82rem', gap: '6px' }}
+            >
+              <UserPlus size={15} />
+              <span>Nuevo Usuario</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Table View */}
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
+            <thead>
+              <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <th style={{ padding: '12px 18px' }}>Foto & Asesor</th>
+                <th style={{ padding: '12px 14px' }}>Rol</th>
+                <th style={{ padding: '12px 14px' }}>Contacto WhatsApp</th>
+                <th style={{ padding: '12px 14px' }}>Acceso al CRM</th>
+                <th style={{ padding: '12px 14px' }}>Cartera Asignada</th>
+                <th style={{ padding: '12px 14px' }}>Ventas Cerradas</th>
+                <th style={{ padding: '12px 14px' }}>Facturación Lotes</th>
+                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Gestión de Acceso & Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={8} style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--slate-400)' }}>
+                    No se encontraron usuarios que coincidan con la búsqueda.
+                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map(user => {
+                  const stats = getUserStats(user.id);
+                  const isAdvisor = user.role === 'asesor';
+
+                  return (
+                    <tr
+                      key={user.id}
+                      style={{
+                        borderBottom: '1px solid var(--border-color)',
+                        transition: 'background 0.12s ease',
+                        background: user.active ? '#ffffff' : '#fafafa',
+                        opacity: user.active ? 1 : 0.72
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = 'var(--slate-50)'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = user.active ? '#ffffff' : '#fafafa'}
+                    >
+                      {/* User Name & Avatar Photo */}
+                      <td style={{ padding: '14px 18px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <div style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '10px',
+                            background: user.avatarColor || 'var(--primary)',
+                            color: '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 700,
+                            fontSize: '0.85rem',
+                            overflow: 'hidden',
+                            flexShrink: 0,
+                            boxShadow: 'var(--shadow-xs)',
+                            border: '1px solid var(--border-color)'
+                          }}>
+                            {user.photo ? (
+                              <img
+                                src={user.photo}
+                                alt={user.name}
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              />
+                            ) : (
+                              user.name.charAt(0)
+                            )}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <span>{user.name}</span>
+                              {!user.active && (
+                                <span style={{ fontSize: '0.68rem', color: '#dc2626', fontWeight: 600 }}>
+                                  (Sin acceso)
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)' }}>
+                              {user.email}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Role */}
+                      <td style={{ padding: '14px 14px' }}>
+                        <span className={`badge ${user.role === 'admin' ? 'badge-admin' : 'badge-asesor'}`}>
+                          {user.role === 'admin' ? 'Administrador' : 'Asesor de Ventas'}
+                        </span>
+                      </td>
+
+                      {/* Contact */}
+                      <td style={{ padding: '14px 14px' }}>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--slate-700)', fontFamily: 'monospace' }}>
+                          {user.phone || 'Sin teléfono'}
+                        </div>
+                      </td>
+
+                      {/* Access Status Indicator */}
+                      <td style={{ padding: '14px 14px' }}>
+                        {user.active ? (
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            fontSize: '0.74rem',
+                            color: '#059669',
+                            fontWeight: 700,
+                            background: '#ecfdf5',
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            border: '1px solid #a7f3d0'
+                          }}>
+                            <CheckCircle2 size={12} strokeWidth={2.4} />
+                            <span>Habilitado</span>
+                          </span>
+                        ) : (
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            fontSize: '0.74rem',
+                            color: '#dc2626',
+                            fontWeight: 700,
+                            background: '#fef2f2',
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            border: '1px solid #fecaca'
+                          }}>
+                            <ShieldOff size={12} strokeWidth={2.4} />
+                            <span>Acceso Revocado</span>
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Leads Count */}
+                      <td style={{ padding: '14px 14px' }}>
+                        {isAdvisor ? (
+                          <div>
+                            <span style={{ fontWeight: 700, color: 'var(--slate-800)' }}>{stats.total}</span>
+                            <span style={{ fontSize: '0.72rem', color: 'var(--slate-400)', marginLeft: '4px' }}>
+                              ({stats.enGestion} activos)
+                            </span>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>Gestor general</span>
+                        )}
+                      </td>
+
+                      {/* Closed Sales */}
+                      <td style={{ padding: '14px 14px' }}>
+                        {isAdvisor ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span style={{ fontWeight: 700, color: stats.cerrados > 0 ? '#166534' : 'var(--slate-600)' }}>
+                              {stats.cerrados} lotes
+                            </span>
+                            {stats.separados > 0 && (
+                              <span style={{ fontSize: '0.7rem', color: '#7e22ce', background: '#faf5ff', padding: '1px 5px', borderRadius: '4px' }}>
+                                +{stats.separados} sep.
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>-</span>
+                        )}
+                      </td>
+
+                      {/* Total Billed */}
+                      <td style={{ padding: '14px 14px' }}>
+                        {isAdvisor ? (
+                          <span style={{ fontWeight: 700, color: stats.totalFacturado > 0 ? 'var(--primary)' : 'var(--slate-400)' }}>
+                            S/. {stats.totalFacturado.toLocaleString()}
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>-</span>
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td style={{ padding: '14px 18px', textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          
+                          {/* Toggle Access Button (Advisors only) */}
+                          {user.id !== 'usr-1' && (
+                            <button
+                              onClick={() => handleToggleAccess(user)}
+                              className={`btn btn-sm ${user.active ? 'btn-secondary' : 'btn-primary'}`}
+                              title={user.active ? 'Suspender credenciales de ingreso' : 'Restaurar acceso al CRM'}
+                              style={{
+                                padding: '4px 10px',
+                                fontSize: '0.74rem',
+                                color: user.active ? '#dc2626' : '#ffffff',
+                                borderColor: user.active ? '#fca5a5' : undefined,
+                                background: user.active ? '#ffffff' : '#16a34a'
+                              }}
+                            >
+                              {user.active ? (
+                                <>
+                                  <Lock size={12} />
+                                  <span>Quitar Acceso</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Unlock size={12} />
+                                  <span>Restaurar Acceso</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+
+                          {/* Edit Button */}
+                          <button
+                            onClick={() => openEditModal(user)}
+                            className="btn btn-secondary btn-sm"
+                            title="Editar datos y foto de usuario"
+                            style={{ padding: '5px 8px' }}
+                          >
+                            <Edit2 size={13} />
+                          </button>
+
+                          {/* Delete Button (Only for other users) */}
+                          {user.id !== 'usr-1' && (
+                            <button
+                              onClick={() => {
+                                if (confirm(`¿Eliminar definitivamente el usuario ${user.name}?`)) onDeleteUser(user.id);
+                              }}
+                              className="btn btn-secondary btn-sm"
+                              title="Eliminar usuario definitivamente"
+                              style={{ padding: '5px 8px', color: '#b91c1c' }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 3. MODAL DE CREACIÓN / EDICIÓN DE USUARIO (PORTAL A DOCUMENT.BODY) */}
+      {isModalOpen && createPortal(
+        <div 
+          className="modal-overlay" 
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsModalOpen(false);
+          }}
+        >
+          <div 
+            className="modal-card" 
+            style={{ maxWidth: '500px', width: '100%', margin: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="modal-header">
+              <div>
+                <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+                  {editingUser ? 'Editar Perfil y Acceso de Usuario' : 'Crear Nuevo Usuario / Asesor'}
+                </h2>
+                <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                  {editingUser ? 'Actualiza la foto de perfil, credenciales y permisos' : 'Registra un asesor inmobiliario con su foto y acceso al sistema'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="btn btn-secondary btn-sm"
+                style={{ borderRadius: '50%', width: '30px', height: '30px', padding: 0 }}
+                title="Cerrar modal"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxHeight: 'calc(80vh - 120px)', overflowY: 'auto' }}>
+                
+                {/* 1. SECCIÓN DE SUBIDA DE FOTO */}
+                <div style={{
+                  background: 'var(--slate-50)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: '10px',
+                  padding: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '16px'
+                }}>
+                  {/* Photo Preview */}
+                  <div style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '12px',
+                    background: 'var(--slate-200)',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '2px solid #ffffff',
+                    boxShadow: 'var(--shadow-sm)',
+                    flexShrink: 0,
+                    position: 'relative'
+                  }}>
+                    {formData.photo ? (
+                      <img
+                        src={formData.photo}
+                        alt="Foto de perfil"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <Camera size={24} color="var(--slate-400)" />
+                    )}
+                  </div>
+
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '3px' }}>
+                      Foto de Perfil
+                    </div>
+                    <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '0 0 8px 0' }}>
+                      JPG o PNG (máximo 2.5MB). Aparecerá en el CRM y WhatsApp.
+                    </p>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        accept="image/*"
+                        onChange={handlePhotoFileChange}
+                        style={{ display: 'none' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '0.75rem', padding: '5px 10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                      >
+                        <Upload size={13} />
+                        <span>Subir Foto</span>
+                      </button>
+
+                      {formData.photo && (
+                        <button
+                          type="button"
+                          onClick={handleRemovePhoto}
+                          className="btn btn-secondary btn-sm"
+                          style={{ fontSize: '0.75rem', padding: '5px 8px', color: '#dc2626' }}
+                        >
+                          Quitar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Preset Avatars for quick pick */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 4px' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--slate-500)', fontWeight: 600 }}>
+                    O elige un avatar sugerido:
+                  </span>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    {presetPhotos.map((preset, idx) => (
+                      <img
+                        key={idx}
+                        src={preset.url}
+                        alt={preset.label}
+                        title={preset.label}
+                        onClick={() => setFormData({ ...formData, photo: preset.url })}
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '6px',
+                          objectFit: 'cover',
+                          cursor: 'pointer',
+                          border: formData.photo === preset.url ? '2px solid var(--primary)' : '1px solid var(--border-color)',
+                          transform: formData.photo === preset.url ? 'scale(1.1)' : 'scale(1)',
+                          transition: 'transform 0.1s ease'
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Datos del Usuario */}
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label">Nombre Completo *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="ej: Rodrigo Salazar"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Correo Electrónico (Login) *</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="ej: rodrigo@ecosol.pe"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="form-input"
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Teléfono WhatsApp *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="+51 987 654 321"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="form-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label">Rol del Usuario *</label>
+                  <select
+                    value={formData.role}
+                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                    className="form-select"
+                  >
+                    <option value="asesor">Asesor Comercial (Gestión de sus prospectos)</option>
+                    <option value="admin">Administrador General (Acceso completo)</option>
+                  </select>
+                </div>
+
+                {/* 2. CONTROL DE ACCESO AL SISTEMA */}
+                <div style={{
+                  background: formData.active ? '#f0fdf4' : '#fef2f2',
+                  border: `1px solid ${formData.active ? '#bbf7d0' : '#fca5a5'}`,
+                  borderRadius: '8px',
+                  padding: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px'
+                }}>
+                  <div>
+                    <div style={{
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      color: formData.active ? '#166534' : '#991b1b',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px'
+                    }}>
+                      {formData.active ? <ShieldCheck size={14} /> : <ShieldOff size={14} />}
+                      <span>{formData.active ? 'Acceso al CRM: HABILITADO' : 'Acceso al CRM: REVOCADO'}</span>
+                    </div>
+                    <p style={{ fontSize: '0.74rem', color: formData.active ? '#15803d' : '#b91c1c', margin: '2px 0 0 0' }}>
+                      {formData.active 
+                        ? 'El asesor puede iniciar sesión y recibir nuevos prospectos asignados.'
+                        : 'El asesor no podrá ingresar al CRM ni se le asignarán prospectos.'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, active: !formData.active })}
+                    className="btn btn-sm"
+                    style={{
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      background: formData.active ? '#dc2626' : '#16a34a',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '6px 12px',
+                      borderRadius: '6px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {formData.active ? 'Quitar Acceso' : 'Habilitar Acceso'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="btn btn-secondary"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                >
+                  <Check size={15} />
+                  <span>{editingUser ? 'Guardar Cambios' : 'Crear Usuario'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* 4. MODAL DE CONFIRMACIÓN PARA QUITAR ACCESO (PORTAL A DOCUMENT.BODY) */}
+      {accessConfirmUser && createPortal(
+        <div 
+          className="modal-overlay" 
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAccessConfirmUser(null);
+          }}
+        >
+          <div 
+            className="modal-card" 
+            style={{ maxWidth: '440px', width: '100%', margin: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  background: '#fef2f2',
+                  color: '#dc2626',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}>
+                  <ShieldOff size={18} strokeWidth={2.4} />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+                    ¿Quitar acceso a este asesor?
+                  </h2>
+                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
+                    Suspenderá sus credenciales de entrada
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAccessConfirmUser(null)}
+                className="btn btn-secondary btn-sm"
+                style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{
+                background: 'var(--slate-50)',
+                border: '1px solid var(--border-color)',
+                borderRadius: '8px',
+                padding: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px'
+              }}>
+                <div style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '8px',
+                  background: accessConfirmUser.avatarColor || 'var(--primary)',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  overflow: 'hidden'
+                }}>
+                  {accessConfirmUser.photo ? (
+                    <img src={accessConfirmUser.photo} alt={accessConfirmUser.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    accessConfirmUser.name.charAt(0)
+                  )}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{accessConfirmUser.name}</div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--slate-500)' }}>{accessConfirmUser.email}</div>
+                </div>
+              </div>
+
+              <p style={{ fontSize: '0.82rem', color: 'var(--slate-600)', margin: 0, lineHeight: 1.45 }}>
+                Al quitar el acceso, <strong>{accessConfirmUser.name}</strong> no podrá ingresar al CRM y quedará excluido del reparto de nuevos prospectos. Sus clientes y ventas existentes se mantendrán intactos.
+              </p>
+            </div>
+
+            <div className="modal-footer" style={{ justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setAccessConfirmUser(null)}
+                className="btn btn-secondary"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmRevokeAccess}
+                style={{
+                  background: '#dc2626',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '8px 16px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer'
+                }}
+              >
+                <UserX size={15} />
+                <span>Confirmar y Quitar Acceso</span>
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+    </div>
+  );
+}
