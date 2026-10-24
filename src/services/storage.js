@@ -22,6 +22,24 @@ export const DEFAULT_COMPANY_SETTINGS = {
   updatedAt: new Date().toISOString()
 };
 
+export const OFFICIAL_CHANNELS = [
+  'WhatsApp Inmobiliaria',
+  'Facebook Ads Lotes',
+  'Google / Web Lotes',
+  'TikTok Inmobiliario',
+  'Referidos / Directo'
+];
+
+export const normalizeOriginChannel = (origin) => {
+  if (!origin) return 'WhatsApp Inmobiliaria';
+  if (origin === 'WhatsApp Inmobiliaria' || origin.includes('WhatsApp')) return 'WhatsApp Inmobiliaria';
+  if (origin === 'Facebook Ads Lotes' || origin.includes('Facebook')) return 'Facebook Ads Lotes';
+  if (origin === 'Google / Web Lotes' || origin.includes('Google') || origin.includes('Web')) return 'Google / Web Lotes';
+  if (origin === 'TikTok Inmobiliario' || origin.includes('TikTok')) return 'TikTok Inmobiliario';
+  if (origin === 'Referidos / Directo' || origin.includes('Referid') || origin.includes('Recomend') || origin.includes('Prospección') || origin.includes('Directo') || origin.includes('Caseta') || origin.includes('Redes')) return 'Referidos / Directo';
+  return origin;
+};
+
 export const INITIAL_MESSAGES = [
   {
     id: 'msg-1',
@@ -30,7 +48,7 @@ export const INITIAL_MESSAGES = [
     leadName: 'Andrea Paz',
     phone: '51941777888',
     interest: 'Lote Campestre 300m² - Proyecto Valle Verde (Mz. C Lote 12)',
-    origin: 'Recomendación / Referido',
+    origin: 'Referidos / Directo',
     text: '¡Nuevo número asignado! Andrea Paz (+51 941777888) consultó por financiamiento directo para Lote de 300m².',
     date: '2026-10-21T13:45:00Z',
     read: false
@@ -42,8 +60,8 @@ export const INITIAL_MESSAGES = [
     leadName: 'Ing. Jorge Benavides',
     phone: '51955444333',
     interest: 'Lote Ecológico 500m² con vista panorámica - Cieneguilla',
-    origin: 'WhatsApp Empresa',
-    text: '¡Nuevo número asignado! Se te asignó el contacto de WhatsApp Ing. Jorge Benavides (+51 955444333) para agendar visita a campo este sábado.',
+    origin: 'Google / Web Lotes',
+    text: '¡Nuevo número asignado! Se te asignó el contacto Ing. Jorge Benavides (+51 955444333) para agendar visita a campo este sábado.',
     date: '2026-10-19T11:00:00Z',
     read: true
   },
@@ -54,7 +72,7 @@ export const INITIAL_MESSAGES = [
     leadName: 'Carlos Salazar',
     phone: '51963222111',
     interest: 'Lote Comercial 250m² en esquina - Boulevard Principal',
-    origin: 'Google / Web',
+    origin: 'Facebook Ads Lotes',
     text: '¡Nuevo número asignado! Carlos Salazar (+51 963222111) solicita plano matriz y tabla de cuotas.',
     date: '2026-10-17T14:15:00Z',
     read: true
@@ -66,7 +84,7 @@ export const INITIAL_MESSAGES = [
     leadName: 'Roberto Gómez',
     phone: '51981123456',
     interest: 'Lote Campestre 200m² - Condominio Las Palmeras (Lote B-08)',
-    origin: 'WhatsApp Empresa',
+    origin: 'WhatsApp Inmobiliaria',
     text: '¡Nuevo número asignado! Roberto Gómez (+51 981123456) se contactó por lote en promoción con S/ 2,000 de inicial.',
     date: '2026-10-18T10:30:00Z',
     read: false
@@ -125,7 +143,7 @@ export const INITIAL_LEADS = [
     id: 'lead-101',
     clientName: 'Roberto Gómez',
     phone: '51981123456',
-    origin: 'WhatsApp Empresa',
+    origin: 'WhatsApp Inmobiliaria',
     interest: 'Lote Campestre 200m² - Condominio Las Palmeras (Lote B-08)',
     advisorId: 'usr-2',
     advisorName: 'Carlos Mendoza',
@@ -162,7 +180,7 @@ export const INITIAL_LEADS = [
     id: 'lead-102',
     clientName: 'Mariana Flores',
     phone: '51972987654',
-    origin: 'Facebook Ads',
+    origin: 'Facebook Ads Lotes',
     interest: 'Lote de Playa 160m² - Eco-Resort Paracas (Mz. D Lote 04)',
     advisorId: 'usr-3',
     advisorName: 'Lucía Vargas',
@@ -199,7 +217,7 @@ export const INITIAL_LEADS = [
     id: 'lead-103',
     clientName: 'Ing. Jorge Benavides',
     phone: '51955444333',
-    origin: 'WhatsApp Empresa',
+    origin: 'Google / Web Lotes',
     interest: 'Lote Ecológico 500m² con vista panorámica - Cieneguilla',
     advisorId: 'usr-2',
     advisorName: 'Carlos Mendoza',
@@ -229,7 +247,7 @@ export const INITIAL_LEADS = [
     id: 'lead-104',
     clientName: 'Andrea Paz',
     phone: '51941777888',
-    origin: 'Recomendación / Referido',
+    origin: 'Referidos / Directo',
     interest: 'Lote Campestre 300m² - Proyecto Valle Verde (Mz. C Lote 12)',
     advisorId: 'usr-4',
     advisorName: 'Diego Torres',
@@ -252,7 +270,7 @@ export const INITIAL_LEADS = [
     id: 'lead-105',
     clientName: 'Carlos Salazar',
     phone: '51963222111',
-    origin: 'Google / Web',
+    origin: 'Facebook Ads Lotes',
     interest: 'Lote Comercial 250m² en esquina - Boulevard Principal',
     advisorId: 'usr-3',
     advisorName: 'Lucía Vargas',
@@ -282,7 +300,7 @@ export const INITIAL_LEADS = [
     id: 'lead-106',
     clientName: 'Patricia Huamán',
     phone: '51911888999',
-    origin: 'TikTok',
+    origin: 'TikTok Inmobiliario',
     interest: 'Lote 180m² - Condominio Las Palmas (Mz. A Lote 09)',
     advisorId: 'usr-4',
     advisorName: 'Diego Torres',
@@ -305,7 +323,7 @@ export const INITIAL_LEADS = [
     id: 'lead-107',
     clientName: 'Fernando Rivas',
     phone: '51922333444',
-    origin: 'WhatsApp Empresa',
+    origin: 'WhatsApp Inmobiliaria',
     interest: 'Lote 120m² económico',
     advisorId: 'usr-2',
     advisorName: 'Carlos Mendoza',
@@ -377,7 +395,10 @@ export const storage = {
         localStorage.setItem(LEADS_KEY, JSON.stringify(INITIAL_LEADS));
         return INITIAL_LEADS;
       }
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) 
+        ? parsed.map(l => ({ ...l, origin: normalizeOriginChannel(l.origin) }))
+        : INITIAL_LEADS;
     } catch {
       return INITIAL_LEADS;
     }
@@ -397,6 +418,7 @@ export const storage = {
 
     const newLead = {
       ...lead,
+      origin: normalizeOriginChannel(lead.origin),
       id: `lead-${Date.now()}`,
       phone: cleanPhone,
       advisorName,

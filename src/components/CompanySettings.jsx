@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Info
 } from 'lucide-react';
+import { firebaseService, isFirebaseConfigured } from '../services/firebase';
 
 export default function CompanySettings({ 
   companyInfo, 
@@ -68,7 +69,7 @@ export default function CompanySettings({
     setHasChanges(true);
   };
 
-  const handleLogoUpload = (e) => {
+  const handleLogoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -82,6 +83,17 @@ export default function CompanySettings({
       handleChange('logo', event.target.result);
     };
     reader.readAsDataURL(file);
+
+    if (isFirebaseConfigured()) {
+      try {
+        const publicUrl = await firebaseService.uploadFile(file, 'logos');
+        if (publicUrl) {
+          handleChange('logo', publicUrl);
+        }
+      } catch (err) {
+        console.warn('Subida a Firebase Storage diferida, usando preview local:', err);
+      }
+    }
   };
 
   const handleRemoveLogo = () => {

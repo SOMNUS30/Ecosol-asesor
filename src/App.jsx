@@ -12,7 +12,9 @@ import RegisterLeadModal from './components/RegisterLeadModal';
 import LeadActivityModal from './components/LeadActivityModal';
 import LeadDetailsDrawer from './components/LeadDetailsDrawer';
 import ConfirmDeleteModal from './components/ConfirmDeleteModal';
+import ExcelReportModal from './components/ExcelReportModal';
 import { storage } from './services/storage';
+import { firebaseService, isFirebaseConfigured } from './services/firebase';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(() => storage.getCurrentUser());
@@ -25,8 +27,72 @@ export default function App() {
     return localStorage.getItem('ecosol_sidebar_collapsed') === 'true';
   });
 
+  // Firebase Initial Sync & Realtime Listener
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return;
+
+    let isMounted = true;
+
+    async function syncWithFirebase() {
+      try {
+        await firebaseService.seedInitialDataIfEmpty();
+        const [fbUsers, fbLeads, fbMessages, fbSettings] = await Promise.all([
+          firebaseService.getUsers(),
+          firebaseService.getLeads(),
+          firebaseService.getMessages(),
+          firebaseService.getCompanySettings()
+        ]);
+
+        if (!isMounted) return;
+
+        if (fbUsers && fbUsers.length > 0) {
+          setUsers(fbUsers);
+          localStorage.setItem('ecosol_users', JSON.stringify(fbUsers));
+        }
+        if (fbLeads && fbLeads.length > 0) {
+          setLeads(fbLeads);
+          localStorage.setItem('ecosol_leads', JSON.stringify(fbLeads));
+        }
+        if (fbMessages && fbMessages.length > 0) {
+          setMessages(fbMessages);
+          localStorage.setItem('ecosol_messages', JSON.stringify(fbMessages));
+        }
+        if (fbSettings) {
+          setCompanyInfo(fbSettings);
+          localStorage.setItem('ecosol_company_settings', JSON.stringify(fbSettings));
+        }
+      } catch (err) {
+        console.warn('Sincronización con Firebase diferida:', err);
+      }
+    }
+
+    syncWithFirebase();
+
+    // Suscripción Realtime nativa de Firebase Firestore (onSnapshot)
+    const unsubscribeLeads = firebaseService.subscribeToLeads((updatedLeads) => {
+      if (isMounted && updatedLeads && updatedLeads.length > 0) {
+        setLeads(updatedLeads);
+        localStorage.setItem('ecosol_leads', JSON.stringify(updatedLeads));
+      }
+    });
+
+    const unsubscribeMessages = firebaseService.subscribeToMessages((updatedMsgs) => {
+      if (isMounted && updatedMsgs && updatedMsgs.length > 0) {
+        setMessages(updatedMsgs);
+        localStorage.setItem('ecosol_messages', JSON.stringify(updatedMsgs));
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribeLeads();
+      unsubscribeMessages();
+    };
+  }, []);
+
   // Modals & Drawers state
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [activityLead, setActivityLead] = useState(null);
   const [selectedLead, setSelectedLead] = useState(null);
   const [deleteTargetLead, setDeleteTargetLead] = useState(null);
@@ -88,12 +154,18 @@ export default function App() {
     const updated = storage.saveCompanySettings(newInfo);
     setCompanyInfo(updated);
     showToast('Configuración de la empresa guardada');
+    if (isFirebaseConfigured()) {
+      firebaseService.saveCompanyInfo ? firebaseService.saveCompanyInfo(newInfo) : firebaseService.saveCompanySettings(newInfo);
+    }
   };
 
   const handleResetCompanyInfo = () => {
     const defaults = storage.resetCompanySettings();
     setCompanyInfo(defaults);
     showToast('Configuración restablecida a valores por defecto');
+    if (isFirebaseConfigured()) {
+      firebaseService.saveCompanySettings(defaults).catch(err => console.error('Error restableciendo en Firebase:', err));
+    }
   };
 
   // Lead Handlers
@@ -107,6 +179,10 @@ export default function App() {
       ? `Lead propio "${newLead.clientName}" añadido a tu cartera`
       : `Lead "${newLead.clientName}" asignado a ${newLead.advisorName}`
     );
+
+    if (isFirebaseConfigured()) {
+      firebaseService.saveLead(newLead, initialNote, authorName).catch(err => console.error('Error guardando lead en Firebase:', err));
+    }
   };
 
   const handleSaveActivity = (leadId, activityData) => {
@@ -124,6 +200,10 @@ export default function App() {
     } else {
       showToast(`Gestión registrada`);
     }
+
+    if (isFirebaseConfigured()) {
+      firebaseService.addLeadActivity(leadId, activityData).catch(err => console.error('Error guardando actividad en Firebase:', err));
+    }
   };
 
   const handleReassignLead = (leadId, newAdvisorId) => {
@@ -135,6 +215,11 @@ export default function App() {
       setSelectedLead(updatedLead);
     }
     showToast(`Reasignado a ${updatedLead.advisorName}`);
+
+    if (isFirebaseConfigured()) {
+      firebaseService.updateLead(leadId, { advisorId: newAdvisorId, advisorName: updatedLead.advisorName }, currentUser?.name)
+        .catch(err => console.error('Error reasignando en Firebase:', err));
+    }
   };
 
   const handleRequestDelete = (lead) => {
@@ -150,23 +235,39 @@ export default function App() {
       setSelectedLead(null);
     }
     showToast(`Prospecto "${targetLead?.clientName || 'Lead'}" eliminado del sistema`);
+
+    if (isFirebaseConfigured()) {
+      firebaseService.deleteLead(leadId).catch(err => console.error('Error eliminando lead en Firebase:', err));
+    }
   };
 
   // Messages Handlers
   const handleMarkMessageAsRead = (messageId) => {
     const updated = storage.markMessageAsRead(messageId);
     setMessages(updated);
+
+    if (isFirebaseConfigured()) {
+      firebaseService.markMessageAsRead(messageId).catch(err => console.error('Error actualizando mensaje en Firebase:', err));
+    }
   };
 
   const handleMarkAllMessagesAsRead = (advisorId = null) => {
     const updated = storage.markAllMessagesAsRead(advisorId);
     setMessages(updated);
     showToast('Todos los mensajes marcados como leídos');
+
+    if (isFirebaseConfigured()) {
+      firebaseService.markAllMessagesAsRead(advisorId).catch(err => console.error('Error actualizando mensajes en Firebase:', err));
+    }
   };
 
   const handleDeleteMessage = (messageId) => {
     const updated = storage.deleteMessage(messageId);
     setMessages(updated);
+
+    if (isFirebaseConfigured()) {
+      firebaseService.deleteMessage(messageId).catch(err => console.error('Error eliminando mensaje en Firebase:', err));
+    }
   };
 
   const handleSelectLeadById = (leadId) => {
@@ -183,6 +284,10 @@ export default function App() {
     const newUser = storage.saveUser(userData);
     setUsers(storage.getUsers());
     showToast(`Usuario "${newUser.name}" creado`);
+
+    if (isFirebaseConfigured()) {
+      firebaseService.saveUser(newUser).catch(err => console.error('Error guardando usuario en Firebase:', err));
+    }
   };
 
   const handleUpdateUser = (userId, updates) => {
@@ -198,12 +303,20 @@ export default function App() {
     } else {
       showToast(`Usuario "${updated.name}" actualizado`);
     }
+
+    if (isFirebaseConfigured()) {
+      firebaseService.updateUser(userId, updates).catch(err => console.error('Error actualizando usuario en Firebase:', err));
+    }
   };
 
   const handleDeleteUser = (userId) => {
     storage.deleteUser(userId);
     setUsers(storage.getUsers());
     showToast(`Usuario eliminado`);
+
+    if (isFirebaseConfigured()) {
+      firebaseService.deleteUser(userId).catch(err => console.error('Error eliminando usuario en Firebase:', err));
+    }
   };
 
   // If not logged in, render Login View
@@ -272,6 +385,7 @@ export default function App() {
           setCurrentTab={setCurrentTab}
           currentUser={currentUser}
           onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
+          onOpenExportModal={() => setIsExportModalOpen(true)}
           leadsCount={relevantLeadsCount}
           unreadMessagesCount={unreadMessagesCount}
           isCollapsed={isSidebarCollapsed}
@@ -389,6 +503,15 @@ export default function App() {
         lead={deleteTargetLead}
         onClose={() => setDeleteTargetLead(null)}
         onConfirm={handleConfirmDeleteLead}
+      />
+
+      {/* Excel Report Generator Modal */}
+      <ExcelReportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        leads={leads}
+        users={users}
+        currentUser={currentUser}
       />
     </div>
   );

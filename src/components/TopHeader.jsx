@@ -1,11 +1,12 @@
 import React from 'react';
-import { Plus, Bell, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Plus, Bell, PanelLeftClose, PanelLeftOpen, FileSpreadsheet } from 'lucide-react';
 
 export default function TopHeader({ 
   currentTab, 
   setCurrentTab,
   currentUser, 
   onOpenRegisterModal,
+  onOpenExportModal,
   leadsCount,
   unreadMessagesCount,
   isCollapsed,
@@ -134,6 +135,28 @@ export default function TopHeader({
               {unreadMessagesCount}
             </span>
           )}
+        </button>
+
+        {/* Excel Report Generator Button */}
+        <button
+          onClick={onOpenExportModal}
+          className="btn btn-secondary btn-sm"
+          style={{
+            padding: '7px 11px',
+            borderRadius: '8px',
+            fontSize: '0.8rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            color: '#15803d',
+            background: '#f0fdf4',
+            borderColor: '#bbf7d0',
+            fontWeight: 700
+          }}
+          title="Generar y Exportar Reporte Excel Personalizado (.xlsx)"
+        >
+          <FileSpreadsheet size={15} color="#16a34a" strokeWidth={2.3} />
+          <span>Reporte Excel</span>
         </button>
 
         {/* Primary Action Button */}

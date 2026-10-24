@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { MessageSquarePlus, UserCheck, Phone, DollarSign, Sparkles, Check, X, User, MapPin } from 'lucide-react';
+import { OFFICIAL_CHANNELS } from '../services/storage';
 
 export default function RegisterLeadModal({ 
   isOpen, 
@@ -14,7 +15,7 @@ export default function RegisterLeadModal({
 
   const [clientName, setClientName] = useState('');
   const [phone, setPhone] = useState('');
-  const [origin, setOrigin] = useState(isAdmin ? 'WhatsApp Empresa' : 'Prospección Propia / Terreno');
+  const [origin, setOrigin] = useState('WhatsApp Inmobiliaria');
   const [interest, setInterest] = useState('');
   const [estimatedAmount, setEstimatedAmount] = useState('');
   const [advisorId, setAdvisorId] = useState(isAdmin ? (advisors[0]?.id || '') : currentUser?.id || '');
@@ -34,11 +35,10 @@ export default function RegisterLeadModal({
     if (isOpen) {
       if (!isAdmin && currentUser) {
         setAdvisorId(currentUser.id);
-        setOrigin('Prospección Propia / Terreno');
       } else if (isAdmin) {
         setAdvisorId(advisors[0]?.id || '');
-        setOrigin('WhatsApp Empresa');
       }
+      setOrigin('WhatsApp Inmobiliaria');
     }
   }, [isOpen, isAdmin, currentUser, advisors]);
 
@@ -171,30 +171,17 @@ export default function RegisterLeadModal({
               </div>
 
               <div className="form-group">
-                <label className="form-label">Canal de Origen</label>
+                <label className="form-label">Canal de Origen *</label>
                 <select
                   value={origin}
                   onChange={(e) => setOrigin(e.target.value)}
                   className="form-select"
                 >
-                  {isAdmin ? (
-                    <>
-                      <option value="WhatsApp Empresa">WhatsApp Empresa (Principal)</option>
-                      <option value="Facebook Ads Lotes">Facebook Ads Lotes</option>
-                      <option value="TikTok Inmobiliario">TikTok Inmobiliario</option>
-                      <option value="Página Web Lotes">Página Web Inmobiliaria</option>
-                      <option value="Referido / Recomendado">Referido / Recomendación</option>
-                    </>
-                  ) : (
-                    <>
-                      <option value="Prospección Propia / Terreno">Prospección Propia / Terreno</option>
-                      <option value="Referido Personal">Referido Personal / Amigo</option>
-                      <option value="Redes Sociales Propias">Redes Sociales Propias (FB / TikTok / IG)</option>
-                      <option value="WhatsApp Directo">WhatsApp Personal Directo</option>
-                      <option value="Visita a Caseta de Ventas">Visita Espontánea a Caseta</option>
-                      <option value="WhatsApp Empresa">WhatsApp Empresa</option>
-                    </>
-                  )}
+                  {OFFICIAL_CHANNELS.map(ch => (
+                    <option key={ch} value={ch}>
+                      {ch}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

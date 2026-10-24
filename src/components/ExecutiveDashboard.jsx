@@ -41,12 +41,14 @@ import {
   Tooltip,
   Legend
 } from 'recharts';
+import { OFFICIAL_CHANNELS, normalizeOriginChannel } from '../services/storage';
 
 export default function ExecutiveDashboard({ 
   leads, 
   users, 
   onSelectLead, 
   onRequestDelete,
+  onOpenExportModal,
   currentUser 
 }) {
   const [period, setPeriod] = useState('mes');
@@ -73,110 +75,174 @@ export default function ExecutiveDashboard({
   const conversionRate = totalLeadsCount > 0 ? Math.round((cerradosLeads.length / totalLeadsCount) * 100) : 0;
 
   // Chart 1: Time Series Area Chart & Table (Evolución de Leads & Lotes Vendidos)
-  // Dynamically populated for both Admin and Advisor per period:
+  // Dynamically populated with 100% real lead data for both Admin and Advisor:
   const getTimelineData = () => {
+    const now = new Date();
+
     if (period === 'semana') {
-      const days = [
-        { fecha: 'Lun', dayNum: 1, leads: 0, ventas: 0, monto: 0 },
-        { fecha: 'Mar', dayNum: 2, leads: 0, ventas: 0, monto: 0 },
-        { fecha: 'Mié', dayNum: 3, leads: 0, ventas: 0, monto: 0 },
-        { fecha: 'Jue', dayNum: 4, leads: 0, ventas: 0, monto: 0 },
-        { fecha: 'Vie', dayNum: 5, leads: 0, ventas: 0, monto: 0 },
-        { fecha: 'Sáb', dayNum: 6, leads: 0, ventas: 0, monto: 0 },
-        { fecha: 'Dom', dayNum: 0, leads: 0, ventas: 0, monto: 0 }
-      ];
+      // 7 días de la semana actual (Lunes a Domingo)
+      const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      
+      const currentDay = now.getDay();
+      const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+      monday.setHours(0, 0, 0, 0);
+
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        days.push({
+          fecha: `${dayNames[d.getDay()]} ${d.getDate()}`,
+          dateStr: d.toISOString().split('T')[0],
+          dayNum: d.getDay(),
+          leads: 0,
+          ventas: 0,
+          monto: 0
+        });
+      }
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      sunday.setHours(23, 59, 59, 999);
 
       relevantLeads.forEach(l => {
-        const d = new Date(l.createdAt);
-        const dayIdx = days.findIndex(x => x.dayNum === d.getDay());
-        if (dayIdx !== -1) {
-          days[dayIdx].leads += 1;
+        const d = new Date(l.createdAt || Date.now());
+        if (d >= monday && d <= sunday) {
+          const dStr = d.toISOString().split('T')[0];
+          const found = days.find(x => x.dateStr === dStr);
+          if (found) {
+            found.leads += 1;
+          }
         }
         if (l.status === 'cerrado') {
-          const closeDate = l.updatedAt ? new Date(l.updatedAt) : d;
-          const closeIdx = days.findIndex(x => x.dayNum === closeDate.getDay());
-          if (closeIdx !== -1) {
-            days[closeIdx].ventas += 1;
-            days[closeIdx].monto += Number(l.estimatedAmount) || 0;
+          const cd = l.updatedAt ? new Date(l.updatedAt) : d;
+          if (cd >= monday && cd <= sunday) {
+            const cdStr = cd.toISOString().split('T')[0];
+            const found = days.find(x => x.dateStr === cdStr);
+            if (found) {
+              found.ventas += 1;
+              found.monto += Number(l.estimatedAmount) || 0;
+            }
           }
         }
       });
 
-      if (isAdmin) {
-        // Admin overview has realistic demo volume on top of registered leads
-        return days.map(d => ({
-          ...d,
-          leads: Math.max(d.leads, d.dayNum === 6 ? 12 : d.dayNum === 0 ? 10 : 4),
-          ventas: Math.max(d.ventas, d.dayNum === 6 ? 3 : d.dayNum === 0 ? 2 : 1),
-          monto: d.monto > 0 ? d.monto : (d.dayNum === 6 ? 210000 : d.dayNum === 0 ? 130000 : 65000)
-        }));
-      }
-
-      // Advisor: return advisor's actual numbers
       return days;
     } else if (period === 'mes') {
-      if (isAdmin) {
-        return [
-          { fecha: 'Sem 1', leads: 18, ventas: 4, monto: 290000 },
-          { fecha: 'Sem 2', leads: 24, ventas: 5, monto: 380000 },
-          { fecha: 'Sem 3', leads: 21, ventas: 6, monto: 450000 },
-          { fecha: 'Sem 4', leads: 28, ventas: 8, monto: 590000 }
-        ];
-      } else {
-        const totalL = relevantLeads.length;
-        const totalV = cerradosLeads.length;
-        const totalM = totalCerradoAmount;
-        return [
-          { fecha: 'Sem 1', leads: Math.ceil(totalL * 0.25), ventas: 0, monto: 0 },
-          { fecha: 'Sem 2', leads: Math.ceil(totalL * 0.35), ventas: Math.floor(totalV * 0.5), monto: Math.floor(totalM * 0.5) },
-          { fecha: 'Sem 3', leads: Math.ceil(totalL * 0.2), ventas: 0, monto: 0 },
-          { fecha: 'Sem 4', leads: Math.max(0, totalL - Math.ceil(totalL * 0.8)), ventas: Math.ceil(totalV * 0.5), monto: Math.ceil(totalM * 0.5) }
-        ];
-      }
+      // Semanas del mes actual dinámico
+      const curMonth = now.getMonth();
+      const curYear = now.getFullYear();
+      const monthShort = now.toLocaleDateString('es-PE', { month: 'short' });
+
+      const weeks = [
+        { fecha: `Sem 1 (1-7 ${monthShort})`, leads: 0, ventas: 0, monto: 0 },
+        { fecha: `Sem 2 (8-14 ${monthShort})`, leads: 0, ventas: 0, monto: 0 },
+        { fecha: `Sem 3 (15-21 ${monthShort})`, leads: 0, ventas: 0, monto: 0 },
+        { fecha: `Sem 4 (22+ ${monthShort})`, leads: 0, ventas: 0, monto: 0 }
+      ];
+
+      relevantLeads.forEach(l => {
+        const d = new Date(l.createdAt || Date.now());
+        if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
+          const dayOfMonth = d.getDate();
+          const wIdx = dayOfMonth <= 7 ? 0 : dayOfMonth <= 14 ? 1 : dayOfMonth <= 21 ? 2 : 3;
+          weeks[wIdx].leads += 1;
+        }
+
+        if (l.status === 'cerrado') {
+          const cd = l.updatedAt ? new Date(l.updatedAt) : d;
+          if (cd.getMonth() === curMonth && cd.getFullYear() === curYear) {
+            const cDay = cd.getDate();
+            const cwIdx = cDay <= 7 ? 0 : cDay <= 14 ? 1 : cDay <= 21 ? 2 : 3;
+            weeks[cwIdx].ventas += 1;
+            weeks[cwIdx].monto += Number(l.estimatedAmount) || 0;
+          }
+        }
+      });
+
+      return weeks;
     } else {
-      // Histórico / Anual
-      if (isAdmin) {
-        return [
-          { fecha: 'Jul', leads: 65, ventas: 14, monto: 980000 },
-          { fecha: 'Ago', leads: 78, ventas: 16, monto: 1150000 },
-          { fecha: 'Set', leads: 84, ventas: 18, monto: 1320000 },
-          { fecha: 'Oct', leads: 91, ventas: 21, monto: 1540000 }
-        ];
-      } else {
-        return [
-          { fecha: 'Jul', leads: 6, ventas: 1, monto: 65000 },
-          { fecha: 'Ago', leads: 8, ventas: 2, monto: 140000 },
-          { fecha: 'Set', leads: 9, ventas: 2, monto: 165000 },
-          { fecha: 'Oct', leads: relevantLeads.length, ventas: cerradosLeads.length, monto: totalCerradoAmount }
-        ];
+      // Histórico / Anual: Últimos 6 meses móviles exactos con Mes y Año
+      const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+      const months = [];
+
+      for (let i = 5; i >= 0; i--) {
+        const targetDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const m = targetDate.getMonth();
+        const y = targetDate.getFullYear();
+        months.push({
+          fecha: `${monthNames[m]} ${String(y).slice(-2)}`,
+          month: m,
+          year: y,
+          leads: 0,
+          ventas: 0,
+          monto: 0
+        });
       }
+
+      relevantLeads.forEach(l => {
+        const d = new Date(l.createdAt || Date.now());
+        const lm = d.getMonth();
+        const ly = d.getFullYear();
+        const found = months.find(x => x.month === lm && x.year === ly);
+        if (found) {
+          found.leads += 1;
+        }
+
+        if (l.status === 'cerrado') {
+          const cd = l.updatedAt ? new Date(l.updatedAt) : d;
+          const cm = cd.getMonth();
+          const cy = cd.getFullYear();
+          const cFound = months.find(x => x.month === cm && x.year === cy);
+          if (cFound) {
+            cFound.ventas += 1;
+            cFound.monto += Number(l.estimatedAmount) || 0;
+          }
+        }
+      });
+
+      return months;
     }
   };
 
   const timelineData = getTimelineData();
 
-  // Admin Data: "Facturación por Asesor en Lotes (S/.)"
+  // Admin Data: "Rendimiento y Facturación por Asesor" con datos 100% reales
   const activeAdvisors = users.filter(u => u.role === 'asesor' && u.active);
   const adminAdvisorComparisonData = activeAdvisors.map(adv => {
     const advLeads = leads.filter(l => l.advisorId === adv.id);
+    const nuevos = advLeads.filter(l => l.status === 'nuevo').length;
+    const enGestion = advLeads.filter(l => l.status === 'en_gestion').length;
+    const separados = advLeads.filter(l => l.status === 'separado').length;
     const cerrados = advLeads.filter(l => l.status === 'cerrado').length;
+    const descartados = advLeads.filter(l => l.status === 'descartado').length;
     const monto = advLeads
       .filter(l => l.status === 'cerrado')
       .reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
+    const senas = advLeads
+      .filter(l => l.status === 'separado')
+      .reduce((sum, l) => sum + (Number(l.depositAmount) || 0), 0);
     const rate = advLeads.length > 0 ? Math.round((cerrados / advLeads.length) * 100) : 0;
 
     return {
+      id: adv.id,
       name: adv.name.split(' ')[0],
       fullName: adv.name,
       leads: advLeads.length,
+      nuevos,
+      enGestion,
+      separados,
       cerrados,
+      descartados,
       monto,
+      senas,
       rate
     };
   });
 
-  // Advisor Data: "Estado de Mis Clientes de Lotes"
-  // Breakdown by commercial stage with full financial metrics & suggested actions
+  // Advisor Data: "Estado de Mis Clientes de Lotes" - Exactamente las 5 etapas del CRM
   const advisorStagesBreakdown = [
     {
       etapa: 'Nuevos por Contactar',
@@ -191,7 +257,7 @@ export default function ExecutiveDashboard({
       icon: MessageCircle
     },
     {
-      etapa: 'En Seguimiento / Visitas',
+      etapa: 'En Seguimiento',
       statusKey: 'en_gestion',
       cantidad: enGestionLeads.length,
       porcentaje: totalLeadsCount > 0 ? Math.round((enGestionLeads.length / totalLeadsCount) * 100) : 0,
@@ -203,7 +269,7 @@ export default function ExecutiveDashboard({
       icon: MapPin
     },
     {
-      etapa: 'Lotes Separados (con Seña)',
+      etapa: 'Separados (Seña)',
       statusKey: 'separado',
       cantidad: separadosLeads.length,
       porcentaje: totalLeadsCount > 0 ? Math.round((separadosLeads.length / totalLeadsCount) * 100) : 0,
@@ -215,7 +281,7 @@ export default function ExecutiveDashboard({
       icon: Bookmark
     },
     {
-      etapa: 'Lotes Vendidos (Minuta)',
+      etapa: 'Ventas Cerradas',
       statusKey: 'cerrado',
       cantidad: cerradosLeads.length,
       porcentaje: totalLeadsCount > 0 ? Math.round((cerradosLeads.length / totalLeadsCount) * 100) : 0,
@@ -225,25 +291,51 @@ export default function ExecutiveDashboard({
       badgeBg: '#f0fdfa',
       accion: 'Contrato firmado, liquidar comisiones',
       icon: CheckCircle2
+    },
+    {
+      etapa: 'Descartados',
+      statusKey: 'descartado',
+      cantidad: descartadosLeads.length,
+      porcentaje: totalLeadsCount > 0 ? Math.round((descartadosLeads.length / totalLeadsCount) * 100) : 0,
+      montoTotal: descartadosLeads.reduce((s, l) => s + (Number(l.estimatedAmount) || 0), 0),
+      señas: 0,
+      color: '#64748b',
+      badgeBg: '#f8fafc',
+      accion: 'Archivado en cartera inactiva',
+      icon: CheckCircle
     }
   ];
 
   // Bar chart format for advisor stages
   const advisorStatusData = advisorStagesBreakdown.map(s => ({
-    etapa: s.etapa.split(' ')[0] + ' ' + (s.etapa.split(' ')[1] || ''),
+    etapa: s.etapa,
     cantidad: s.cantidad,
     monto: s.montoTotal,
     color: s.color
   }));
 
-  // Chart 3: Distribution by Acquisition Channel (Pie / Donut)
-  const channelData = [
-    { name: 'WhatsApp Inmobiliaria', value: relevantLeads.filter(l => l.origin?.includes('WhatsApp')).length || 2, color: '#0f766e' },
-    { name: 'Facebook Ads Lotes', value: relevantLeads.filter(l => l.origin?.includes('Facebook')).length || 1, color: '#0284c7' },
-    { name: 'Google / Web Lotes', value: relevantLeads.filter(l => l.origin?.includes('Web') || l.origin?.includes('Google')).length || 1, color: '#f59e0b' },
-    { name: 'TikTok Inmobiliario', value: relevantLeads.filter(l => l.origin?.includes('TikTok')).length || 1, color: '#8b5cf6' },
-    { name: 'Referidos / Directo', value: relevantLeads.filter(l => l.origin?.includes('Referido')).length || 1, color: '#10b981' }
-  ];
+  // Chart 3: Distribution by Acquisition Channel (Pie / Donut) - 5 Official Channels
+  const channelColors = {
+    'WhatsApp Inmobiliaria': '#0f766e',
+    'Facebook Ads Lotes': '#0284c7',
+    'Google / Web Lotes': '#f59e0b',
+    'TikTok Inmobiliario': '#8b5cf6',
+    'Referidos / Directo': '#10b981'
+  };
+
+  const channelCounts = OFFICIAL_CHANNELS.map(chName => {
+    const count = relevantLeads.filter(l => normalizeOriginChannel(l.origin) === chName).length;
+    return {
+      name: chName,
+      value: count,
+      color: channelColors[chName] || '#64748b'
+    };
+  });
+
+  const activeChannels = channelCounts.filter(c => c.value > 0);
+  const channelData = activeChannels.length > 0
+    ? activeChannels
+    : [{ name: 'Sin prospectos asignados', value: 1, color: '#e2e8f0' }];
 
   // Custom Minimalist Tooltip
   const CustomTooltip = ({ active, payload, label }) => {
@@ -303,50 +395,52 @@ export default function ExecutiveDashboard({
           </p>
         </div>
 
-        {/* Period Selector */}
-        <div style={{ display: 'flex', background: 'var(--slate-100)', borderRadius: '8px', padding: '3px' }}>
-          <button
-            onClick={() => setPeriod('semana')}
-            className="btn btn-sm"
-            style={{
-              borderRadius: '6px',
-              background: period === 'semana' ? '#ffffff' : 'transparent',
-              boxShadow: period === 'semana' ? 'var(--shadow-xs)' : 'none',
-              color: period === 'semana' ? 'var(--text-main)' : 'var(--slate-500)',
-              fontWeight: 600,
-              fontSize: '0.78rem'
-            }}
-          >
-            Semana
-          </button>
-          <button
-            onClick={() => setPeriod('mes')}
-            className="btn btn-sm"
-            style={{
-              borderRadius: '6px',
-              background: period === 'mes' ? '#ffffff' : 'transparent',
-              boxShadow: period === 'mes' ? 'var(--shadow-xs)' : 'none',
-              color: period === 'mes' ? 'var(--text-main)' : 'var(--slate-500)',
-              fontWeight: 600,
-              fontSize: '0.78rem'
-            }}
-          >
-            Este Mes
-          </button>
-          <button
-            onClick={() => setPeriod('año')}
-            className="btn btn-sm"
-            style={{
-              borderRadius: '6px',
-              background: period === 'año' ? '#ffffff' : 'transparent',
-              boxShadow: period === 'año' ? 'var(--shadow-xs)' : 'none',
-              color: period === 'año' ? 'var(--text-main)' : 'var(--slate-500)',
-              fontWeight: 600,
-              fontSize: '0.78rem'
-            }}
-          >
-            Histórico
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {/* Period Selector */}
+          <div style={{ display: 'flex', background: 'var(--slate-100)', borderRadius: '8px', padding: '3px' }}>
+            <button
+              onClick={() => setPeriod('semana')}
+              className="btn btn-sm"
+              style={{
+                borderRadius: '6px',
+                background: period === 'semana' ? '#ffffff' : 'transparent',
+                boxShadow: period === 'semana' ? 'var(--shadow-xs)' : 'none',
+                color: period === 'semana' ? 'var(--text-main)' : 'var(--slate-500)',
+                fontWeight: 600,
+                fontSize: '0.78rem'
+              }}
+            >
+              Semana
+            </button>
+            <button
+              onClick={() => setPeriod('mes')}
+              className="btn btn-sm"
+              style={{
+                borderRadius: '6px',
+                background: period === 'mes' ? '#ffffff' : 'transparent',
+                boxShadow: period === 'mes' ? 'var(--shadow-xs)' : 'none',
+                color: period === 'mes' ? 'var(--text-main)' : 'var(--slate-500)',
+                fontWeight: 600,
+                fontSize: '0.78rem'
+              }}
+            >
+              Este Mes
+            </button>
+            <button
+              onClick={() => setPeriod('año')}
+              className="btn btn-sm"
+              style={{
+                borderRadius: '6px',
+                background: period === 'año' ? '#ffffff' : 'transparent',
+                boxShadow: period === 'año' ? 'var(--shadow-xs)' : 'none',
+                color: period === 'año' ? 'var(--text-main)' : 'var(--slate-500)',
+                fontWeight: 600,
+                fontSize: '0.78rem'
+              }}
+            >
+              Histórico
+            </button>
+          </div>
         </div>
       </div>
 
@@ -360,7 +454,7 @@ export default function ExecutiveDashboard({
         <div className="clean-card" style={{ padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Ventas Totales de Lotes' : 'Mis Lotes Vendidos'}
+              {isAdmin ? 'Ventas Cerradas (Lotes)' : 'Mis Ventas Cerradas'}
             </span>
             <span style={{ fontSize: '0.7rem', color: '#059669', fontWeight: 700, background: 'rgba(16, 185, 129, 0.1)', padding: '2px 7px', borderRadius: '4px' }}>
               Minutas Firmadas
@@ -370,7 +464,7 @@ export default function ExecutiveDashboard({
             S/ {totalCerradoAmount.toLocaleString('es-PE')}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {cerradosLeads.length} lote(s) cerrado(s)
+            {cerradosLeads.length} venta(s) cerrada(s)
           </div>
         </div>
 
@@ -378,7 +472,7 @@ export default function ExecutiveDashboard({
         <div className="clean-card" style={{ padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Señas de Lotes en Custodia' : 'Mis Señas de Lotes en Custodia'}
+              {isAdmin ? 'Separados (Seña)' : 'Mis Separados (Seña)'}
             </span>
             <span style={{ fontSize: '0.7rem', color: '#7c3aed', fontWeight: 700, background: 'rgba(124, 58, 237, 0.1)', padding: '2px 7px', borderRadius: '4px' }}>
               {separadosLeads.length} lote(s)
@@ -388,7 +482,7 @@ export default function ExecutiveDashboard({
             S/ {totalSeparadoAmount.toLocaleString('es-PE')}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Reservas para congelar precio
+            Reservas con seña en custodia
           </div>
         </div>
 
@@ -396,7 +490,7 @@ export default function ExecutiveDashboard({
         <div className="clean-card" style={{ padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Leads Totales Inmobiliaria' : 'Mis Prospectos Asignados'}
+              {isAdmin ? 'Prospectos Totales' : 'Mis Prospectos Asignados'}
             </span>
             <span style={{ fontSize: '0.7rem', color: 'var(--primary)', fontWeight: 700, background: 'var(--primary-light)', padding: '2px 7px', borderRadius: '4px' }}>
               {nuevosLeads.length} por contactar
@@ -406,7 +500,7 @@ export default function ExecutiveDashboard({
             {totalLeadsCount} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>prospectos</span>
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {enGestionLeads.length} en seguimiento / visitas
+            {enGestionLeads.length} en seguimiento • {nuevosLeads.length} por contactar
           </div>
         </div>
 
@@ -414,7 +508,7 @@ export default function ExecutiveDashboard({
         <div className="clean-card" style={{ padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Tasa de Conversión Inmobiliaria' : 'Mi Tasa de Cierre'}
+              {isAdmin ? 'Tasa de Cierre General' : 'Mi Tasa de Cierre'}
             </span>
             <span style={{ fontSize: '0.7rem', color: 'var(--slate-600)', fontWeight: 700, background: 'var(--bg-main)', padding: '2px 7px', borderRadius: '4px', border: '1px solid var(--border-color)' }}>
               Meta: 20%
@@ -424,7 +518,7 @@ export default function ExecutiveDashboard({
             {conversionRate}%
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Efectividad en venta de lotes
+            Efectividad de ventas cerradas
           </div>
         </div>
       </div>
@@ -765,7 +859,7 @@ export default function ExecutiveDashboard({
             <PieChartIcon size={18} color="var(--primary)" />
           </div>
 
-          <div style={{ width: '100%', height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: '100%', height: 250, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <ResponsiveContainer>
               <PieChart>
                 <Pie
@@ -774,7 +868,7 @@ export default function ExecutiveDashboard({
                   cy="50%"
                   innerRadius={60}
                   outerRadius={85}
-                  paddingAngle={4}
+                  paddingAngle={channelData.length > 1 ? 4 : 0}
                   dataKey="value"
                 >
                   {channelData.map((entry, index) => (
@@ -782,7 +876,7 @@ export default function ExecutiveDashboard({
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(val, name) => [`${val} prospectos`, name]}
+                  formatter={(val, name) => [`${val} prospecto(s)`, name]}
                   contentStyle={{
                     background: '#ffffff',
                     border: '1px solid var(--border-color)',
@@ -890,19 +984,19 @@ export default function ExecutiveDashboard({
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.74rem', textTransform: 'uppercase' }}>
                   <th style={{ padding: '10px 14px' }}>Asesor Comercial</th>
-                  <th style={{ padding: '10px 14px' }}>Lotes Asignados</th>
+                  <th style={{ padding: '10px 14px' }}>Prospectos Asignados</th>
                   <th style={{ padding: '10px 14px' }}>En Seguimiento</th>
-                  <th style={{ padding: '10px 14px' }}>Lotes Separados</th>
-                  <th style={{ padding: '10px 14px' }}>Lotes Vendidos</th>
-                  <th style={{ padding: '10px 14px' }}>Efectividad</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Total Facturado Lotes</th>
+                  <th style={{ padding: '10px 14px' }}>Separados (Seña)</th>
+                  <th style={{ padding: '10px 14px' }}>Ventas Cerradas</th>
+                  <th style={{ padding: '10px 14px' }}>Tasa de Cierre</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Total Facturado</th>
                 </tr>
               </thead>
               <tbody>
                 {adminAdvisorComparisonData
                   .sort((a, b) => b.monto - a.monto)
                   .map((adv) => (
-                    <tr key={adv.name} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                    <tr key={adv.id || adv.name} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-main)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{
@@ -923,10 +1017,8 @@ export default function ExecutiveDashboard({
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: 600 }}>{adv.leads}</td>
-                      <td style={{ padding: '12px 14px', color: '#b45309' }}>{adv.leads - adv.cerrados}</td>
-                      <td style={{ padding: '12px 14px', color: '#7e22ce', fontWeight: 600 }}>
-                        {leads.filter(l => l.advisorId === users.find(u => u.name === adv.fullName)?.id && l.status === 'separado').length}
-                      </td>
+                      <td style={{ padding: '12px 14px', color: '#b45309', fontWeight: 600 }}>{adv.enGestion}</td>
+                      <td style={{ padding: '12px 14px', color: '#7e22ce', fontWeight: 600 }}>{adv.separados}</td>
                       <td style={{ padding: '12px 14px', color: 'var(--primary)', fontWeight: 700 }}>{adv.cerrados}</td>
                       <td style={{ padding: '12px 14px' }}>
                         <span style={{ fontWeight: 700, color: adv.rate >= 20 ? 'var(--primary)' : 'var(--slate-600)' }}>
@@ -938,6 +1030,17 @@ export default function ExecutiveDashboard({
                       </td>
                     </tr>
                   ))}
+                <tr style={{ background: 'var(--slate-50)', fontWeight: 800, borderTop: '2px solid var(--border-color)' }}>
+                  <td style={{ padding: '11px 14px', color: 'var(--text-main)' }}>Total Empresa</td>
+                  <td style={{ padding: '11px 14px' }}>{totalLeadsCount}</td>
+                  <td style={{ padding: '11px 14px', color: '#b45309' }}>{enGestionLeads.length}</td>
+                  <td style={{ padding: '11px 14px', color: '#7e22ce' }}>{separadosLeads.length}</td>
+                  <td style={{ padding: '11px 14px', color: 'var(--primary)' }}>{cerradosLeads.length}</td>
+                  <td style={{ padding: '11px 14px' }}>{conversionRate}%</td>
+                  <td style={{ padding: '11px 14px', textAlign: 'right', color: 'var(--text-main)' }}>
+                    S/ {totalCerradoAmount.toLocaleString('es-PE')}
+                  </td>
+                </tr>
               </tbody>
             </table>
           ) : (
@@ -992,7 +1095,7 @@ export default function ExecutiveDashboard({
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <span className={`badge badge-${lead.status}`}>
-                          {lead.status === 'nuevo' ? 'Nuevo' : lead.status === 'en_gestion' ? 'En Seguimiento' : lead.status === 'separado' ? 'Lote Separado' : lead.status === 'cerrado' ? 'Lote Vendido' : 'Descartado'}
+                          {lead.status === 'nuevo' ? 'Nuevos por Contactar' : lead.status === 'en_gestion' ? 'En Seguimiento' : lead.status === 'separado' ? 'Separados (Seña)' : lead.status === 'cerrado' ? 'Ventas Cerradas' : 'Descartados'}
                         </span>
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-main)' }}>
