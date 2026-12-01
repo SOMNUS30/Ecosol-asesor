@@ -208,6 +208,17 @@ ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS project TEXT DEFAULT '';
 ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS campaign TEXT DEFAULT '';
 
 -- ============================================================================
+-- 7B. TABLA: INVENTARIO OFICIAL DE LOTES POR PROYECTO (ACTUALIZABLE POR EXCEL)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.lot_inventories (
+    project TEXT PRIMARY KEY, -- 'JARDINES DEL SOL' | 'LOTEZASO'
+    lots JSONB NOT NULL DEFAULT '[]'::jsonb,
+    total_count INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT DEFAULT 'Administrador',
+    updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW())
+);
+
+-- ============================================================================
 -- 8. ÍNDICES DE RENDIMIENTO Y DISTRIBUCIÓN
 -- ============================================================================
 CREATE INDEX IF NOT EXISTS idx_leads_created_at ON public.leads(created_at DESC);
@@ -270,6 +281,7 @@ ALTER TABLE public.campaigns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lead_activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.lot_inventories ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN
@@ -290,6 +302,9 @@ BEGIN
 
     DROP POLICY IF EXISTS "Permissive messages" ON public.messages;
     CREATE POLICY "Permissive messages" ON public.messages FOR ALL USING (true) WITH CHECK (true);
+
+    DROP POLICY IF EXISTS "Permissive lot_inventories" ON public.lot_inventories;
+    CREATE POLICY "Permissive lot_inventories" ON public.lot_inventories FOR ALL USING (true) WITH CHECK (true);
 END $$;
 
 -- ============================================================================
@@ -299,7 +314,7 @@ DO $$
 DECLARE
     tbl TEXT;
 BEGIN
-    FOREACH tbl IN ARRAY ARRAY['leads', 'lead_activities', 'messages', 'users', 'campaigns', 'company_settings']
+    FOREACH tbl IN ARRAY ARRAY['leads', 'lead_activities', 'messages', 'users', 'campaigns', 'company_settings', 'lot_inventories']
     LOOP
         BEGIN
             EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);

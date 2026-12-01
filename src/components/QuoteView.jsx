@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { 
   Calculator, 
   Search, 
@@ -22,14 +22,36 @@ import {
   Building2,
   Tag,
   Landmark,
-  ArrowRight
+  ArrowRight,
+  Download,
+  Upload,
+  FileSpreadsheet,
+  AlertCircle
 } from 'lucide-react';
 import { JARDINES_DEL_SOL_LOTS } from '../data/jardinesDelSolLots';
 import { LOTEZASO_LOTS } from '../data/lotezasoLots';
+import { exportLotInventoryToExcel, parseLotInventoryFromExcel } from '../services/lotInventoryExcel';
 
-export default function QuoteView({ currentUser }) {
+export default function QuoteView({
+  currentUser,
+  jardinesLots = JARDINES_DEL_SOL_LOTS,
+  lotezasoLots = LOTEZASO_LOTS,
+  inventoryMeta = {},
+  onUpdateLotInventory
+}) {
+  const isAdmin = currentUser?.role === 'admin';
+  const jardinesData = Array.isArray(jardinesLots) && jardinesLots.length > 0 ? jardinesLots : JARDINES_DEL_SOL_LOTS;
+  const lotezasoData = Array.isArray(lotezasoLots) && lotezasoLots.length > 0 ? lotezasoLots : LOTEZASO_LOTS;
+
   // Project Tabs: 'jardines' | 'lotezaso'
   const [activeProjectTab, setActiveProjectTab] = useState('jardines');
+
+  // Admin Excel Import/Export state
+  const excelInputRef = useRef(null);
+  const [pendingImport, setPendingImport] = useState(null);
+  const [importError, setImportError] = useState('');
+  const [importSuccess, setImportSuccess] = useState('');
+  const [isSavingInventory, setIsSavingInventory] = useState(false);
 
   // Filters for Jardines del Sol (Independent Manzana and Lote search)
   const [mzSearch, setMzSearch] = useState('');
@@ -75,18 +97,18 @@ export default function QuoteView({ currentUser }) {
 
   // Extract unique Manzanas and Referencias for dropdown filters
   const uniqueManzanas = useMemo(() => {
-    const set = new Set(JARDINES_DEL_SOL_LOTS.map(l => l.mz));
+    const set = new Set(jardinesData.map(l => l.mz));
     return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  }, []);
+  }, [jardinesData]);
 
   const uniqueReferencias = useMemo(() => {
-    const set = new Set(JARDINES_DEL_SOL_LOTS.map(l => l.referencia));
+    const set = new Set(jardinesData.map(l => l.referencia));
     return Array.from(set).sort();
-  }, []);
+  }, [jardinesData]);
 
   // Filtered lots with independent Manzana & Lote search
   const filteredLots = useMemo(() => {
-    return JARDINES_DEL_SOL_LOTS.filter(lot => {
+    return jardinesData.filter(lot => {
       // 1. Manzana Search (independiente)
       if (mzSearch.trim()) {
         const queryMz = mzSearch.trim().toUpperCase().replace(/['`´’]/g, "'");
@@ -122,7 +144,7 @@ export default function QuoteView({ currentUser }) {
 
       return true;
     });
-  }, [mzSearch, loteSearch, etapaFilter, estadoFilter, referenciaFilter]);
+  }, [jardinesData, mzSearch, loteSearch, etapaFilter, estadoFilter, referenciaFilter]);
 
   // Pagination
   const totalPages = Math.ceil(filteredLots.length / pageSize) || 1;
@@ -147,14 +169,14 @@ export default function QuoteView({ currentUser }) {
   };
 
   // KPIs
-  const totalLots = JARDINES_DEL_SOL_LOTS.length;
-  const disponiblesCount = JARDINES_DEL_SOL_LOTS.filter(l => l.estado === 'DISPONIBLE').length;
-  const vendidosCount = JARDINES_DEL_SOL_LOTS.filter(l => l.estado === 'VENDIDO').length;
-  const minPrice = Math.min(...JARDINES_DEL_SOL_LOTS.map(l => l.precio));
-  const maxPrice = Math.max(...JARDINES_DEL_SOL_LOTS.map(l => l.precio));
+  const totalLots = jardinesData.length;
+  const disponiblesCount = jardinesData.filter(l => l.estado === 'DISPONIBLE').length;
+  const vendidosCount = jardinesData.filter(l => l.estado === 'VENDIDO').length;
+  const minPrice = totalLots > 0 ? Math.min(...jardinesData.map(l => l.precio)) : 0;
+  const maxPrice = totalLots > 0 ? Math.max(...jardinesData.map(l => l.precio)) : 0;
 
   // Auto-select first available lot if none selected
-  const currentActiveLot = selectedLot || JARDINES_DEL_SOL_LOTS.find(l => l.estado === 'DISPONIBLE') || JARDINES_DEL_SOL_LOTS[0];
+  const currentActiveLot = selectedLot || jardinesData.find(l => l.estado === 'DISPONIBLE') || jardinesData[0];
 
   // Calculation for Jardines del Sol active lot
   const basePrice = currentActiveLot ? currentActiveLot.precio : 0;
@@ -189,16 +211,16 @@ export default function QuoteView({ currentUser }) {
   const lotezasoMonthlyInstallment = effectiveLotezasoInstallments > 0 ? (lotezasoRemainingBalance / effectiveLotezasoInstallments) : 0;
 
   // Lotezaso KPIs
-  const totalLotezasoLots = LOTEZASO_LOTS.length;
-  const lotezasoDisponiblesCount = LOTEZASO_LOTS.length; // 100% DISPONIBLE
-  const minLotezasoArea = Math.min(...LOTEZASO_LOTS.map(l => l.metraje));
-  const maxLotezasoArea = Math.max(...LOTEZASO_LOTS.map(l => l.metraje));
-  const minLotezasoPrice = Math.min(...LOTEZASO_LOTS.map(l => l.precio));
-  const maxLotezasoPrice = Math.max(...LOTEZASO_LOTS.map(l => l.precio));
+  const totalLotezasoLots = lotezasoData.length;
+  const lotezasoDisponiblesCount = lotezasoData.filter(l => (l.estado || 'DISPONIBLE') === 'DISPONIBLE').length;
+  const minLotezasoArea = totalLotezasoLots > 0 ? Math.min(...lotezasoData.map(l => l.metraje)) : 0;
+  const maxLotezasoArea = totalLotezasoLots > 0 ? Math.max(...lotezasoData.map(l => l.metraje)) : 0;
+  const minLotezasoPrice = totalLotezasoLots > 0 ? Math.min(...lotezasoData.map(l => l.precio)) : 0;
+  const maxLotezasoPrice = totalLotezasoLots > 0 ? Math.max(...lotezasoData.map(l => l.precio)) : 0;
 
   // Filtered lots for Lotezaso (Independent Manzana & Lote search)
   const filteredLotezasoLots = useMemo(() => {
-    return LOTEZASO_LOTS.filter(lot => {
+    return lotezasoData.filter(lot => {
       // 1. Manzana Search (independiente)
       if (lotezasoMzSearch.trim()) {
         const queryMz = lotezasoMzSearch.trim().toUpperCase().replace(/['`´’]/g, "'");
@@ -226,7 +248,7 @@ export default function QuoteView({ currentUser }) {
 
       return true;
     });
-  }, [lotezasoMzSearch, lotezasoLoteSearch, lotezasoAreaFilter]);
+  }, [lotezasoData, lotezasoMzSearch, lotezasoLoteSearch, lotezasoAreaFilter]);
 
   const totalLotezasoPages = Math.ceil(filteredLotezasoLots.length / pageSize) || 1;
   const paginatedLotezasoLots = useMemo(() => {
@@ -310,6 +332,73 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
     window.open(url, '_blank');
   };
 
+  // --- ADMIN: Descargar y Subir Inventario en Excel ---
+  const activeProjectKey = activeProjectTab === 'lotezaso' ? 'LOTEZASO' : 'JARDINES DEL SOL';
+  const activeProjectLabel = activeProjectTab === 'lotezaso' ? 'Lotezaso' : 'Jardines del Sol';
+  const activeProjectLots = activeProjectTab === 'lotezaso' ? lotezasoData : jardinesData;
+  const activeMeta = inventoryMeta?.[activeProjectKey];
+
+  const handleDownloadInventoryExcel = () => {
+    setImportError('');
+    try {
+      const { fileName, count } = exportLotInventoryToExcel(activeProjectLots, activeProjectKey);
+      setImportSuccess(`Descargado "${fileName}" con ${count} lotes de ${activeProjectLabel}.`);
+      setTimeout(() => setImportSuccess(''), 4000);
+    } catch (err) {
+      console.error('Error exportando inventario a Excel:', err);
+      setImportError('No se pudo generar el archivo Excel del inventario.');
+    }
+  };
+
+  const handleExcelFileSelected = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportError('');
+    setImportSuccess('');
+
+    try {
+      const parsed = await parseLotInventoryFromExcel(file, activeProjectKey);
+      setPendingImport({
+        projectKey: activeProjectKey,
+        projectLabel: activeProjectLabel,
+        fileName: file.name,
+        lots: parsed.lots,
+        summary: parsed.summary
+      });
+    } catch (err) {
+      setImportError(err?.message || 'Error al leer el archivo Excel. Verifica las columnas.');
+      setPendingImport(null);
+    } finally {
+      if (excelInputRef.current) excelInputRef.current.value = '';
+    }
+  };
+
+  const handleConfirmImportInventory = async () => {
+    if (!pendingImport || !onUpdateLotInventory) return;
+    setIsSavingInventory(true);
+    setImportError('');
+    try {
+      await onUpdateLotInventory(pendingImport.projectKey, pendingImport.lots);
+      if (pendingImport.projectKey === 'JARDINES DEL SOL') {
+        setSelectedLot(null);
+        setCurrentPage(1);
+      } else {
+        setSelectedLotezasoLot(null);
+        setLotezasoCurrentPage(1);
+      }
+      setImportSuccess(
+        `Inventario de ${pendingImport.projectLabel} actualizado con ${pendingImport.summary.total} lotes (${pendingImport.summary.disponibles} disponibles, ${pendingImport.summary.vendidos} vendidos).`
+      );
+      setPendingImport(null);
+      setTimeout(() => setImportSuccess(''), 5500);
+    } catch (err) {
+      console.error('Error guardando inventario:', err);
+      setImportError(err?.message || 'No se pudo guardar el inventario en Supabase.');
+    } finally {
+      setIsSavingInventory(false);
+    }
+  };
+
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       
@@ -349,7 +438,11 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
           gap: '4px'
         }}>
           <button
-            onClick={() => setActiveProjectTab('jardines')}
+            onClick={() => {
+              setActiveProjectTab('jardines');
+              setPendingImport(null);
+              setImportError('');
+            }}
             style={{
               padding: '8px 18px',
               borderRadius: '10px',
@@ -380,7 +473,11 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
           </button>
 
           <button
-            onClick={() => setActiveProjectTab('lotezaso')}
+            onClick={() => {
+              setActiveProjectTab('lotezaso');
+              setPendingImport(null);
+              setImportError('');
+            }}
             style={{
               padding: '8px 18px',
               borderRadius: '10px',
@@ -406,11 +503,200 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
               color: activeProjectTab === 'lotezaso' ? '#ffffff' : 'var(--slate-600)',
               fontWeight: 800
             }}>
-              Simulador
+              {totalLotezasoLots} lotes
             </span>
           </button>
         </div>
       </div>
+
+      {/* Barra de Gestión de Inventario en Excel (Solo Administrador) */}
+      {isAdmin && (
+        <div style={{
+          background: '#ffffff',
+          border: '1px solid var(--border-color)',
+          borderRadius: '16px',
+          padding: '14px 18px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          boxShadow: 'var(--shadow-xs)'
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '10px',
+                background: activeProjectTab === 'lotezaso' ? '#c2410c' : '#047857',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}>
+                <FileSpreadsheet size={18} />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                  Gestión de Inventario Excel • {activeProjectLabel}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                  Descarga la plantilla actual en Excel, edítala y vuelve a subirla para actualizar todos los lotes en vivo.
+                  {activeMeta?.updatedAt && (
+                    <span style={{ marginLeft: '6px', color: 'var(--slate-600)', fontWeight: 600 }}>
+                      (Última carga: {new Date(activeMeta.updatedAt).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })})
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <input
+                ref={excelInputRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={handleExcelFileSelected}
+                style={{ display: 'none' }}
+              />
+
+              <button
+                type="button"
+                onClick={handleDownloadInventoryExcel}
+                className="btn btn-secondary btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  fontSize: '0.8rem',
+                  fontWeight: 700
+                }}
+              >
+                <Download size={15} />
+                <span>Descargar Excel ({activeProjectLots.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => excelInputRef.current?.click()}
+                className="btn btn-primary btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  background: activeProjectTab === 'lotezaso' ? '#c2410c' : '#047857',
+                  border: 'none'
+                }}
+              >
+                <Upload size={15} />
+                <span>Subir Excel Actualizado</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Vista previa / confirmación antes de aplicar el Excel subido */}
+          {pendingImport && (
+            <div style={{
+              background: '#f8fafc',
+              border: '1px solid #cbd5e1',
+              borderRadius: '12px',
+              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px'
+            }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f172a' }}>
+                  Archivo listo para importar en {pendingImport.projectLabel}: {pendingImport.fileName}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: '#475569', fontWeight: 600 }}>
+                  Total: <strong>{pendingImport.summary.total} lotes</strong> — Disponibles: <strong style={{ color: '#047857' }}>{pendingImport.summary.disponibles}</strong> — Vendidos: <strong>{pendingImport.summary.vendidos}</strong>
+                  {pendingImport.summary.separados > 0 ? ` — Separados: ${pendingImport.summary.separados}` : ''}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => setPendingImport(null)}
+                  disabled={isSavingInventory}
+                  className="btn btn-secondary btn-sm"
+                  style={{ padding: '7px 12px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700 }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmImportInventory}
+                  disabled={isSavingInventory}
+                  className="btn btn-primary btn-sm"
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    background: '#047857',
+                    border: 'none',
+                    cursor: isSavingInventory ? 'wait' : 'pointer'
+                  }}
+                >
+                  {isSavingInventory ? 'Actualizando...' : 'Confirmar y Actualizar Inventario'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {importError && (
+            <div style={{
+              background: '#fff1f2',
+              border: '1px solid #fecdd3',
+              color: '#be123c',
+              borderRadius: '10px',
+              padding: '9px 12px',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}>
+              <AlertCircle size={15} />
+              <span>{importError}</span>
+            </div>
+          )}
+
+          {importSuccess && (
+            <div style={{
+              background: '#f0fdf4',
+              border: '1px solid #bbf7d0',
+              color: '#166534',
+              borderRadius: '10px',
+              padding: '9px 12px',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}>
+              <CheckCircle2 size={15} />
+              <span>{importSuccess}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ========================================================
           PESTAÑA 1: JARDINES DEL SOL (CON INVENTARIO COMPLETO)

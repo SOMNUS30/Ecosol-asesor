@@ -23,7 +23,18 @@ import {
 import { JARDINES_DEL_SOL_LOTS } from '../data/jardinesDelSolLots';
 import { LOTEZASO_LOTS } from '../data/lotezasoLots';
 
-export default function LeadActivityModal({ isOpen, onClose, lead, onSaveActivity, currentUser, initialType }) {
+export default function LeadActivityModal({
+  isOpen,
+  onClose,
+  lead,
+  onSaveActivity,
+  currentUser,
+  initialType,
+  jardinesLots = JARDINES_DEL_SOL_LOTS,
+  lotezasoLots = LOTEZASO_LOTS
+}) {
+  const jardinesData = Array.isArray(jardinesLots) && jardinesLots.length > 0 ? jardinesLots : JARDINES_DEL_SOL_LOTS;
+  const lotezasoData = Array.isArray(lotezasoLots) && lotezasoLots.length > 0 ? lotezasoLots : LOTEZASO_LOTS;
   const [activityType, setActivityType] = useState('llamada');
   const [comment, setComment] = useState('');
   const [newStatus, setNewStatus] = useState('en_gestion');
@@ -71,7 +82,7 @@ export default function LeadActivityModal({ isOpen, onClose, lead, onSaveActivit
       setLoteSearch(initialLote);
 
       // Try finding lot in detected project
-      const targetLots = detectedProject === 'LOTEZASO' ? LOTEZASO_LOTS : JARDINES_DEL_SOL_LOTS;
+      const targetLots = detectedProject === 'LOTEZASO' ? lotezasoData : jardinesData;
       const found = targetLots.find(
         l => String(l.mz).toUpperCase() === initialMz.toUpperCase() &&
              String(l.lote) === initialLote
@@ -84,12 +95,12 @@ export default function LeadActivityModal({ isOpen, onClose, lead, onSaveActivit
       setFinalAmount(lead.estimatedAmount ? String(lead.estimatedAmount) : (found ? String(found.precio) : ''));
       setComment('');
     }
-  }, [isOpen, lead, initialType]);
+  }, [isOpen, lead, initialType, jardinesData, lotezasoData]);
 
   // Current project inventory
   const currentProjectLots = useMemo(() => {
-    return selectedProject === 'LOTEZASO' ? LOTEZASO_LOTS : JARDINES_DEL_SOL_LOTS;
-  }, [selectedProject]);
+    return selectedProject === 'LOTEZASO' ? lotezasoData : jardinesData;
+  }, [selectedProject, jardinesData, lotezasoData]);
 
   // Dynamic filter based on search inputs
   const matchedLots = useMemo(() => {
@@ -139,7 +150,7 @@ export default function LeadActivityModal({ isOpen, onClose, lead, onSaveActivit
   const handleProjectChange = (proj) => {
     setSelectedProject(proj);
     setSelectedLot(null);
-    const targetLots = proj === 'LOTEZASO' ? LOTEZASO_LOTS : JARDINES_DEL_SOL_LOTS;
+    const targetLots = proj === 'LOTEZASO' ? lotezasoData : jardinesData;
     const qMz = mzSearch.trim().toUpperCase().replace(/['`´’]/g, "'");
     const qLote = loteSearch.trim();
     if (qMz && qLote) {
@@ -607,7 +618,7 @@ export default function LeadActivityModal({ isOpen, onClose, lead, onSaveActivit
                         boxShadow: selectedProject === 'JARDINES DEL SOL' ? '0 3px 10px rgba(4, 120, 87, 0.3)' : 'none'
                       }}
                     >
-                      Jardines del Sol (806 lotes)
+                      Jardines del Sol ({jardinesData.length} lotes)
                     </button>
                     <button
                       type="button"
@@ -626,7 +637,7 @@ export default function LeadActivityModal({ isOpen, onClose, lead, onSaveActivit
                         boxShadow: selectedProject === 'LOTEZASO' ? '0 3px 10px rgba(194, 65, 12, 0.3)' : 'none'
                       }}
                     >
-                      Lotezaso (944 lotes)
+                      Lotezaso ({lotezasoData.length} lotes)
                     </button>
                   </div>
                 </div>

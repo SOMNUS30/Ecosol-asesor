@@ -18,8 +18,23 @@ import ExcelReportModal from './components/ExcelReportModal';
 import ChecklistModal from './components/ChecklistModal';
 import { storage } from './services/storage';
 import { supabaseService, isSupabaseConfigured } from './services/supabase';
+import { JARDINES_DEL_SOL_LOTS } from './data/jardinesDelSolLots';
+import { LOTEZASO_LOTS } from './data/lotezasoLots';
 
 const CLOUD_ENABLED = isSupabaseConfigured();
+const INV_JARDINES_KEY = 'ecosol_inventory_jardines_v2';
+const INV_LOTEZASO_KEY = 'ecosol_inventory_lotezaso_v2';
+
+const readCachedLots = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 export default function App() {
   // En producción (Supabase activo) no iniciamos sesión automática como Admin si no hay sesión guardada
@@ -33,6 +48,9 @@ export default function App() {
   const [messages, setMessages] = useState(() => (CLOUD_ENABLED ? [] : storage.getMessages()));
   const [campaigns, setCampaigns] = useState(() => storage.getCampaigns());
   const [companyInfo, setCompanyInfo] = useState(() => storage.getCompanySettings());
+  const [jardinesLots, setJardinesLots] = useState(() => readCachedLots(INV_JARDINES_KEY, JARDINES_DEL_SOL_LOTS));
+  const [lotezasoLots, setLotezasoLots] = useState(() => readCachedLots(INV_LOTEZASO_KEY, LOTEZASO_LOTS));
+  const [inventoryMeta, setInventoryMeta] = useState({});
   const [isSyncingCloud, setIsSyncingCloud] = useState(CLOUD_ENABLED);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return localStorage.getItem('ecosol_sidebar_collapsed') === 'true';
@@ -71,18 +89,43 @@ export default function App() {
     });
   }, [showToast]);
 
+  const applyLotInventories = useCallback((inventoriesMap) => {
+    if (!inventoriesMap) return;
+    const meta = {};
+    if (inventoriesMap['JARDINES DEL SOL']?.lots?.length > 0) {
+      setJardinesLots(inventoriesMap['JARDINES DEL SOL'].lots);
+      localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(inventoriesMap['JARDINES DEL SOL'].lots));
+      meta['JARDINES DEL SOL'] = {
+        updatedAt: inventoriesMap['JARDINES DEL SOL'].updatedAt,
+        updatedBy: inventoriesMap['JARDINES DEL SOL'].updatedBy
+      };
+    }
+    if (inventoriesMap['LOTEZASO']?.lots?.length > 0) {
+      setLotezasoLots(inventoriesMap['LOTEZASO'].lots);
+      localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(inventoriesMap['LOTEZASO'].lots));
+      meta['LOTEZASO'] = {
+        updatedAt: inventoriesMap['LOTEZASO'].updatedAt,
+        updatedBy: inventoriesMap['LOTEZASO'].updatedBy
+      };
+    }
+    if (Object.keys(meta).length > 0) {
+      setInventoryMeta(prev => ({ ...prev, ...meta }));
+    }
+  }, []);
+
   // Carga inicial completa desde Supabase
   const syncWithSupabase = useCallback(async (showFeedback = false) => {
     if (!CLOUD_ENABLED) return;
     setIsSyncingCloud(true);
     try {
       await supabaseService.seedInitialDataIfEmpty();
-      const [sbUsers, sbLeads, sbMessages, sbSettings, sbCampaigns] = await Promise.all([
+      const [sbUsers, sbLeads, sbMessages, sbSettings, sbCampaigns, sbInventories] = await Promise.all([
         supabaseService.getUsers(),
         supabaseService.getLeads(),
         supabaseService.getMessages(),
         supabaseService.getCompanySettings(),
-        supabaseService.getCampaigns()
+        supabaseService.getCampaigns(),
+        supabaseService.getLotInventories()
       ]);
 
       if (sbUsers !== null) {
@@ -106,6 +149,9 @@ export default function App() {
         setCampaigns(sbCampaigns);
         localStorage.setItem('ecosol_campaigns', JSON.stringify(sbCampaigns));
       }
+      if (sbInventories) {
+        applyLotInventories(sbInventories);
+      }
       if (showFeedback) {
         showToast('Datos sincronizados con Supabase');
       }
@@ -117,7 +163,7 @@ export default function App() {
     } finally {
       setIsSyncingCloud(false);
     }
-  }, [showToast, syncSessionWithUsers]);
+  }, [showToast, syncSessionWithUsers, applyLotInventories]);
 
   // Supabase Initial Sync & Realtime Listeners
   useEffect(() => {
@@ -154,6 +200,10 @@ export default function App() {
         if (!isMounted || !updatedSettings) return;
         setCompanyInfo(updatedSettings);
         localStorage.setItem('ecosol_company_settings', JSON.stringify(updatedSettings));
+      },
+      onLotInventories: (updatedInventories) => {
+        if (!isMounted) return;
+        applyLotInventories(updatedInventories);
       }
     });
 
@@ -161,7 +211,7 @@ export default function App() {
       isMounted = false;
       unsubscribe();
     };
-  }, [syncWithSupabase, syncSessionWithUsers]);
+  }, [syncWithSupabase, syncSessionWithUsers, applyLotInventories]);
 
   const handleOpenActivityModal = (lead, type = null) => {
     setActivityLead(lead);
@@ -216,6 +266,31 @@ export default function App() {
       setCurrentTab('dashboard');
       showToast('Datos demo restablecidos');
     }
+  };
+
+  // Lot Inventory Handler (Admin sube Excel -> actualiza memoria + Supabase Realtime)
+  const handleUpdateLotInventory = async (projectKey, newLots) => {
+    const isLotezaso = projectKey === 'LOTEZASO';
+    const now = new Date().toISOString();
+
+    if (isLotezaso) {
+      setLotezasoLots(newLots);
+      localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(newLots));
+    } else {
+      setJardinesLots(newLots);
+      localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(newLots));
+    }
+
+    setInventoryMeta(prev => ({
+      ...prev,
+      [projectKey]: { updatedAt: now, updatedBy: currentUser?.name || 'Administrador' }
+    }));
+
+    if (CLOUD_ENABLED) {
+      await supabaseService.saveLotInventory(projectKey, newLots, currentUser?.name || 'Administrador');
+    }
+
+    showToast(`Inventario de ${isLotezaso ? 'Lotezaso' : 'Jardines del Sol'} actualizado (${newLots.length} lotes)`);
   };
 
   // Company Settings Handlers
@@ -645,7 +720,13 @@ export default function App() {
 
           {/* 5. Cotizador de Lotes Inmobiliarios */}
           {currentTab === 'quote' && (
-            <QuoteView currentUser={currentUser} />
+            <QuoteView
+              currentUser={currentUser}
+              jardinesLots={jardinesLots}
+              lotezasoLots={lotezasoLots}
+              inventoryMeta={inventoryMeta}
+              onUpdateLotInventory={handleUpdateLotInventory}
+            />
           )}
 
           {/* 6. Gestión de Usuarios */}
@@ -696,6 +777,8 @@ export default function App() {
         }}
         onSaveActivity={handleSaveActivity}
         currentUser={currentUser}
+        jardinesLots={jardinesLots}
+        lotezasoLots={lotezasoLots}
       />
 
       <LeadDetailsDrawer

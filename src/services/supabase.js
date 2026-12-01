@@ -792,6 +792,58 @@ export const supabaseService = {
     return publicUrl;
   },
 
+  // --- 5B. INVENTARIO DE LOTES POR PROYECTO (EXCEL -> SUPABASE) ---
+  async getLotInventories() {
+    if (!supabase) return null;
+    const { data, error } = await supabase
+      .from('lot_inventories')
+      .select('project, lots, total_count, updated_by, updated_at');
+
+    if (error) {
+      // Si la tabla todavía no existe en un despliegue anterior, no romper la app
+      console.warn('No se pudo leer lot_inventories de Supabase (se usa catálogo local):', error.message);
+      return null;
+    }
+
+    const result = {};
+    (data || []).forEach(row => {
+      if (row.project && Array.isArray(row.lots) && row.lots.length > 0) {
+        result[row.project] = {
+          lots: row.lots,
+          totalCount: row.total_count || row.lots.length,
+          updatedBy: row.updated_by || 'Administrador',
+          updatedAt: row.updated_at
+        };
+      }
+    });
+    return result;
+  },
+
+  async saveLotInventory(project, lots, updatedBy = 'Administrador') {
+    if (!supabase) return null;
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from('lot_inventories')
+      .upsert(
+        {
+          project,
+          lots,
+          total_count: Array.isArray(lots) ? lots.length : 0,
+          updated_by: updatedBy,
+          updated_at: now
+        },
+        { onConflict: 'project' }
+      )
+      .select('project, total_count, updated_by, updated_at')
+      .single();
+
+    if (error) {
+      console.error('Error al guardar inventario de lotes en Supabase:', error);
+      throw error;
+    }
+    return data;
+  },
+
   // --- 6. SEMILLA INICIAL SEGURA (SIN DATOS DEMO DE LEADS) ---
   async seedInitialDataIfEmpty() {
     if (!supabase) return;
@@ -869,7 +921,7 @@ export const supabaseService = {
   },
 
   // --- 7. REALTIME SUBSCRIPTIONS (SINCRONIZACIÓN EN VIVO) ---
-  subscribeToRealtime({ onLeads, onMessages, onUsers, onCampaigns, onCompanySettings } = {}) {
+  subscribeToRealtime({ onLeads, onMessages, onUsers, onCampaigns, onCompanySettings, onLotInventories } = {}) {
     if (!supabase) return () => {};
 
     const timers = {};
@@ -920,6 +972,13 @@ export const supabaseService = {
         debounce('company_settings', async () => {
           const data = await supabaseService.getCompanySettings();
           if (data !== null) onCompanySettings(data);
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lot_inventories' }, () => {
+        if (!onLotInventories) return;
+        debounce('lot_inventories', async () => {
+          const data = await supabaseService.getLotInventories();
+          if (data !== null) onLotInventories(data);
         });
       })
       .subscribe();
