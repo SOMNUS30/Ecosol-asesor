@@ -8,7 +8,6 @@ import {
   Calendar, 
   CheckSquare, 
   Square, 
-  DollarSign, 
   Users, 
   CheckCircle2, 
   Bookmark, 
@@ -16,7 +15,7 @@ import {
   Sparkles 
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { OFFICIAL_CHANNELS, normalizeOriginChannel } from '../services/storage';
+import { OFFICIAL_CHANNELS, normalizeOriginChannel, formatWhatsAppDisplay } from '../services/storage';
 
 export default function ExcelReportModal({
   isOpen,
@@ -52,11 +51,13 @@ export default function ExcelReportModal({
     { key: 'id', label: 'Código Lead', default: true },
     { key: 'clientName', label: 'Cliente', default: true },
     { key: 'phone', label: 'WhatsApp / Teléfono', default: true },
+    { key: 'project', label: 'Proyecto Inmobiliario', default: true },
+    { key: 'campaign', label: 'Campaña Publicitaria', default: true },
+    { key: 'interest', label: 'Lote / Detalle', default: true },
     { key: 'origin', label: 'Canal de Origen', default: true },
-    { key: 'interest', label: 'Lote / Proyecto', default: true },
     { key: 'statusText', label: 'Estado Comercial', default: true },
     { key: 'estimatedAmount', label: 'Precio Lote (S/.)', default: true },
-    { key: 'depositAmount', label: 'Seña Reserva (S/.)', default: true },
+    { key: 'depositAmount', label: 'Separación (S/.)', default: true },
     { key: 'advisorName', label: 'Asesor Comercial', default: true },
     { key: 'createdAtFormatted', label: 'Fecha Registro', default: true },
     { key: 'updatedAtFormatted', label: 'Última Gestión', default: true },
@@ -166,7 +167,7 @@ export default function ExcelReportModal({
     switch (status) {
       case 'nuevo': return 'Nuevos por Contactar';
       case 'en_gestion': return 'En Seguimiento';
-      case 'separado': return 'Separados (Seña)';
+      case 'separado': return 'Lotes Separados';
       case 'cerrado': return 'Ventas Cerradas';
       case 'descartado': return 'Descartados';
       default: return status;
@@ -187,12 +188,14 @@ export default function ExcelReportModal({
 
       if (selectedColumns.id) row['ID'] = lead.id || `LEAD-${index + 1}`;
       if (selectedColumns.clientName) row['CLIENTE'] = lead.clientName || 'Sin Nombre';
-      if (selectedColumns.phone) row['WHATSAPP'] = `+${lead.phone || ''}`;
+      if (selectedColumns.phone) row['WHATSAPP'] = formatWhatsAppDisplay(lead.phone);
+      if (selectedColumns.project) row['PROYECTO'] = lead.project || (lead.interest?.toUpperCase().includes('JARDINES') ? 'JARDINES DEL SOL' : (lead.interest?.toUpperCase().includes('LOTEZASO') ? 'LOTEZASO' : 'Ecosol Inmobiliaria'));
+      if (selectedColumns.campaign) row['CAMPAÑA PUBLICITARIA'] = lead.campaign || 'Orgánico / General';
       if (selectedColumns.origin) row['CANAL ORIGEN'] = normalizeOriginChannel(lead.origin);
       if (selectedColumns.interest) row['LOTE / PROYECTO'] = lead.interest || '';
       if (selectedColumns.statusText) row['ESTADO COMERCIAL'] = getStatusLabel(lead.status);
       if (selectedColumns.estimatedAmount) row['PRECIO LOTE (S/.)'] = Number(lead.estimatedAmount) || 0;
-      if (selectedColumns.depositAmount) row['SEÑA RESERVA (S/.)'] = Number(lead.depositAmount) || 0;
+      if (selectedColumns.depositAmount) row['SEPARACIÓN (S/.)'] = Number(lead.depositAmount) || 0;
       if (selectedColumns.advisorName) row['ASESOR'] = lead.advisorName || 'Sin Asignar';
       if (selectedColumns.createdAtFormatted) row['FECHA REGISTRO'] = lead.createdAt ? new Date(lead.createdAt).toLocaleDateString('es-PE') : '';
       if (selectedColumns.updatedAtFormatted) row['ULTIMA GESTIÓN'] = lead.updatedAt ? new Date(lead.updatedAt).toLocaleDateString('es-PE') : '';
@@ -230,7 +233,7 @@ export default function ExcelReportModal({
       { 'MÉTRICA': 'Total Registros Exportados', 'VALOR': filteredLeads.length },
       { 'MÉTRICA': 'Ventas Cerradas (Minutas)', 'VALOR': totalClosedCount },
       { 'MÉTRICA': 'Monto Total Facturado / Estimado (S/.)', 'VALOR': `S/ ${totalAmount.toLocaleString('es-PE')}` },
-      { 'MÉTRICA': 'Monto Total en Señas / Reservas (S/.)', 'VALOR': `S/ ${totalDeposits.toLocaleString('es-PE')}` }
+      { 'MÉTRICA': 'Monto Total en Separaciones (S/.)', 'VALOR': `S/ ${totalDeposits.toLocaleString('es-PE')}` }
     ];
 
     const wsSummary = XLSX.utils.json_to_sheet(summaryData);
@@ -258,35 +261,26 @@ export default function ExcelReportModal({
     >
       <div
         className="modal-card"
-        style={{ maxWidth: '780px', width: '95%' }}
+        style={{ maxWidth: '800px', width: '95%' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="modal-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '10px',
-              background: '#f0fdf4',
-              color: '#16a34a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: '1px solid #bbf7d0'
-            }}>
-              <FileSpreadsheet size={22} strokeWidth={2.2} />
+        <div className="modal-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div className="squircle squircle-md squircle-emerald">
+              <FileSpreadsheet size={22} strokeWidth={2.4} />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                 <span className={`badge ${isAdmin ? 'badge-admin' : 'badge-asesor'}`}>
+                  <span className="badge-dot"></span>
                   {isAdmin ? 'Exportación Gerencial' : `Reporte Personal • ${currentUser?.name}`}
                 </span>
-                <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700, background: '#f0fdf4', padding: '1px 6px', borderRadius: '4px', border: '1px solid #bbf7d0' }}>
+                <span className="badge badge-nuevo">
                   Formato .XLSX
                 </span>
               </div>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
                 Generador de Reporte en Excel
               </h2>
             </div>
@@ -294,28 +288,28 @@ export default function ExcelReportModal({
           <button
             onClick={onClose}
             className="btn btn-secondary btn-sm"
-            style={{ borderRadius: '50%', width: '30px', height: '30px', padding: 0 }}
+            style={{ borderRadius: '12px', width: '32px', height: '32px', padding: 0 }}
           >
-            <X size={15} />
+            <X size={16} />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="modal-body" style={{ maxHeight: '70vh', overflowY: 'auto', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div className="modal-body" style={{ maxHeight: '72vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
           
           {/* Section 1: Criterio de Selección Rápida */}
           <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '8px' }}>
-              <Filter size={15} color="var(--primary)" />
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '10px' }}>
+              <Filter size={16} color="var(--primary)" />
               1. ¿Qué datos deseas incluir en el reporte? (Estado del Lead)
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '10px' }}>
               {[
                 { id: 'todos', label: 'Todos los Registros', icon: Users, color: 'var(--text-main)' },
-                { id: 'cerrado', label: 'Ventas Cerradas (Minutas)', icon: CheckCircle2, color: '#059669' },
-                { id: 'separado', label: 'Lotes Separados (Señas)', icon: Bookmark, color: '#7e22ce' },
+                { id: 'cerrado', label: 'Ventas Cerradas (Minutas)', icon: CheckCircle2, color: '#047857' },
+                { id: 'separado', label: 'Lotes Separados', icon: Bookmark, color: '#7e22ce' },
                 { id: 'en_gestion', label: 'En Seguimiento / Visitas', icon: Clock, color: '#b45309' },
-                { id: 'nuevo', label: 'Nuevos por Contactar', icon: Sparkles, color: '#166534' },
+                { id: 'nuevo', label: 'Nuevos por Contactar', icon: Sparkles, color: '#065f46' },
                 { id: 'descartado', label: 'Solo Descartados', icon: X, color: '#64748b' }
               ].map(opt => {
                 const isSelected = statusFilter === opt.id;
@@ -328,20 +322,21 @@ export default function ExcelReportModal({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px',
-                      padding: '9px 12px',
-                      borderRadius: '8px',
-                      fontSize: '0.78rem',
-                      fontWeight: isSelected ? 700 : 500,
+                      gap: '10px',
+                      padding: '11px 14px',
+                      borderRadius: '16px',
+                      fontSize: '0.82rem',
+                      fontWeight: isSelected ? 800 : 600,
                       border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-color)',
                       background: isSelected ? 'var(--primary-light)' : '#ffffff',
                       color: isSelected ? 'var(--primary)' : 'var(--slate-700)',
                       cursor: 'pointer',
                       textAlign: 'left',
-                      transition: 'all 0.15s ease'
+                      transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                      boxShadow: isSelected ? '0 4px 12px rgba(15, 118, 110, 0.12)' : 'var(--shadow-xs)'
                     }}
                   >
-                    <Icon size={15} color={isSelected ? 'var(--primary)' : opt.color} />
+                    <Icon size={16} strokeWidth={2.2} color={isSelected ? 'var(--primary)' : opt.color} />
                     <span>{opt.label}</span>
                   </button>
                 );
@@ -349,7 +344,7 @@ export default function ExcelReportModal({
             </div>
           </div>
 
-          {/* Section 2: Filtros de Fecha & Período */}
+          {/* Section 2: Filtros de Fecha y Período */}
           <div>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '8px' }}>
               <Calendar size={15} color="var(--primary)" />
@@ -573,7 +568,7 @@ export default function ExcelReportModal({
                 </div>
 
                 <div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)', fontWeight: 600 }}>SEÑAS EN CUSTODIA</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)', fontWeight: 600 }}>SEPARACIONES EN CUSTODIA</div>
                   <div style={{ fontSize: '1rem', fontWeight: 800, color: '#7e22ce' }}>
                     S/ {totalDeposits.toLocaleString('es-PE')}
                   </div>

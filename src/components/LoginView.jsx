@@ -35,72 +35,70 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'var(--slate-50)',
+      backgroundColor: 'var(--bg-app)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '24px'
+      padding: '32px 16px'
     }}>
       <div className="clean-card" style={{
         width: '100%',
-        maxWidth: '420px',
-        padding: '32px',
-        animation: 'fadeIn 0.2s ease-out'
+        maxWidth: '440px',
+        padding: '36px',
+        borderRadius: '28px',
+        boxShadow: 'var(--shadow-modal)',
+        animation: 'fadeIn 0.22s ease-out'
       }}>
         {/* Brand */}
-        <div style={{ marginBottom: '24px' }}>
+        <div style={{ marginBottom: '28px', textAlign: 'center' }}>
           {companyInfo?.logo ? (
             <div style={{
-              height: '48px',
+              height: '56px',
               display: 'flex',
               alignItems: 'center',
-              marginBottom: '14px',
-              background: 'transparent'
+              justifyContent: 'center',
+              marginBottom: '16px'
             }}>
               <img
                 src={companyInfo.logo}
                 alt="Logo"
                 style={{
                   maxHeight: '100%',
-                  maxWidth: '180px',
+                  maxWidth: '190px',
                   objectFit: 'contain'
                 }}
               />
             </div>
           ) : (
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '10px',
-              background: 'var(--primary)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '14px'
-            }}>
-              <Sun size={20} strokeWidth={2.2} />
+            <div 
+              className="squircle squircle-lg squircle-emerald"
+              style={{
+                margin: '0 auto 16px auto',
+                boxShadow: '0 4px 12px rgba(15, 118, 110, 0.15)'
+              }}
+            >
+              <Sun size={26} strokeWidth={2.4} />
             </div>
           )}
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
-            {companyInfo?.commercialName || 'Iniciar Sesión'}
+          <h1 style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
+            {companyInfo?.commercialName || 'ECOSOL CRM'}
           </h1>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {companyInfo?.slogan || 'Accede al CRM de Distribución & Gestión de Lotes'}
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '4px' }}>
+            {companyInfo?.slogan || 'Accede al CRM de Distribución y Gestión de Lotes'}
           </p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleManualLogin} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <form onSubmit={handleManualLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {error && (
             <div style={{
-              background: '#fef2f2',
-              color: '#b91c1c',
-              border: '1px solid #fecaca',
-              padding: '8px 12px',
-              borderRadius: '6px',
-              fontSize: '0.8rem',
-              fontWeight: 500
+              background: '#fff1f2',
+              color: '#be123c',
+              border: '1px solid #fecdd3',
+              padding: '10px 14px',
+              borderRadius: '14px',
+              fontSize: '0.82rem',
+              fontWeight: 600
             }}>
               {error}
             </div>
@@ -114,6 +112,7 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="form-input"
+              style={{ borderRadius: '14px' }}
             />
           </div>
 
@@ -125,16 +124,17 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="form-input"
+              style={{ borderRadius: '14px' }}
             />
           </div>
 
           <button
             type="submit"
             className="btn btn-primary"
-            style={{ width: '100%', padding: '10px', marginTop: '4px' }}
+            style={{ width: '100%', padding: '12px', borderRadius: '14px', marginTop: '6px', fontSize: '0.9rem' }}
           >
             <span>Acceder</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={16} strokeWidth={2.4} />
           </button>
         </form>
 
@@ -143,12 +143,12 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          margin: '24px 0 16px 0',
+          margin: '28px 0 18px 0',
           color: 'var(--slate-400)',
           fontSize: '0.72rem',
-          fontWeight: 700,
+          fontWeight: 800,
           textTransform: 'uppercase',
-          letterSpacing: '0.04em'
+          letterSpacing: '0.06em'
         }}>
           <div style={{ flex: 1, height: '1px', background: 'var(--border-color)' }}></div>
           <span>Accesos Rápidos Demo</span>
@@ -156,7 +156,7 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
         </div>
 
         {/* Fast Login Pills */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {admins.map(admin => (
             <button
               key={admin.id}
@@ -166,84 +166,51 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '8px 12px',
-                borderRadius: '8px',
+                padding: '10px 14px',
+                borderRadius: '16px',
                 border: '1px solid var(--border-color)',
-                background: 'var(--slate-50)',
+                background: '#ffffff',
                 textAlign: 'left',
-                transition: 'all 0.15s ease'
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                boxShadow: 'var(--shadow-xs)'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#ffffff';
-                e.currentTarget.style.borderColor = 'var(--slate-300)';
+                e.currentTarget.style.background = '#f8fafc';
+                e.currentTarget.style.borderColor = 'var(--border-hover)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'var(--slate-50)';
-                e.currentTarget.style.borderColor = 'var(--border-color)';
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Shield size={14} color="var(--primary)" />
-                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                  {admin.name}
-                </span>
-              </div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                Admin →
-              </span>
-            </button>
-          ))}
-
-          {admins.map(admin => (
-            <button
-              key={admin.id}
-              type="button"
-              onClick={() => onLoginSuccess(admin)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                background: 'var(--slate-50)',
-                textAlign: 'left',
-                transition: 'all 0.15s ease'
-              }}
-              onMouseEnter={(e) => {
                 e.currentTarget.style.background = '#ffffff';
-                e.currentTarget.style.borderColor = 'var(--slate-300)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'var(--slate-50)';
                 e.currentTarget.style.borderColor = 'var(--border-color)';
+                e.currentTarget.style.transform = 'translateY(0)';
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  background: admin.avatarColor || 'var(--primary)',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.72rem',
-                  fontWeight: 700
-                }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div 
+                  className="squircle"
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                    background: admin.avatarColor || 'var(--primary)',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.75rem'
+                  }}
+                >
                   {admin.photo ? (
                     <img src={admin.photo} alt={admin.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     admin.name.charAt(0)
                   )}
                 </div>
-                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
                   {admin.name}
                 </span>
               </div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+              <span className="badge badge-admin">
+                <span className="badge-dot"></span>
                 Admin →
               </span>
             </button>
@@ -264,41 +231,44 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: `1px solid ${adv.active ? 'var(--border-color)' : '#fca5a5'}`,
-                background: adv.active ? 'var(--slate-50)' : '#fef2f2',
+                padding: '10px 14px',
+                borderRadius: '16px',
+                border: `1px solid ${adv.active ? 'var(--border-color)' : '#fecdd3'}`,
+                background: adv.active ? '#ffffff' : '#fff1f2',
                 textAlign: 'left',
-                transition: 'all 0.15s ease',
-                opacity: adv.active ? 1 : 0.7
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                opacity: adv.active ? 1 : 0.75,
+                boxShadow: 'var(--shadow-xs)'
               }}
               onMouseEnter={(e) => {
                 if (adv.active) {
-                  e.currentTarget.style.background = '#ffffff';
-                  e.currentTarget.style.borderColor = 'var(--slate-300)';
+                  e.currentTarget.style.background = '#f8fafc';
+                  e.currentTarget.style.borderColor = 'var(--border-hover)';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
                 }
               }}
               onMouseLeave={(e) => {
                 if (adv.active) {
-                  e.currentTarget.style.background = 'var(--slate-50)';
+                  e.currentTarget.style.background = '#ffffff';
                   e.currentTarget.style.borderColor = 'var(--border-color)';
+                  e.currentTarget.style.transform = 'translateY(0)';
                 }
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  background: adv.avatarColor || '#0284c7',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.72rem',
-                  fontWeight: 700
-                }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div 
+                  className="squircle"
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                    background: adv.avatarColor || '#0284c7',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.75rem'
+                  }}
+                >
                   {adv.photo ? (
                     <img src={adv.photo} alt={adv.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
@@ -306,17 +276,18 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
                   )}
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
                     {adv.name}
                   </span>
                   {!adv.active && (
-                    <span style={{ fontSize: '0.68rem', color: '#dc2626', marginLeft: '6px', fontWeight: 600 }}>
-                      (Acceso Revocado)
+                    <span style={{ fontSize: '0.68rem', color: '#e11d48', marginLeft: '6px', fontWeight: 700 }}>
+                      (Revocado)
                     </span>
                   )}
                 </div>
               </div>
-              <span style={{ fontSize: '0.7rem', color: adv.active ? 'var(--text-muted)' : '#dc2626', fontWeight: 600 }}>
+              <span className={`badge ${adv.active ? 'badge-asesor' : 'badge-descartado'}`}>
+                <span className="badge-dot"></span>
                 {adv.active ? 'Asesor →' : 'Bloqueado'}
               </span>
             </button>

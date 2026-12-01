@@ -11,10 +11,12 @@ import {
   Bell,
   PanelLeftClose,
   PanelLeftOpen,
-  Building2
+  Building2,
+  Handshake,
+  Calculator
 } from 'lucide-react';
 
-export default function Sidebar({ 
+function Sidebar({ 
   currentUser, 
   currentTab, 
   setCurrentTab, 
@@ -26,7 +28,8 @@ export default function Sidebar({
   onToggleCollapse,
   onLogout, 
   onSwitchUser, 
-  onResetData 
+  onResetData,
+  isCloudConnected = false
 }) {
   const isAdmin = currentUser?.role === 'admin';
 
@@ -40,327 +43,438 @@ export default function Sidebar({
     : messages.filter(m => m.advisorId === currentUser?.id);
   const unreadMessagesCount = userMessages.filter(m => !m.read).length;
 
+  const salesCount = isAdmin
+    ? leads.filter(l => l.status === 'cerrado' || l.status === 'separado').length
+    : leads.filter(l => l.advisorId === currentUser?.id && (l.status === 'cerrado' || l.status === 'separado')).length;
+
   return (
     <aside className={`crm-sidebar ${isCollapsed ? 'collapsed' : ''}`}>
-      {/* Brand & Collapse Toggle Header */}
-      <div style={{
-        borderBottom: '1px solid var(--border-color)',
-        display: 'flex',
-        flexDirection: isCollapsed ? 'column' : 'row',
-        alignItems: 'center',
-        justifyContent: isCollapsed ? 'center' : 'space-between',
-        padding: isCollapsed ? '16px 0 12px 0' : '18px 16px',
-        gap: isCollapsed ? '10px' : '8px',
-        width: '100%'
-      }}>
-        {isCollapsed ? (
-          <>
-            {/* Centered Logo in Collapsed Mode */}
+      {/* Brand & Collapse Header (70px height matches crm-topbar) */}
+      {!isCollapsed ? (
+        <div style={{
+          height: '70px',
+          padding: '0 16px',
+          borderBottom: '1px solid var(--border-color)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          boxSizing: 'border-box',
+          flexShrink: 0
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
             {companyInfo?.logo ? (
-              <div
-                onClick={onToggleCollapse}
-                title="Expandir barra lateral"
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  margin: '0 auto',
-                  background: 'transparent'
-                }}
-              >
+              <div style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '12px',
+                border: '1px solid var(--border-color)',
+                background: '#f8fafc',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                padding: '2px'
+              }}>
                 <img
                   src={companyInfo.logo}
                   alt="Logo"
-                  style={{
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    objectFit: 'contain'
-                  }}
+                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                 />
               </div>
             ) : (
-              <div
-                onClick={onToggleCollapse}
-                title="Expandir barra lateral"
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
-                  background: 'var(--primary)',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  margin: '0 auto',
-                  boxShadow: 'var(--shadow-xs)'
-                }}
+              <div 
+                className="squircle squircle-emerald" 
+                style={{ width: '38px', height: '38px', borderRadius: '12px', flexShrink: 0 }}
               >
-                <Sun size={20} strokeWidth={2.4} />
+                <Sun size={19} strokeWidth={2.4} />
               </div>
             )}
 
-            {/* Centered Expand Button */}
-            <button
-              onClick={onToggleCollapse}
-              title="Expandir barra lateral"
-              className="btn btn-secondary btn-sm"
-              style={{ padding: '6px', borderRadius: '6px', color: 'var(--slate-500)', margin: '0 auto' }}
-            >
-              <PanelLeftOpen size={16} />
-            </button>
-          </>
-        ) : (
-          <>
-            {/* Expanded Brand Title */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
-              {companyInfo?.logo ? (
-                <div style={{
-                  width: '40px',
-                  height: '40px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  background: 'transparent'
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ 
+                  fontSize: '0.94rem', 
+                  fontWeight: 800, 
+                  color: 'var(--text-main)', 
+                  letterSpacing: '-0.02em',
+                  whiteSpace: 'nowrap'
                 }}>
-                  <img
-                    src={companyInfo.logo}
-                    alt="Logo"
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: '100%',
-                      objectFit: 'contain'
-                    }}
-                  />
-                </div>
-              ) : (
-                <div style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '9px',
-                  background: 'var(--primary)',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  {companyInfo?.commercialName || 'ECOSOL'}
+                </span>
+                <span style={{
+                  fontSize: '0.62rem',
+                  fontWeight: 800,
+                  background: '#ecfdf5',
+                  color: '#065f46',
+                  border: '1px solid #a7f3d0',
+                  padding: '1px 6px',
+                  borderRadius: '9999px',
                   flexShrink: 0
                 }}>
-                  <Sun size={18} strokeWidth={2.4} />
-                </div>
-              )}
-
-              <div style={{ minWidth: 0, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ 
-                    fontSize: '0.92rem', 
-                    fontWeight: 800, 
-                    color: 'var(--text-main)', 
-                    letterSpacing: '-0.01em',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis'
-                  }}>
-                    {companyInfo?.commercialName || 'ECOSOL'}
-                  </span>
-                  <span style={{
-                    fontSize: '0.62rem',
-                    fontWeight: 700,
-                    background: 'var(--slate-100)',
-                    color: 'var(--slate-600)',
-                    padding: '1px 5px',
-                    borderRadius: '4px',
-                    flexShrink: 0
-                  }}>
-                    CRM
-                  </span>
-                </div>
-                <p style={{ 
-                  fontSize: '0.71rem', 
-                  color: 'var(--text-muted)', 
-                  margin: 0,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis'
-                }}>
-                  {companyInfo?.slogan || 'Inmobiliaria • Lotes'}
-                </p>
+                  CRM
+                </span>
               </div>
+              <p style={{ 
+                fontSize: '0.71rem', 
+                color: 'var(--text-muted)', 
+                fontWeight: 500,
+                margin: 0,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                {companyInfo?.slogan || 'Inmobiliaria • Lotes'}
+              </p>
             </div>
-
-            {/* Collapse Button in Expanded Mode */}
-            <button
-              onClick={onToggleCollapse}
-              title="Contraer a solo iconos"
-              className="btn btn-secondary btn-sm"
-              style={{ padding: '6px', borderRadius: '6px', color: 'var(--slate-500)', flexShrink: 0 }}
-            >
-              <PanelLeftClose size={16} />
-            </button>
-          </>
-        )}
-      </div>
-
-      {/* Navigation Menu */}
-      <div style={{ flex: 1, padding: '16px 10px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        {/* Section: Principal */}
-        <div>
-          <div className="section-label" style={{
-            fontSize: '0.66rem',
-            fontWeight: 700,
-            color: 'var(--text-light)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            padding: '0 10px',
-            marginBottom: '6px'
-          }}>
-            Principal
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            {/* Resumen General */}
-            <button
-              onClick={() => setCurrentTab('dashboard')}
-              className={`nav-item ${currentTab === 'dashboard' ? 'active' : ''}`}
-              title="Resumen General"
-            >
-              <LayoutDashboard size={18} />
-              <span className="nav-text">Resumen General</span>
-            </button>
+          <button
+            onClick={onToggleCollapse}
+            title="Contraer barra lateral"
+            className="btn btn-secondary btn-sm"
+            style={{ 
+              width: '32px', 
+              height: '32px', 
+              padding: 0, 
+              borderRadius: '10px', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              flexShrink: 0, 
+              color: 'var(--slate-500)' 
+            }}
+          >
+            <PanelLeftClose size={16} />
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          height: '70px',
+          padding: '0',
+          borderBottom: '1px solid var(--border-color)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxSizing: 'border-box',
+          flexShrink: 0
+        }}>
+          <button
+            onClick={onToggleCollapse}
+            title="Expandir barra lateral"
+            className="crm-collapsed-toggle-btn"
+          >
+            {companyInfo?.logo ? (
+              <img
+                src={companyInfo.logo}
+                alt="Logo"
+                style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+              />
+            ) : (
+              <PanelLeftOpen size={18} color="var(--primary)" />
+            )}
+          </button>
+        </div>
+      )}
 
-            {/* Bandeja de Mensajes (Requirement 3) */}
-            <button
-              onClick={() => setCurrentTab('messages')}
-              className={`nav-item ${currentTab === 'messages' ? 'active' : ''}`}
-              title={`Bandeja de Mensajes ${unreadMessagesCount > 0 ? `(${unreadMessagesCount} sin leer)` : ''}`}
-              style={{ justifyContent: 'space-between' }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <Bell size={18} />
-                <span className="nav-text">Bandeja de Mensajes</span>
-              </div>
-              {unreadMessagesCount > 0 && (
-                <span className="badge-pill-counter" style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  background: '#ef4444',
+      {/* Navigation Menu */}
+      <div style={{
+        flex: 1,
+        padding: isCollapsed ? '16px 0' : '16px 12px',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: isCollapsed ? '8px' : '18px'
+      }}>
+        {/* Section: Principal */}
+        <div>
+          {!isCollapsed ? (
+            <div style={{
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              color: '#94a3b8',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              padding: '0 12px',
+              marginBottom: '6px'
+            }}>
+              Principal
+            </div>
+          ) : null}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {/* 1. Resumen General */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('dashboard')}
+                className={`crm-nav-item nav-dashboard ${currentTab === 'dashboard' ? 'active' : ''}`}
+                title="Resumen General"
+              >
+                <div className="crm-nav-icon-box">
+                  <LayoutDashboard size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">Resumen General</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('dashboard')}
+                className={`crm-nav-item-collapsed nav-dashboard ${currentTab === 'dashboard' ? 'active' : ''}`}
+                title="Resumen General"
+              >
+                <LayoutDashboard size={19} strokeWidth={2.2} />
+              </button>
+            )}
+
+            {/* 2. Bandeja de Mensajes */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('messages')}
+                className={`crm-nav-item nav-messages ${currentTab === 'messages' ? 'active' : ''}`}
+                title={`Bandeja de Mensajes ${unreadMessagesCount > 0 ? `(${unreadMessagesCount} sin leer)` : ''}`}
+              >
+                <div className="crm-nav-icon-box">
+                  <Bell size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">Bandeja de Mensajes</span>
+                {unreadMessagesCount > 0 && (
+                  <span className="crm-nav-pill-badge" style={{
+                    background: '#f43f5e',
+                    color: '#ffffff',
+                    boxShadow: '0 2px 6px rgba(244, 63, 94, 0.35)'
+                  }}>
+                    {unreadMessagesCount}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('messages')}
+                className={`crm-nav-item-collapsed nav-messages ${currentTab === 'messages' ? 'active' : ''}`}
+                title={`Bandeja de Mensajes ${unreadMessagesCount > 0 ? `(${unreadMessagesCount} sin leer)` : ''}`}
+              >
+                <Bell size={19} strokeWidth={2.2} />
+                {unreadMessagesCount > 0 && <span className="crm-nav-pip" />}
+              </button>
+            )}
+
+            {/* 3. Bandeja de Leads */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('leads')}
+                className={`crm-nav-item nav-leads ${currentTab === 'leads' ? 'active' : ''}`}
+                title={`Bandeja de Leads ${nuevosCount > 0 ? `(${nuevosCount} nuevos)` : ''}`}
+              >
+                <div className="crm-nav-icon-box">
+                  <Inbox size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">{isAdmin ? 'Bandeja de Leads' : 'Mis Leads'}</span>
+                {nuevosCount > 0 && (
+                  <span className="crm-nav-pill-badge" style={{
+                    background: 'var(--primary)',
+                    color: '#ffffff',
+                    boxShadow: '0 2px 6px rgba(15, 118, 110, 0.3)'
+                  }}>
+                    {nuevosCount}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('leads')}
+                className={`crm-nav-item-collapsed nav-leads ${currentTab === 'leads' ? 'active' : ''}`}
+                title={`${isAdmin ? 'Bandeja de Leads' : 'Mis Leads'} ${nuevosCount > 0 ? `(${nuevosCount} nuevos)` : ''}`}
+              >
+                <Inbox size={19} strokeWidth={2.2} />
+                {nuevosCount > 0 && <span className="crm-nav-pip" />}
+              </button>
+            )}
+
+            {/* 4. Pipeline Comercial */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('kanban')}
+                className={`crm-nav-item nav-kanban ${currentTab === 'kanban' ? 'active' : ''}`}
+                title="Pipeline Comercial"
+              >
+                <div className="crm-nav-icon-box">
+                  <Kanban size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">Pipeline Comercial</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('kanban')}
+                className={`crm-nav-item-collapsed nav-kanban ${currentTab === 'kanban' ? 'active' : ''}`}
+                title="Pipeline Comercial"
+              >
+                <Kanban size={19} strokeWidth={2.2} />
+              </button>
+            )}
+
+            {/* 5. Mis Ventas / Ventas y Separaciones */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('sales')}
+                className={`crm-nav-item nav-sales ${currentTab === 'sales' ? 'active' : ''}`}
+                title={isAdmin ? "Ventas y Separaciones" : "Mis Ventas"}
+              >
+                <div className="crm-nav-icon-box">
+                  <Handshake size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">{isAdmin ? 'Ventas y Separaciones' : 'Mis Ventas'}</span>
+                {salesCount > 0 && (
+                  <span className="crm-nav-pill-badge" style={{
+                    background: '#7e22ce',
+                    color: '#ffffff',
+                    boxShadow: '0 2px 6px rgba(126, 34, 206, 0.3)'
+                  }}>
+                    {salesCount}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('sales')}
+                className={`crm-nav-item-collapsed nav-sales ${currentTab === 'sales' ? 'active' : ''}`}
+                title={isAdmin ? "Ventas y Separaciones" : "Mis Ventas"}
+              >
+                <Handshake size={19} strokeWidth={2.2} />
+                {salesCount > 0 && <span className="crm-nav-pip" style={{ background: '#7e22ce' }} />}
+              </button>
+            )}
+
+            {/* 6. Cotizador de Lotes */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('quote')}
+                className={`crm-nav-item nav-quote ${currentTab === 'quote' ? 'active' : ''}`}
+                title="Cotizador de Lotes"
+              >
+                <div className="crm-nav-icon-box">
+                  <Calculator size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">Cotizador</span>
+                <span className="crm-nav-pill-badge" style={{
+                  background: '#0284c7',
                   color: '#ffffff',
-                  padding: '1px 6px',
-                  borderRadius: '999px'
+                  boxShadow: '0 2px 6px rgba(2, 132, 199, 0.3)'
                 }}>
-                  {unreadMessagesCount}
+                  Lotes
                 </span>
-              )}
-            </button>
-
-            {/* Leads */}
-            <button
-              onClick={() => setCurrentTab('leads')}
-              className={`nav-item ${currentTab === 'leads' ? 'active' : ''}`}
-              title={`Bandeja de Leads ${nuevosCount > 0 ? `(${nuevosCount} nuevos)` : ''}`}
-              style={{ justifyContent: 'space-between' }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <Inbox size={18} />
-                <span className="nav-text">{isAdmin ? 'Bandeja de Leads' : 'Mis Leads'}</span>
-              </div>
-              {nuevosCount > 0 && (
-                <span className="badge-pill-counter" style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  background: 'var(--primary)',
-                  color: '#ffffff',
-                  padding: '1px 6px',
-                  borderRadius: '999px'
-                }}>
-                  {nuevosCount}
-                </span>
-              )}
-            </button>
-
-            {/* Pipeline / Kanban */}
-            <button
-              onClick={() => setCurrentTab('kanban')}
-              className={`nav-item ${currentTab === 'kanban' ? 'active' : ''}`}
-              title="Pipeline Comercial"
-            >
-              <Kanban size={18} />
-              <span className="nav-text">Pipeline Comercial</span>
-            </button>
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('quote')}
+                className={`crm-nav-item-collapsed nav-quote ${currentTab === 'quote' ? 'active' : ''}`}
+                title="Cotizador de Lotes"
+              >
+                <Calculator size={19} strokeWidth={2.2} />
+                <span className="crm-nav-pip" style={{ background: '#0284c7' }} />
+              </button>
+            )}
           </div>
         </div>
 
         {/* Section: Administracion */}
         {isAdmin && (
           <div>
-            <div className="section-label" style={{
-              fontSize: '0.66rem',
-              fontWeight: 700,
-              color: 'var(--text-light)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
-              padding: '0 10px',
-              marginBottom: '6px'
-            }}>
-              Administración
-            </div>
+            {!isCollapsed ? (
+              <div style={{
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                color: '#94a3b8',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                padding: '0 12px',
+                marginBottom: '6px'
+              }}>
+                Administración
+              </div>
+            ) : (
+              <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '6px 14px' }} />
+            )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <button
-                onClick={() => setCurrentTab('users')}
-                className={`nav-item ${currentTab === 'users' ? 'active' : ''}`}
-                title="Gestión de Usuarios y Asesores"
-                style={{ justifyContent: 'space-between' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Users size={18} />
-                  <span className="nav-text">Gestión de Usuarios</span>
-                </div>
-                <span className="badge-label" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  {users.length}
-                </span>
-              </button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {/* 5. Gestión de Usuarios */}
+              {!isCollapsed ? (
+                <button
+                  onClick={() => setCurrentTab('users')}
+                  className={`crm-nav-item nav-users ${currentTab === 'users' ? 'active' : ''}`}
+                  title="Gestión de Usuarios y Asesores"
+                >
+                  <div className="crm-nav-icon-box">
+                    <Users size={17} strokeWidth={2.2} />
+                  </div>
+                  <span className="crm-nav-label">Gestión de Usuarios</span>
+                  <span className="crm-nav-pill-badge" style={{
+                    fontSize: '0.72rem',
+                    color: 'var(--slate-600)',
+                    background: 'var(--slate-100)'
+                  }}>
+                    {users.length}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => setCurrentTab('users')}
+                  className={`crm-nav-item-collapsed nav-users ${currentTab === 'users' ? 'active' : ''}`}
+                  title="Gestión de Usuarios y Asesores"
+                >
+                  <Users size={19} strokeWidth={2.2} />
+                </button>
+              )}
 
-              <button
-                onClick={() => setCurrentTab('settings')}
-                className={`nav-item ${currentTab === 'settings' ? 'active' : ''}`}
-                title="Configuración de la Empresa"
-              >
-                <Building2 size={18} />
-                <span className="nav-text">Configuración Empresa</span>
-              </button>
+              {/* 6. Configuración de Empresa */}
+              {!isCollapsed ? (
+                <button
+                  onClick={() => setCurrentTab('settings')}
+                  className={`crm-nav-item nav-settings ${currentTab === 'settings' ? 'active' : ''}`}
+                  title="Configuración de la Empresa"
+                >
+                  <div className="crm-nav-icon-box">
+                    <Building2 size={17} strokeWidth={2.2} />
+                  </div>
+                  <span className="crm-nav-label">Configuración Empresa</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => setCurrentTab('settings')}
+                  className={`crm-nav-item-collapsed nav-settings ${currentTab === 'settings' ? 'active' : ''}`}
+                  title="Configuración de la Empresa"
+                >
+                  <Building2 size={19} strokeWidth={2.2} />
+                </button>
+              )}
             </div>
           </div>
         )}
 
-        {/* Section: Simulator (Hidden when collapsed) */}
+        {/* Section: Simulator (Only in expanded mode) */}
         {!isCollapsed && (
           <div>
-            <div className="section-label" style={{
-              fontSize: '0.66rem',
-              fontWeight: 700,
-              color: 'var(--text-light)',
+            <div style={{
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              color: '#94a3b8',
               textTransform: 'uppercase',
-              letterSpacing: '0.06em',
-              padding: '0 10px',
+              letterSpacing: '0.08em',
+              padding: '0 12px',
               marginBottom: '6px'
             }}>
               Simulación de Rol
             </div>
 
             <div style={{
-              background: 'var(--slate-50)',
+              background: '#f8fafc',
               border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '8px',
-              margin: '0 2px'
+              borderRadius: 'var(--radius-md)',
+              padding: '10px 12px',
+              boxShadow: 'var(--shadow-xs)'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '5px' }}>
-                <Sparkles size={12} color="var(--primary)" />
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                <Sparkles size={13} color="var(--primary)" />
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>
                   Ver como:
                 </span>
               </div>
@@ -372,11 +486,13 @@ export default function Sidebar({
                 }}
                 className="form-select"
                 style={{
-                  fontSize: '0.76rem',
-                  padding: '4px 6px',
+                  fontSize: '0.78rem',
+                  padding: '6px 10px',
                   background: '#ffffff',
                   border: '1px solid var(--border-color)',
-                  borderRadius: '6px'
+                  borderRadius: '10px',
+                  fontWeight: 600,
+                  width: '100%'
                 }}
               >
                 {users.map(u => (
@@ -391,29 +507,125 @@ export default function Sidebar({
       </div>
 
       {/* Footer Profile */}
-      <div style={{
-        padding: isCollapsed ? '14px 8px' : '14px 16px',
-        borderTop: '1px solid var(--border-color)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: isCollapsed ? 'center' : 'space-between',
-        gap: '8px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-          <div style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '8px',
-            background: currentUser?.avatarColor || 'var(--primary)',
-            color: '#ffffff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: '0.8rem',
-            overflow: 'hidden',
-            flexShrink: 0
-          }} title={`${currentUser?.name} (${currentUser?.role})`}>
+      {!isCollapsed ? (
+        <div style={{
+          padding: '12px 14px',
+          borderTop: '1px solid var(--border-color)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          background: '#ffffff',
+          flexShrink: 0
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+            <div 
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '12px',
+                background: currentUser?.avatarColor || 'var(--primary)',
+                color: '#ffffff',
+                fontWeight: 800,
+                fontSize: '0.85rem',
+                overflow: 'hidden',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)'
+              }} 
+              title={`${currentUser?.name} (${currentUser?.role})`}
+            >
+              {currentUser?.photo ? (
+                <img
+                  src={currentUser.photo}
+                  alt={currentUser.name}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : (
+                currentUser?.name?.charAt(0) || 'U'
+              )}
+            </div>
+
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{
+                fontSize: '0.84rem',
+                fontWeight: 800,
+                color: 'var(--text-main)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                {currentUser?.name}
+              </div>
+              <div style={{ 
+                fontSize: '0.7rem', 
+                color: 'var(--text-muted)', 
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}>
+                <span style={{ 
+                  background: currentUser?.role === 'admin' ? '#0f766e' : '#2563eb',
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%'
+                }} />
+                {currentUser?.role === 'admin' ? 'Administrador' : 'Asesor'}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+            <button
+              onClick={onResetData}
+              title={isCloudConnected ? 'Sincronizar datos desde Supabase' : 'Restablecer datos demo'}
+              className="btn btn-secondary btn-sm"
+              style={{ width: '30px', height: '30px', padding: 0, borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <RotateCcw size={14} />
+            </button>
+            <button
+              onClick={onLogout}
+              title="Cerrar sesión"
+              className="btn btn-secondary btn-sm"
+              style={{ width: '30px', height: '30px', padding: 0, borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--slate-500)' }}
+            >
+              <LogOut size={14} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div style={{
+          padding: '12px 0',
+          borderTop: '1px solid var(--border-color)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px',
+          background: '#ffffff',
+          flexShrink: 0
+        }}>
+          <div 
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '12px',
+              background: currentUser?.avatarColor || 'var(--primary)',
+              color: '#ffffff',
+              fontWeight: 800,
+              fontSize: '0.85rem',
+              overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+              cursor: 'pointer'
+            }} 
+            title={`${currentUser?.name} (${currentUser?.role === 'admin' ? 'Administrador' : 'Asesor'})`}
+          >
             {currentUser?.photo ? (
               <img
                 src={currentUser.photo}
@@ -424,43 +636,27 @@ export default function Sidebar({
               currentUser?.name?.charAt(0) || 'U'
             )}
           </div>
-
-          <div className="profile-details" style={{ minWidth: 0 }}>
-            <div style={{
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              color: 'var(--text-main)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
-              {currentUser?.name}
-            </div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
-              {currentUser?.role === 'admin' ? 'Administrador' : 'Asesor'}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: isCollapsed ? 'none' : 'flex', alignItems: 'center', gap: '3px' }}>
-          <button
-            onClick={onResetData}
-            title="Restablecer datos demo"
-            className="btn btn-secondary btn-sm"
-            style={{ padding: '5px', borderRadius: '6px' }}
-          >
-            <RotateCcw size={13} />
-          </button>
           <button
             onClick={onLogout}
             title="Cerrar sesión"
             className="btn btn-secondary btn-sm"
-            style={{ padding: '5px', borderRadius: '6px', color: 'var(--slate-500)' }}
+            style={{ 
+              width: '34px', 
+              height: '34px', 
+              padding: 0, 
+              borderRadius: '10px', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              color: 'var(--slate-500)'
+            }}
           >
-            <LogOut size={13} />
+            <LogOut size={15} />
           </button>
         </div>
-      </div>
+      )}
     </aside>
   );
 }
+
+export default React.memo(Sidebar);

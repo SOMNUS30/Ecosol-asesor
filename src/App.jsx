@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import LoginView from './components/LoginView';
@@ -8,95 +8,165 @@ import AdminDashboard from './components/AdminDashboard';
 import AdvisorDashboard from './components/AdvisorDashboard';
 import UsersManagement from './components/UsersManagement';
 import CompanySettings from './components/CompanySettings';
+import SalesView from './components/SalesView';
+import QuoteView from './components/QuoteView';
 import RegisterLeadModal from './components/RegisterLeadModal';
 import LeadActivityModal from './components/LeadActivityModal';
 import LeadDetailsDrawer from './components/LeadDetailsDrawer';
 import ConfirmDeleteModal from './components/ConfirmDeleteModal';
 import ExcelReportModal from './components/ExcelReportModal';
+import ChecklistModal from './components/ChecklistModal';
 import { storage } from './services/storage';
-import { firebaseService, isFirebaseConfigured } from './services/firebase';
+import { supabaseService, isSupabaseConfigured } from './services/supabase';
+
+const CLOUD_ENABLED = isSupabaseConfigured();
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState(() => storage.getCurrentUser());
-  const [currentTab, setCurrentTab] = useState('dashboard'); // 'dashboard' | 'messages' | 'leads' | 'kanban' | 'users' | 'settings'
+  // En producción (Supabase activo) no iniciamos sesión automática como Admin si no hay sesión guardada
+  const [currentUser, setCurrentUser] = useState(() => storage.getCurrentUser(!CLOUD_ENABLED));
+  const [currentTab, setCurrentTab] = useState(() => {
+    const u = storage.getCurrentUser(!CLOUD_ENABLED);
+    return u?.role === 'asesor' ? 'leads' : 'dashboard';
+  });
   const [users, setUsers] = useState(() => storage.getUsers());
-  const [leads, setLeads] = useState(() => storage.getLeads());
-  const [messages, setMessages] = useState(() => storage.getMessages());
+  const [leads, setLeads] = useState(() => (CLOUD_ENABLED ? [] : storage.getLeads()));
+  const [messages, setMessages] = useState(() => (CLOUD_ENABLED ? [] : storage.getMessages()));
+  const [campaigns, setCampaigns] = useState(() => storage.getCampaigns());
   const [companyInfo, setCompanyInfo] = useState(() => storage.getCompanySettings());
+  const [isSyncingCloud, setIsSyncingCloud] = useState(CLOUD_ENABLED);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return localStorage.getItem('ecosol_sidebar_collapsed') === 'true';
   });
-
-  // Firebase Initial Sync & Realtime Listener
-  useEffect(() => {
-    if (!isFirebaseConfigured()) return;
-
-    let isMounted = true;
-
-    async function syncWithFirebase() {
-      try {
-        await firebaseService.seedInitialDataIfEmpty();
-        const [fbUsers, fbLeads, fbMessages, fbSettings] = await Promise.all([
-          firebaseService.getUsers(),
-          firebaseService.getLeads(),
-          firebaseService.getMessages(),
-          firebaseService.getCompanySettings()
-        ]);
-
-        if (!isMounted) return;
-
-        if (fbUsers && fbUsers.length > 0) {
-          setUsers(fbUsers);
-          localStorage.setItem('ecosol_users', JSON.stringify(fbUsers));
-        }
-        if (fbLeads && fbLeads.length > 0) {
-          setLeads(fbLeads);
-          localStorage.setItem('ecosol_leads', JSON.stringify(fbLeads));
-        }
-        if (fbMessages && fbMessages.length > 0) {
-          setMessages(fbMessages);
-          localStorage.setItem('ecosol_messages', JSON.stringify(fbMessages));
-        }
-        if (fbSettings) {
-          setCompanyInfo(fbSettings);
-          localStorage.setItem('ecosol_company_settings', JSON.stringify(fbSettings));
-        }
-      } catch (err) {
-        console.warn('Sincronización con Firebase diferida:', err);
-      }
-    }
-
-    syncWithFirebase();
-
-    // Suscripción Realtime nativa de Firebase Firestore (onSnapshot)
-    const unsubscribeLeads = firebaseService.subscribeToLeads((updatedLeads) => {
-      if (isMounted && updatedLeads && updatedLeads.length > 0) {
-        setLeads(updatedLeads);
-        localStorage.setItem('ecosol_leads', JSON.stringify(updatedLeads));
-      }
-    });
-
-    const unsubscribeMessages = firebaseService.subscribeToMessages((updatedMsgs) => {
-      if (isMounted && updatedMsgs && updatedMsgs.length > 0) {
-        setMessages(updatedMsgs);
-        localStorage.setItem('ecosol_messages', JSON.stringify(updatedMsgs));
-      }
-    });
-
-    return () => {
-      isMounted = false;
-      unsubscribeLeads();
-      unsubscribeMessages();
-    };
-  }, []);
 
   // Modals & Drawers state
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [activityLead, setActivityLead] = useState(null);
+  const [activityInitialType, setActivityInitialType] = useState(null);
   const [selectedLead, setSelectedLead] = useState(null);
   const [deleteTargetLead, setDeleteTargetLead] = useState(null);
+  const [checklistLead, setChecklistLead] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage('');
+    }, 3200);
+  }, []);
+
+  // Sincroniza y valida la sesión activa cuando cambia la lista de usuarios en Supabase
+  const syncSessionWithUsers = useCallback((freshUsers) => {
+    if (!Array.isArray(freshUsers) || freshUsers.length === 0) return;
+    setCurrentUser(prev => {
+      if (!prev) return null;
+      const latest = freshUsers.find(u => u.id === prev.id);
+      if (!latest || !latest.active) {
+        storage.logout();
+        showToast('Tu acceso al CRM fue revocado por la administración.');
+        return null;
+      }
+      storage.setCurrentUser(latest);
+      return latest;
+    });
+  }, [showToast]);
+
+  // Carga inicial completa desde Supabase
+  const syncWithSupabase = useCallback(async (showFeedback = false) => {
+    if (!CLOUD_ENABLED) return;
+    setIsSyncingCloud(true);
+    try {
+      await supabaseService.seedInitialDataIfEmpty();
+      const [sbUsers, sbLeads, sbMessages, sbSettings, sbCampaigns] = await Promise.all([
+        supabaseService.getUsers(),
+        supabaseService.getLeads(),
+        supabaseService.getMessages(),
+        supabaseService.getCompanySettings(),
+        supabaseService.getCampaigns()
+      ]);
+
+      if (sbUsers !== null) {
+        setUsers(sbUsers);
+        localStorage.setItem('ecosol_users', JSON.stringify(sbUsers));
+        syncSessionWithUsers(sbUsers);
+      }
+      if (sbLeads !== null) {
+        setLeads(sbLeads);
+        localStorage.setItem('ecosol_leads', JSON.stringify(sbLeads));
+      }
+      if (sbMessages !== null) {
+        setMessages(sbMessages);
+        localStorage.setItem('ecosol_messages', JSON.stringify(sbMessages));
+      }
+      if (sbSettings) {
+        setCompanyInfo(sbSettings);
+        localStorage.setItem('ecosol_company_settings', JSON.stringify(sbSettings));
+      }
+      if (sbCampaigns !== null) {
+        setCampaigns(sbCampaigns);
+        localStorage.setItem('ecosol_campaigns', JSON.stringify(sbCampaigns));
+      }
+      if (showFeedback) {
+        showToast('Datos sincronizados con Supabase');
+      }
+    } catch (err) {
+      console.error('Error sincronizando con Supabase:', err);
+      if (showFeedback) {
+        showToast('No se pudo conectar con Supabase. Verifica tus variables de entorno.');
+      }
+    } finally {
+      setIsSyncingCloud(false);
+    }
+  }, [showToast, syncSessionWithUsers]);
+
+  // Supabase Initial Sync & Realtime Listeners
+  useEffect(() => {
+    if (!CLOUD_ENABLED) return;
+
+    let isMounted = true;
+    syncWithSupabase(false);
+
+    const unsubscribe = supabaseService.subscribeToRealtime({
+      onLeads: (updatedLeads) => {
+        if (!isMounted) return;
+        setLeads(updatedLeads);
+        localStorage.setItem('ecosol_leads', JSON.stringify(updatedLeads));
+        setSelectedLead(prev => (prev ? updatedLeads.find(l => l.id === prev.id) || null : null));
+        setChecklistLead(prev => (prev ? updatedLeads.find(l => l.id === prev.id) || prev : null));
+      },
+      onMessages: (updatedMsgs) => {
+        if (!isMounted) return;
+        setMessages(updatedMsgs);
+        localStorage.setItem('ecosol_messages', JSON.stringify(updatedMsgs));
+      },
+      onUsers: (updatedUsers) => {
+        if (!isMounted) return;
+        setUsers(updatedUsers);
+        localStorage.setItem('ecosol_users', JSON.stringify(updatedUsers));
+        syncSessionWithUsers(updatedUsers);
+      },
+      onCampaigns: (updatedCampaigns) => {
+        if (!isMounted) return;
+        setCampaigns(updatedCampaigns);
+        localStorage.setItem('ecosol_campaigns', JSON.stringify(updatedCampaigns));
+      },
+      onCompanySettings: (updatedSettings) => {
+        if (!isMounted || !updatedSettings) return;
+        setCompanyInfo(updatedSettings);
+        localStorage.setItem('ecosol_company_settings', JSON.stringify(updatedSettings));
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [syncWithSupabase, syncSessionWithUsers]);
+
+  const handleOpenActivityModal = (lead, type = null) => {
+    setActivityLead(lead);
+    setActivityInitialType(type);
+  };
 
   const toggleSidebarCollapse = () => {
     setIsSidebarCollapsed(prev => {
@@ -104,13 +174,6 @@ export default function App() {
       localStorage.setItem('ecosol_sidebar_collapsed', String(next));
       return next;
     });
-  };
-
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage('');
-    }, 3000);
   };
 
   // Auth Handlers
@@ -136,11 +199,16 @@ export default function App() {
   };
 
   const handleResetData = () => {
+    if (CLOUD_ENABLED) {
+      syncWithSupabase(true);
+      return;
+    }
     if (confirm('¿Restablecer datos demo del CRM?')) {
       storage.resetAllData();
       setUsers(storage.getUsers());
       setLeads(storage.getLeads());
       setMessages(storage.getMessages());
+      setCampaigns(storage.getCampaigns());
       setCurrentUser(storage.getCurrentUser());
       setCompanyInfo(storage.getCompanySettings());
       setSelectedLead(null);
@@ -150,12 +218,16 @@ export default function App() {
     }
   };
 
+  // Company Settings Handlers
   const handleSaveCompanyInfo = (newInfo) => {
     const updated = storage.saveCompanySettings(newInfo);
     setCompanyInfo(updated);
     showToast('Configuración de la empresa guardada');
-    if (isFirebaseConfigured()) {
-      firebaseService.saveCompanyInfo ? firebaseService.saveCompanyInfo(newInfo) : firebaseService.saveCompanySettings(newInfo);
+    if (CLOUD_ENABLED) {
+      supabaseService.saveCompanySettings(updated).catch(err => {
+        console.error('Error guardando configuración en Supabase:', err);
+        showToast('Error al sincronizar configuración con Supabase');
+      });
     }
   };
 
@@ -163,8 +235,37 @@ export default function App() {
     const defaults = storage.resetCompanySettings();
     setCompanyInfo(defaults);
     showToast('Configuración restablecida a valores por defecto');
-    if (isFirebaseConfigured()) {
-      firebaseService.saveCompanySettings(defaults).catch(err => console.error('Error restableciendo en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.saveCompanySettings(defaults).catch(err => {
+        console.error('Error restableciendo en Supabase:', err);
+        showToast('Error al sincronizar con Supabase');
+      });
+    }
+  };
+
+  // Campaigns Handlers (Sincronizados con Supabase)
+  const handleSaveCampaign = (campaignPayload) => {
+    const saved = storage.saveCampaign(campaignPayload);
+    setCampaigns(storage.getCampaigns());
+    showToast(`Campaña "${saved.name}" guardada`);
+    if (CLOUD_ENABLED) {
+      supabaseService.saveCampaign(saved).catch(err => {
+        console.error('Error guardando campaña en Supabase:', err);
+        showToast('Error al guardar campaña en Supabase');
+      });
+    }
+    return saved;
+  };
+
+  const handleDeleteCampaign = (campaignId) => {
+    storage.deleteCampaign(campaignId);
+    setCampaigns(storage.getCampaigns());
+    showToast('Campaña eliminada');
+    if (CLOUD_ENABLED) {
+      supabaseService.deleteCampaign(campaignId).catch(err => {
+        console.error('Error eliminando campaña en Supabase:', err);
+        showToast('Error al eliminar campaña en Supabase');
+      });
     }
   };
 
@@ -172,101 +273,155 @@ export default function App() {
   const handleSaveLead = (leadData, initialNote) => {
     const authorName = currentUser?.name || 'Administrador';
     const newLead = storage.saveLead({ ...leadData, initialNote }, authorName);
-    setLeads(storage.getLeads());
-    setMessages(storage.getMessages());
+    setLeads(prev => [newLead, ...prev.filter(l => l.id !== newLead.id)]);
+    if (!CLOUD_ENABLED) {
+      setMessages(storage.getMessages());
+    }
     const isOwnLead = currentUser?.role === 'asesor' && newLead.advisorId === currentUser.id;
-    showToast(isOwnLead 
+    showToast(isOwnLead
       ? `Lead propio "${newLead.clientName}" añadido a tu cartera`
       : `Lead "${newLead.clientName}" asignado a ${newLead.advisorName}`
     );
 
-    if (isFirebaseConfigured()) {
-      firebaseService.saveLead(newLead, initialNote, authorName).catch(err => console.error('Error guardando lead en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.saveLead(newLead, initialNote, authorName)
+        .then(() => supabaseService.getMessages().then(msgs => msgs && setMessages(msgs)))
+        .catch(err => {
+          console.error('Error guardando lead en Supabase:', err);
+          showToast('Error al guardar lead en Supabase');
+        });
     }
   };
 
   const handleSaveActivity = (leadId, activityData) => {
-    const updatedLead = storage.addLeadActivity(leadId, activityData);
-    setLeads(storage.getLeads());
-    
-    if (selectedLead && selectedLead.id === leadId) {
+    const stampedActivity = {
+      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      date: new Date().toISOString(),
+      ...activityData
+    };
+    const updatedLead = storage.addLeadActivity(leadId, stampedActivity);
+    setLeads(prev => prev.map(l => (l.id === leadId && updatedLead ? updatedLead : l)));
+
+    if (selectedLead && selectedLead.id === leadId && updatedLead) {
       setSelectedLead(updatedLead);
     }
 
     if (activityData.newStatus === 'cerrado') {
-      showToast(`Venta cerrada guardada`);
+      showToast('Venta cerrada guardada');
     } else if (activityData.newStatus === 'separado') {
-      showToast(`Separación guardada`);
+      showToast('Separación guardada');
     } else {
-      showToast(`Gestión registrada`);
+      showToast('Gestión registrada');
     }
 
-    if (isFirebaseConfigured()) {
-      firebaseService.addLeadActivity(leadId, activityData).catch(err => console.error('Error guardando actividad en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.addLeadActivity(leadId, stampedActivity).catch(err => {
+        console.error('Error guardando actividad en Supabase:', err);
+        showToast('Error al guardar actividad en Supabase');
+      });
+    }
+  };
+
+  const handleSaveChecklist = (leadId, checklistData) => {
+    const updatedLead = storage.saveLeadChecklist(leadId, checklistData);
+    if (updatedLead) {
+      setLeads(prev => prev.map(l => (l.id === leadId ? updatedLead : l)));
+      if (selectedLead && selectedLead.id === leadId) {
+        setSelectedLead(updatedLead);
+      }
+      if (checklistLead && checklistLead.id === leadId) {
+        setChecklistLead(updatedLead);
+      }
+    }
+    if (CLOUD_ENABLED) {
+      supabaseService.saveLeadChecklist(leadId, checklistData).catch(err => {
+        console.error('Error guardando Check List en Supabase:', err);
+      });
     }
   };
 
   const handleReassignLead = (leadId, newAdvisorId) => {
     const updatedLead = storage.updateLead(leadId, { advisorId: newAdvisorId }, currentUser?.name);
-    setLeads(storage.getLeads());
-    setMessages(storage.getMessages());
-    
+    if (!updatedLead) return;
+    setLeads(prev => prev.map(l => (l.id === leadId ? updatedLead : l)));
+    if (!CLOUD_ENABLED) {
+      setMessages(storage.getMessages());
+    }
+
     if (selectedLead && selectedLead.id === leadId) {
       setSelectedLead(updatedLead);
     }
     showToast(`Reasignado a ${updatedLead.advisorName}`);
 
-    if (isFirebaseConfigured()) {
-      firebaseService.updateLead(leadId, { advisorId: newAdvisorId, advisorName: updatedLead.advisorName }, currentUser?.name)
-        .catch(err => console.error('Error reasignando en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.updateLead(leadId, { advisorId: newAdvisorId, advisorName: updatedLead.advisorName }, currentUser?.name)
+        .then(() => supabaseService.getMessages().then(msgs => msgs && setMessages(msgs)))
+        .catch(err => {
+          console.error('Error reasignando en Supabase:', err);
+          showToast('Error al reasignar lead en Supabase');
+        });
     }
   };
 
   const handleRequestDelete = (lead) => {
+    if (currentUser?.role !== 'admin' && !lead.isSelfGenerated) {
+      showToast('Solo puedes eliminar prospectos de prospección propia. Los asignados por administración no se pueden borrar.');
+      return;
+    }
     setDeleteTargetLead(lead);
   };
 
   const handleConfirmDeleteLead = (leadId) => {
     const targetLead = leads.find(l => l.id === leadId);
+    if (!targetLead) return;
+
+    if (currentUser?.role !== 'admin' && !targetLead.isSelfGenerated) {
+      showToast('Acción no permitida: este lead fue asignado por administración.');
+      return;
+    }
+
     storage.deleteLead(leadId);
-    setLeads(storage.getLeads());
-    setMessages(storage.getMessages());
+    setLeads(prev => prev.filter(l => l.id !== leadId));
+    setMessages(prev => prev.filter(m => m.leadId !== leadId));
     if (selectedLead && selectedLead.id === leadId) {
       setSelectedLead(null);
     }
     showToast(`Prospecto "${targetLead?.clientName || 'Lead'}" eliminado del sistema`);
 
-    if (isFirebaseConfigured()) {
-      firebaseService.deleteLead(leadId).catch(err => console.error('Error eliminando lead en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.deleteLead(leadId).catch(err => {
+        console.error('Error eliminando lead en Supabase:', err);
+        showToast('Error al eliminar lead en Supabase');
+      });
     }
   };
 
   // Messages Handlers
   const handleMarkMessageAsRead = (messageId) => {
-    const updated = storage.markMessageAsRead(messageId);
-    setMessages(updated);
+    storage.markMessageAsRead(messageId);
+    setMessages(prev => prev.map(m => (m.id === messageId ? { ...m, read: true } : m)));
 
-    if (isFirebaseConfigured()) {
-      firebaseService.markMessageAsRead(messageId).catch(err => console.error('Error actualizando mensaje en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.markMessageAsRead(messageId).catch(err => console.error('Error actualizando mensaje en Supabase:', err));
     }
   };
 
   const handleMarkAllMessagesAsRead = (advisorId = null) => {
-    const updated = storage.markAllMessagesAsRead(advisorId);
-    setMessages(updated);
+    storage.markAllMessagesAsRead(advisorId);
+    setMessages(prev => prev.map(m => (!advisorId || m.advisorId === advisorId ? { ...m, read: true } : m)));
     showToast('Todos los mensajes marcados como leídos');
 
-    if (isFirebaseConfigured()) {
-      firebaseService.markAllMessagesAsRead(advisorId).catch(err => console.error('Error actualizando mensajes en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.markAllMessagesAsRead(advisorId).catch(err => console.error('Error actualizando mensajes en Supabase:', err));
     }
   };
 
   const handleDeleteMessage = (messageId) => {
-    const updated = storage.deleteMessage(messageId);
-    setMessages(updated);
+    storage.deleteMessage(messageId);
+    setMessages(prev => prev.filter(m => m.id !== messageId));
 
-    if (isFirebaseConfigured()) {
-      firebaseService.deleteMessage(messageId).catch(err => console.error('Error eliminando mensaje en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.deleteMessage(messageId).catch(err => console.error('Error eliminando mensaje en Supabase:', err));
     }
   };
 
@@ -282,17 +437,21 @@ export default function App() {
   // Users Handlers
   const handleSaveUser = (userData) => {
     const newUser = storage.saveUser(userData);
-    setUsers(storage.getUsers());
+    setUsers(prev => [...prev, newUser]);
     showToast(`Usuario "${newUser.name}" creado`);
 
-    if (isFirebaseConfigured()) {
-      firebaseService.saveUser(newUser).catch(err => console.error('Error guardando usuario en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.saveUser(newUser).catch(err => {
+        console.error('Error guardando usuario en Supabase:', err);
+        showToast('Error al guardar usuario en Supabase');
+      });
     }
   };
 
   const handleUpdateUser = (userId, updates) => {
     const updated = storage.updateUser(userId, updates);
-    setUsers(storage.getUsers());
+    if (!updated) return;
+    setUsers(prev => prev.map(u => (u.id === userId ? updated : u)));
     if (currentUser?.id === userId) {
       setCurrentUser(updated);
     }
@@ -304,18 +463,24 @@ export default function App() {
       showToast(`Usuario "${updated.name}" actualizado`);
     }
 
-    if (isFirebaseConfigured()) {
-      firebaseService.updateUser(userId, updates).catch(err => console.error('Error actualizando usuario en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.updateUser(userId, updates).catch(err => {
+        console.error('Error actualizando usuario en Supabase:', err);
+        showToast('Error al actualizar usuario en Supabase');
+      });
     }
   };
 
   const handleDeleteUser = (userId) => {
     storage.deleteUser(userId);
-    setUsers(storage.getUsers());
-    showToast(`Usuario eliminado`);
+    setUsers(prev => prev.filter(u => u.id !== userId));
+    showToast('Usuario eliminado');
 
-    if (isFirebaseConfigured()) {
-      firebaseService.deleteUser(userId).catch(err => console.error('Error eliminando usuario en Firebase:', err));
+    if (CLOUD_ENABLED) {
+      supabaseService.deleteUser(userId).catch(err => {
+        console.error('Error eliminando usuario en Supabase:', err);
+        showToast('Error al eliminar usuario en Supabase');
+      });
     }
   };
 
@@ -345,19 +510,25 @@ export default function App() {
       {toastMessage && (
         <div style={{
           position: 'fixed',
-          top: '20px',
-          right: '24px',
-          zIndex: 9999,
-          background: 'var(--slate-900)',
+          top: '24px',
+          right: '28px',
+          zIndex: 99999,
+          background: 'rgba(15, 23, 42, 0.95)',
+          backdropFilter: 'blur(8px)',
           color: '#ffffff',
-          padding: '10px 18px',
-          borderRadius: '8px',
+          padding: '12px 22px',
+          borderRadius: '18px',
           boxShadow: 'var(--shadow-modal)',
-          fontSize: '0.84rem',
-          fontWeight: 600,
-          animation: 'fadeIn 0.15s ease-out'
+          fontSize: '0.86rem',
+          fontWeight: 700,
+          animation: 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          border: '1px solid rgba(255, 255, 255, 0.1)'
         }}>
-          {toastMessage}
+          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></span>
+          <span>{toastMessage}</span>
         </div>
       )}
 
@@ -375,6 +546,7 @@ export default function App() {
         onLogout={handleLogout}
         onSwitchUser={handleSwitchUser}
         onResetData={handleResetData}
+        isCloudConnected={CLOUD_ENABLED}
       />
 
       {/* Main CRM Area */}
@@ -388,12 +560,25 @@ export default function App() {
           onOpenExportModal={() => setIsExportModalOpen(true)}
           leadsCount={relevantLeadsCount}
           unreadMessagesCount={unreadMessagesCount}
-          isCollapsed={isSidebarCollapsed}
-          onToggleCollapse={toggleSidebarCollapse}
         />
 
         {/* Content View */}
         <main className="crm-content">
+          {isSyncingCloud && leads.length === 0 && (
+            <div style={{
+              marginBottom: '16px',
+              padding: '10px 16px',
+              borderRadius: '12px',
+              background: '#f8fafc',
+              border: '1px solid var(--border-color)',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              color: 'var(--slate-600)'
+            }}>
+              Sincronizando datos en tiempo real con Supabase...
+            </div>
+          )}
+
           {/* 1. Dashboard en Resumen General */}
           {currentTab === 'dashboard' && (
             <ExecutiveDashboard
@@ -427,7 +612,7 @@ export default function App() {
                 currentUser={currentUser}
                 onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
                 onSelectLead={(lead) => setSelectedLead(lead)}
-                onOpenActivityModal={(lead) => setActivityLead(lead)}
+                onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
                 onReassignLead={handleReassignLead}
                 onRequestDelete={handleRequestDelete}
               />
@@ -437,14 +622,32 @@ export default function App() {
                 currentUser={currentUser}
                 leads={leads}
                 onSelectLead={(lead) => setSelectedLead(lead)}
-                onOpenActivityModal={(lead) => setActivityLead(lead)}
+                onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
                 onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
                 onRequestDelete={handleRequestDelete}
               />
             )
           )}
 
-          {/* 4. Gestión de Usuarios */}
+          {/* 4. Módulo de Ventas y Separaciones (Mis Ventas) */}
+          {currentTab === 'sales' && (
+            <SalesView
+              leads={leads}
+              users={users}
+              currentUser={currentUser}
+              onSelectLead={(lead) => setSelectedLead(lead)}
+              onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
+              onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
+              onOpenChecklistModal={(lead) => setChecklistLead(lead)}
+            />
+          )}
+
+          {/* 5. Cotizador de Lotes Inmobiliarios */}
+          {currentTab === 'quote' && (
+            <QuoteView currentUser={currentUser} />
+          )}
+
+          {/* 6. Gestión de Usuarios */}
           {currentTab === 'users' && isAdmin && (
             <UsersManagement
               users={users}
@@ -455,12 +658,15 @@ export default function App() {
             />
           )}
 
-          {/* 5. Configuración de la Empresa */}
+          {/* 7. Configuración de la Empresa */}
           {currentTab === 'settings' && isAdmin && (
             <CompanySettings
               companyInfo={companyInfo}
               onSaveCompanyInfo={handleSaveCompanyInfo}
               onResetCompanyInfo={handleResetCompanyInfo}
+              campaigns={campaigns}
+              onSaveCampaign={handleSaveCampaign}
+              onDeleteCampaign={handleDeleteCampaign}
             />
           )}
         </main>
@@ -474,12 +680,19 @@ export default function App() {
         advisors={activeAdvisors}
         leads={leads}
         currentUser={currentUser}
+        campaigns={campaigns}
+        onSaveCampaign={handleSaveCampaign}
+        onDeleteCampaign={handleDeleteCampaign}
       />
 
       <LeadActivityModal
         isOpen={!!activityLead}
         lead={activityLead}
-        onClose={() => setActivityLead(null)}
+        initialType={activityInitialType}
+        onClose={() => {
+          setActivityLead(null);
+          setActivityInitialType(null);
+        }}
         onSaveActivity={handleSaveActivity}
         currentUser={currentUser}
       />
@@ -487,14 +700,24 @@ export default function App() {
       <LeadDetailsDrawer
         lead={selectedLead}
         onClose={() => setSelectedLead(null)}
-        onOpenActivityModal={(lead) => {
+        onOpenActivityModal={(lead, type) => {
           setSelectedLead(null);
-          setActivityLead(lead);
+          handleOpenActivityModal(lead, type);
         }}
         advisors={activeAdvisors}
         onReassign={handleReassignLead}
         onRequestDelete={handleRequestDelete}
         currentUser={currentUser}
+        onOpenChecklistModal={(lead) => setChecklistLead(lead)}
+      />
+
+      {/* Official Checklist Modal (PDF Generation) */}
+      <ChecklistModal
+        isOpen={!!checklistLead}
+        lead={checklistLead}
+        onClose={() => setChecklistLead(null)}
+        currentUser={currentUser}
+        onSaveChecklist={handleSaveChecklist}
       />
 
       {/* Confirmation Modal to Delete Lead */}

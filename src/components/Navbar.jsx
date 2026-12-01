@@ -97,7 +97,7 @@ export default function Navbar({
                   }}
                 >
                   <LayoutDashboard size={17} />
-                  Leads & Asignaciones
+                  Leads y Asignaciones
                 </button>
                 <button
                   onClick={() => setCurrentTab('users')}

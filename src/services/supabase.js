@@ -1,25 +1,150 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+  INITIAL_USERS,
+  INITIAL_CAMPAIGNS,
+  DEFAULT_COMPANY_SETTINGS,
+  normalizeOriginChannel,
+  normalizeWhatsAppContact,
+  formatWhatsAppDisplay,
+  getLeadProject
+} from './storage';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 export const isSupabaseConfigured = () => {
   return Boolean(
-    supabaseUrl && 
-    supabaseAnonKey && 
-    supabaseUrl !== 'https://tu-proyecto.supabase.co' &&
-    supabaseAnonKey !== 'tu-anon-key'
+    supabaseUrl &&
+    supabaseAnonKey &&
+    supabaseUrl.startsWith('http') &&
+    !supabaseUrl.includes('tu-proyecto') &&
+    !supabaseAnonKey.includes('tu-anon-key')
   );
 };
 
-export const supabase = isSupabaseConfigured() 
+export const supabase = isSupabaseConfigured()
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true
+      },
+      realtime: {
+        params: {
+          eventsPerSecond: 10
+        }
       }
     })
   : null;
+
+// ============================================================
+// MAPPERS (PostgreSQL snake_case <-> App camelCase)
+// ============================================================
+
+const mapUserRow = (u) => ({
+  id: u.id,
+  name: u.name,
+  email: u.email || '',
+  phone: u.phone || '',
+  role: u.role,
+  active: u.active !== false,
+  avatarColor: u.avatar_color || '#059669',
+  photo: u.photo || '',
+  createdAt: u.created_at
+});
+
+const mapCampaignRow = (c) => ({
+  id: c.id,
+  name: (c.name || '').trim().toUpperCase(),
+  color: c.color || 'purple',
+  channels: Array.isArray(c.channels) ? c.channels : ['WhatsApp Inmobiliaria', 'Facebook Ads Lotes'],
+  active: c.active !== false,
+  createdAt: c.created_at
+});
+
+const mapActivityRow = (act) => ({
+  id: act.id,
+  type: act.type,
+  author: act.author,
+  text: act.text,
+  previousStatus: act.previous_status || undefined,
+  newStatus: act.new_status || undefined,
+  depositAmount: act.deposit_amount !== null && act.deposit_amount !== undefined ? Number(act.deposit_amount) : undefined,
+  finalAmount: act.final_amount !== null && act.final_amount !== undefined ? Number(act.final_amount) : undefined,
+  saleType: act.sale_type || undefined,
+  initialPayment: act.initial_payment !== null && act.initial_payment !== undefined ? Number(act.initial_payment) : undefined,
+  project: act.project || undefined,
+  mz: act.mz || undefined,
+  lote: act.lote || undefined,
+  lotId: act.lot_id || undefined,
+  lotDetails: act.lot_details || undefined,
+  lotMetraje: act.lot_metraje !== null && act.lot_metraje !== undefined ? Number(act.lot_metraje) : undefined,
+  lotPrice: act.lot_price !== null && act.lot_price !== undefined ? Number(act.lot_price) : undefined,
+  date: act.created_at
+});
+
+const mapLeadRow = (l, activities = []) => {
+  const mapped = {
+    id: l.id,
+    clientName: l.client_name,
+    phone: l.phone,
+    origin: normalizeOriginChannel(l.origin),
+    project: l.project || getLeadProject({ project: l.project, interest: l.interest }),
+    campaign: l.campaign || '',
+    interest: l.interest || '',
+    advisorId: l.advisor_id || null,
+    advisorName: l.advisor_name || 'Sin Asignar',
+    status: l.status || 'nuevo',
+    isSelfGenerated: Boolean(l.is_self_generated),
+    estimatedAmount: Number(l.estimated_amount) || 0,
+    depositAmount: Number(l.deposit_amount) || 0,
+    initialPayment: l.initial_payment !== null && l.initial_payment !== undefined ? Number(l.initial_payment) : 0,
+    saleType: l.sale_type || undefined,
+    mz: l.mz || undefined,
+    lote: l.lote || undefined,
+    lotId: l.lot_id || undefined,
+    lotDetails: l.lot_details || undefined,
+    lotMetraje: l.lot_metraje !== null && l.lot_metraje !== undefined ? Number(l.lot_metraje) : undefined,
+    lotPrice: l.lot_price !== null && l.lot_price !== undefined ? Number(l.lot_price) : undefined,
+    checklistData: l.checklist_data || null,
+    createdAt: l.created_at,
+    updatedAt: l.updated_at,
+    activities
+  };
+  return mapped;
+};
+
+const mapMessageRow = (m) => ({
+  id: m.id,
+  advisorId: m.advisor_id,
+  leadId: m.lead_id,
+  leadName: m.lead_name,
+  phone: m.phone,
+  project: m.project || '',
+  campaign: m.campaign || '',
+  interest: m.interest || '',
+  origin: m.origin || '',
+  text: m.text,
+  read: Boolean(m.read),
+  date: m.created_at
+});
+
+const mapCompanySettingsRow = (data) => ({
+  commercialName: data.commercial_name,
+  businessName: data.business_name,
+  ruc: data.ruc,
+  slogan: data.slogan,
+  logo: data.logo_url || '',
+  address: data.address,
+  city: data.city,
+  phone: data.phone,
+  email: data.email,
+  website: data.website,
+  currency: data.currency || 'PEN',
+  defaultLotSize: data.default_lot_size,
+  reservationDays: data.reservation_days ?? 7,
+  welcomeWhatsAppMessage: data.welcome_whatsapp_message,
+  updatedAt: data.updated_at
+});
 
 // ============================================================
 // SUPABASE API SERVICE FOR ECOSOL INMOBILIARIA
@@ -33,22 +158,12 @@ export const supabaseService = {
       .from('users')
       .select('*')
       .order('created_at', { ascending: true });
-    
+
     if (error) {
       console.error('Error al obtener usuarios de Supabase:', error);
       return null;
     }
-    return data.map(u => ({
-      id: u.id,
-      name: u.name,
-      email: u.email,
-      phone: u.phone,
-      role: u.role,
-      active: u.active,
-      avatarColor: u.avatar_color,
-      photo: u.photo,
-      createdAt: u.created_at
-    }));
+    return (data || []).map(mapUserRow);
   },
 
   async saveUser(user) {
@@ -58,12 +173,12 @@ export const supabaseService = {
       .upsert({
         id: user.id,
         name: user.name,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
+        email: user.email || '',
+        phone: user.phone || '',
+        role: user.role || 'asesor',
         active: user.active ?? true,
         avatar_color: user.avatarColor || '#059669',
-        photo: user.photo,
+        photo: user.photo || '',
         created_at: user.createdAt || new Date().toISOString()
       })
       .select()
@@ -73,7 +188,7 @@ export const supabaseService = {
       console.error('Error al guardar usuario en Supabase:', error);
       throw error;
     }
-    return data;
+    return mapUserRow(data);
   },
 
   async updateUser(id, updates) {
@@ -98,7 +213,7 @@ export const supabaseService = {
       console.error('Error al actualizar usuario en Supabase:', error);
       throw error;
     }
-    return data;
+    return mapUserRow(data);
   },
 
   async deleteUser(id) {
@@ -115,86 +230,127 @@ export const supabaseService = {
     return true;
   },
 
-  // --- 2. LEADS Y ACTIVIDADES ---
-  async getLeads() {
+  // --- 2. CAMPAÑAS PUBLICITARIAS ---
+  async getCampaigns() {
     if (!supabase) return null;
-    
-    // Obtener leads y sus actividades ordenadas
-    const { data: leadsData, error: leadsError } = await supabase
-      .from('leads')
+    const { data, error } = await supabase
+      .from('campaigns')
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (leadsError) {
-      console.error('Error al obtener leads de Supabase:', leadsError);
+    if (error) {
+      console.error('Error al obtener campañas de Supabase:', error);
       return null;
     }
+    return (data || []).map(mapCampaignRow);
+  },
 
-    const { data: activitiesData, error: actsError } = await supabase
-      .from('lead_activities')
-      .select('*')
-      .order('created_at', { ascending: false });
+  async saveCampaign(campaign) {
+    if (!supabase) return null;
+    const cleanName = (campaign.name || '').trim().toUpperCase();
+    const payload = {
+      id: campaign.id || `camp-${Date.now()}`,
+      name: cleanName,
+      color: campaign.color || 'purple',
+      channels: campaign.channels && campaign.channels.length > 0
+        ? campaign.channels
+        : ['WhatsApp Inmobiliaria', 'Facebook Ads Lotes'],
+      active: campaign.active !== undefined ? campaign.active : true,
+      created_at: campaign.createdAt || new Date().toISOString()
+    };
 
-    if (actsError) {
-      console.error('Error al obtener actividades de Supabase:', actsError);
+    const { data, error } = await supabase
+      .from('campaigns')
+      .upsert(payload, { onConflict: 'id' })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error al guardar campaña en Supabase:', error);
+      throw error;
+    }
+    return mapCampaignRow(data);
+  },
+
+  async deleteCampaign(id) {
+    if (!supabase) return null;
+    const { error } = await supabase
+      .from('campaigns')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Error al eliminar campaña en Supabase:', error);
+      throw error;
+    }
+    return true;
+  },
+
+  // --- 3. LEADS Y ACTIVIDADES ---
+  async getLeads() {
+    if (!supabase) return null;
+
+    const [leadsRes, actsRes] = await Promise.all([
+      supabase.from('leads').select('*').order('created_at', { ascending: false }),
+      supabase.from('lead_activities').select('*').order('created_at', { ascending: false })
+    ]);
+
+    if (leadsRes.error) {
+      console.error('Error al obtener leads de Supabase:', leadsRes.error);
+      return null;
+    }
+    if (actsRes.error) {
+      console.error('Error al obtener actividades de Supabase:', actsRes.error);
     }
 
     const activitiesByLead = {};
-    (activitiesData || []).forEach(act => {
+    (actsRes.data || []).forEach(act => {
       if (!activitiesByLead[act.lead_id]) activitiesByLead[act.lead_id] = [];
-      activitiesByLead[act.lead_id].push({
-        id: act.id,
-        type: act.type,
-        author: act.author,
-        text: act.text,
-        previousStatus: act.previous_status,
-        newStatus: act.new_status,
-        depositAmount: act.deposit_amount,
-        finalAmount: act.final_amount,
-        date: act.created_at
-      });
+      activitiesByLead[act.lead_id].push(mapActivityRow(act));
     });
 
-    return leadsData.map(l => ({
-      id: l.id,
-      clientName: l.client_name,
-      phone: l.phone,
-      origin: l.origin,
-      interest: l.interest,
-      advisorId: l.advisor_id,
-      advisorName: l.advisor_name,
-      status: l.status,
-      estimatedAmount: Number(l.estimated_amount) || 0,
-      depositAmount: Number(l.deposit_amount) || 0,
-      createdAt: l.created_at,
-      updatedAt: l.updated_at,
-      activities: activitiesByLead[l.id] || []
-    }));
+    return (leadsRes.data || []).map(l => mapLeadRow(l, activitiesByLead[l.id] || []));
   },
 
   async saveLead(lead, initialNote = '', authorName = 'Administrador') {
     if (!supabase) return null;
-    const now = new Date().toISOString();
+    const now = lead.createdAt || new Date().toISOString();
     const leadId = lead.id || `lead-${Date.now()}`;
+    const cleanPhone = normalizeWhatsAppContact(lead.phone);
+    const isSelfGenerated = lead.isSelfGenerated !== undefined
+      ? Boolean(lead.isSelfGenerated)
+      : (authorName === lead.advisorName);
 
     const leadPayload = {
       id: leadId,
       client_name: lead.clientName,
-      phone: lead.phone.replace(/[^0-9]/g, ''),
-      origin: lead.origin || 'WhatsApp Inmobiliaria',
+      phone: cleanPhone,
+      origin: normalizeOriginChannel(lead.origin),
+      project: lead.project || getLeadProject(lead) || '',
+      campaign: lead.campaign || '',
       interest: lead.interest || '',
       advisor_id: lead.advisorId || null,
       advisor_name: lead.advisorName || 'Sin Asignar',
       status: lead.status || 'nuevo',
+      is_self_generated: isSelfGenerated,
+      mz: lead.mz || null,
+      lote: lead.lote !== undefined && lead.lote !== null ? String(lead.lote) : null,
+      lot_id: lead.lotId || null,
+      lot_details: lead.lotDetails || null,
+      lot_metraje: lead.lotMetraje !== undefined ? Number(lead.lotMetraje) : null,
+      lot_price: lead.lotPrice !== undefined ? Number(lead.lotPrice) : null,
+      sale_type: lead.saleType || null,
       estimated_amount: Number(lead.estimatedAmount) || 0,
       deposit_amount: Number(lead.depositAmount) || 0,
-      created_at: lead.createdAt || now,
-      updated_at: now
+      initial_payment: Number(lead.initialPayment) || 0,
+      checklist_data: lead.checklistData || null,
+      created_at: now,
+      updated_at: lead.updatedAt || now
     };
 
     const { data: savedLead, error: leadError } = await supabase
       .from('leads')
-      .insert(leadPayload)
+      .upsert(leadPayload, { onConflict: 'id' })
       .select()
       .single();
 
@@ -203,77 +359,108 @@ export const supabaseService = {
       throw leadError;
     }
 
-    // Guardar actividades iniciales
-    const isSelfGenerated = authorName === lead.advisorName || lead.isSelfGenerated;
-    const activitiesToInsert = [
-      {
-        id: `act-${Date.now()}`,
-        lead_id: leadId,
-        type: 'creacion',
-        author: authorName,
-        text: isSelfGenerated
-          ? `Lead registrado directamente por el asesor ${lead.advisorName} (Prospección propia).`
-          : `Lead registrado en el sistema y asignado a ${lead.advisorName}.`,
-        created_at: now
-      }
-    ];
+    // Guardar actividades iniciales (reutilizando IDs si vienen de local)
+    const activitiesToInsert = Array.isArray(lead.activities) && lead.activities.length > 0
+      ? lead.activities.map((a, idx) => ({
+          id: a.id || `act-${Date.now()}-${idx}`,
+          lead_id: leadId,
+          type: a.type || 'creacion',
+          author: a.author || authorName,
+          text: a.text || '',
+          created_at: a.date || now
+        }))
+      : [
+          {
+            id: `act-${Date.now()}`,
+            lead_id: leadId,
+            type: 'creacion',
+            author: authorName,
+            text: isSelfGenerated
+              ? `Lead registrado directamente por el asesor ${leadPayload.advisor_name} (Prospección propia).`
+              : `Lead registrado en el sistema y asignado a ${leadPayload.advisor_name}.`,
+            created_at: now
+          },
+          ...(initialNote ? [{
+            id: `act-${Date.now() + 1}`,
+            lead_id: leadId,
+            type: 'nota',
+            author: authorName,
+            text: initialNote,
+            created_at: now
+          }] : [])
+        ];
 
-    if (initialNote) {
-      activitiesToInsert.push({
-        id: `act-${Date.now() + 1}`,
-        lead_id: leadId,
-        type: 'nota',
-        author: authorName,
-        text: initialNote,
-        created_at: now
-      });
+    const { error: actError } = await supabase
+      .from('lead_activities')
+      .upsert(activitiesToInsert, { onConflict: 'id' });
+
+    if (actError) {
+      console.error('Error al guardar actividades iniciales en Supabase:', actError);
     }
 
-    await supabase.from('lead_activities').insert(activitiesToInsert);
+    // Notificación al asesor asignado
+    if (leadPayload.advisor_id) {
+      const campaignInfo = leadPayload.campaign
+        ? ` a través de la campaña "${leadPayload.campaign}" (Canal: ${leadPayload.origin})`
+        : ` (Canal: ${leadPayload.origin})`;
+      const projInfo = leadPayload.project ? ` para el proyecto "${leadPayload.project}"` : ` para "${leadPayload.interest}"`;
 
-    // Si tiene asesor, generar notificación en la tabla messages
-    if (lead.advisorId) {
-      await supabase.from('messages').insert({
-        id: `msg-${Date.now()}`,
-        advisor_id: lead.advisorId,
+      const { error: msgError } = await supabase.from('messages').insert({
+        id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        advisor_id: leadPayload.advisor_id,
         lead_id: leadId,
-        lead_name: lead.clientName,
-        phone: leadPayload.phone,
-        interest: lead.interest,
-        origin: lead.origin,
+        lead_name: leadPayload.client_name,
+        phone: cleanPhone,
+        project: leadPayload.project,
+        campaign: leadPayload.campaign,
+        interest: leadPayload.interest,
+        origin: leadPayload.origin,
         text: isSelfGenerated
-          ? `¡Has registrado un nuevo prospecto propio! ${lead.clientName} (+${leadPayload.phone}) para "${lead.interest}".`
-          : `¡Nuevo número para gestionar! Se te asignó a ${lead.clientName} (+${leadPayload.phone}) para el proyecto "${lead.interest}".`,
+          ? `¡Has registrado un nuevo prospecto propio! ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
+          : `¡Nuevo número para gestionar! Se te asignó a ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
         read: false,
         created_at: now
       });
+
+      if (msgError) {
+        console.error('Error al guardar notificación de asignación en Supabase:', msgError);
+      }
     }
 
-    return {
-      ...savedLead,
-      clientName: savedLead.client_name,
-      advisorId: savedLead.advisor_id,
-      advisorName: savedLead.advisor_name,
-      estimatedAmount: Number(savedLead.estimated_amount),
-      depositAmount: Number(savedLead.deposit_amount),
-      createdAt: savedLead.created_at,
-      updatedAt: savedLead.updated_at,
-      activities: activitiesToInsert.map(a => ({ ...a, date: a.created_at }))
-    };
+    return mapLeadRow(savedLead, activitiesToInsert.map(mapActivityRow));
   },
 
   async updateLead(id, updates, authorName = 'Sistema') {
     if (!supabase) return null;
     const now = new Date().toISOString();
+
+    // Leer estado actual para detectar cambio real de asesor
+    const { data: currentLead } = await supabase
+      .from('leads')
+      .select('advisor_id, client_name, phone, project, campaign, interest, origin')
+      .eq('id', id)
+      .maybeSingle();
+
     const payload = { updated_at: now };
 
     if (updates.clientName !== undefined) payload.client_name = updates.clientName;
-    if (updates.phone !== undefined) payload.phone = updates.phone.replace(/[^0-9]/g, '');
-    if (updates.origin !== undefined) payload.origin = updates.origin;
+    if (updates.phone !== undefined) payload.phone = normalizeWhatsAppContact(updates.phone);
+    if (updates.origin !== undefined) payload.origin = normalizeOriginChannel(updates.origin);
+    if (updates.project !== undefined) payload.project = updates.project;
+    if (updates.campaign !== undefined) payload.campaign = updates.campaign;
     if (updates.interest !== undefined) payload.interest = updates.interest;
     if (updates.status !== undefined) payload.status = updates.status;
     if (updates.estimatedAmount !== undefined) payload.estimated_amount = Number(updates.estimatedAmount);
     if (updates.depositAmount !== undefined) payload.deposit_amount = Number(updates.depositAmount);
+    if (updates.initialPayment !== undefined) payload.initial_payment = Number(updates.initialPayment);
+    if (updates.saleType !== undefined) payload.sale_type = updates.saleType;
+    if (updates.mz !== undefined) payload.mz = updates.mz;
+    if (updates.lote !== undefined) payload.lote = updates.lote !== null ? String(updates.lote) : null;
+    if (updates.lotId !== undefined) payload.lot_id = updates.lotId;
+    if (updates.lotDetails !== undefined) payload.lot_details = updates.lotDetails;
+    if (updates.lotMetraje !== undefined) payload.lot_metraje = Number(updates.lotMetraje);
+    if (updates.lotPrice !== undefined) payload.lot_price = Number(updates.lotPrice);
+    if (updates.checklistData !== undefined) payload.checklist_data = updates.checklistData;
 
     if (updates.advisorId !== undefined) {
       payload.advisor_id = updates.advisorId;
@@ -292,29 +479,51 @@ export const supabaseService = {
       throw error;
     }
 
-    // Notificación en caso de reasignación
-    if (updates.advisorId) {
+    // Notificación solo si cambió de asesor
+    if (updates.advisorId && updates.advisorId !== currentLead?.advisor_id) {
       await supabase.from('messages').insert({
-        id: `msg-${Date.now()}`,
+        id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         advisor_id: updates.advisorId,
         lead_id: id,
         lead_name: updates.clientName || data.client_name,
         phone: data.phone,
-        interest: data.interest,
-        origin: data.origin,
-        text: `¡Reasignación de lead! Se te ha reasignado a ${data.client_name} (+${data.phone}) para su seguimiento.`,
+        project: data.project || '',
+        campaign: data.campaign || '',
+        interest: data.interest || '',
+        origin: data.origin || '',
+        text: `¡Reasignación de lead! Se te ha reasignado a ${data.client_name} (${formatWhatsAppDisplay(data.phone)}) para su seguimiento.`,
         read: false,
         created_at: now
       });
     }
 
+    return mapLeadRow(data);
+  },
+
+  async saveLeadChecklist(leadId, checklistData) {
+    if (!supabase) return null;
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from('leads')
+      .update({
+        checklist_data: checklistData,
+        updated_at: now
+      })
+      .eq('id', leadId)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error al guardar Check List en Supabase:', error);
+      throw error;
+    }
     return data;
   },
 
   async addLeadActivity(leadId, activity) {
     if (!supabase) return null;
-    const now = new Date().toISOString();
-    const actId = `act-${Date.now()}`;
+    const now = activity.date || new Date().toISOString();
+    const actId = activity.id || `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
     const actPayload = {
       id: actId,
@@ -326,23 +535,42 @@ export const supabaseService = {
       new_status: activity.newStatus || null,
       deposit_amount: activity.depositAmount !== undefined ? Number(activity.depositAmount) : null,
       final_amount: activity.finalAmount !== undefined ? Number(activity.finalAmount) : null,
+      sale_type: activity.saleType || null,
+      initial_payment: activity.initialPayment !== undefined ? Number(activity.initialPayment) : null,
+      project: activity.project || null,
+      mz: activity.mz !== undefined ? String(activity.mz) : null,
+      lote: activity.lote !== undefined ? String(activity.lote) : null,
+      lot_id: activity.lotId || null,
+      lot_details: activity.lotDetails || null,
+      lot_metraje: activity.lotMetraje !== undefined ? Number(activity.lotMetraje) : null,
+      lot_price: activity.lotPrice !== undefined ? Number(activity.lotPrice) : null,
       created_at: now
     };
 
     const { error: actError } = await supabase
       .from('lead_activities')
-      .insert(actPayload);
+      .upsert(actPayload, { onConflict: 'id' });
 
     if (actError) {
       console.error('Error al agregar actividad en Supabase:', actError);
       throw actError;
     }
 
-    // Si la actividad cambia estado o montos del lead, actualizar la tabla leads
+    // Actualizar campos derivados del lead en public.leads
     const leadUpdates = { updated_at: now };
     if (activity.newStatus) leadUpdates.status = activity.newStatus;
     if (activity.depositAmount !== undefined) leadUpdates.deposit_amount = Number(activity.depositAmount);
     if (activity.finalAmount !== undefined) leadUpdates.estimated_amount = Number(activity.finalAmount);
+    if (activity.saleType !== undefined) leadUpdates.sale_type = activity.saleType;
+    if (activity.initialPayment !== undefined) leadUpdates.initial_payment = Number(activity.initialPayment);
+    if (activity.project) leadUpdates.project = activity.project;
+    if (activity.mz !== undefined) leadUpdates.mz = String(activity.mz);
+    if (activity.lote !== undefined) leadUpdates.lote = String(activity.lote);
+    if (activity.lotId !== undefined) leadUpdates.lot_id = activity.lotId;
+    if (activity.lotDetails !== undefined) leadUpdates.lot_details = activity.lotDetails;
+    if (activity.lotMetraje !== undefined) leadUpdates.lot_metraje = Number(activity.lotMetraje);
+    if (activity.lotPrice !== undefined) leadUpdates.lot_price = Number(activity.lotPrice);
+    if (activity.interest !== undefined) leadUpdates.interest = activity.interest;
 
     const { data: updatedLead, error: leadUpdateError } = await supabase
       .from('leads')
@@ -353,9 +581,10 @@ export const supabaseService = {
 
     if (leadUpdateError) {
       console.error('Error al actualizar estado del lead en Supabase:', leadUpdateError);
+      throw leadUpdateError;
     }
 
-    return updatedLead;
+    return mapLeadRow(updatedLead);
   },
 
   async deleteLead(id) {
@@ -372,7 +601,7 @@ export const supabaseService = {
     return true;
   },
 
-  // --- 3. MENSAJES DE BANDEJA ---
+  // --- 4. MENSAJES DE BANDEJA ---
   async getMessages() {
     if (!supabase) return null;
     const { data, error } = await supabase
@@ -384,19 +613,7 @@ export const supabaseService = {
       console.error('Error al obtener mensajes en Supabase:', error);
       return null;
     }
-
-    return data.map(m => ({
-      id: m.id,
-      advisorId: m.advisor_id,
-      leadId: m.lead_id,
-      leadName: m.lead_name,
-      phone: m.phone,
-      interest: m.interest,
-      origin: m.origin,
-      text: m.text,
-      read: m.read,
-      date: m.created_at
-    }));
+    return (data || []).map(mapMessageRow);
   },
 
   async markMessageAsRead(messageId) {
@@ -415,11 +632,9 @@ export const supabaseService = {
 
   async markAllMessagesAsRead(advisorId = null) {
     if (!supabase) return null;
-    let query = supabase.from('messages').update({ read: true });
+    let query = supabase.from('messages').update({ read: true }).eq('read', false);
     if (advisorId) {
       query = query.eq('advisor_id', advisorId);
-    } else {
-      query = query.neq('id', 'dummy');
     }
     const { error } = await query;
     if (error) {
@@ -443,7 +658,7 @@ export const supabaseService = {
     return true;
   },
 
-  // --- 4. CONFIGURACIÓN DE EMPRESA Y STORAGE ---
+  // --- 5. CONFIGURACIÓN DE EMPRESA Y SUPABASE STORAGE ---
   async getCompanySettings() {
     if (!supabase) return null;
     const { data, error } = await supabase
@@ -457,24 +672,7 @@ export const supabaseService = {
       return null;
     }
     if (!data) return null;
-
-    return {
-      commercialName: data.commercial_name,
-      businessName: data.business_name,
-      ruc: data.ruc,
-      slogan: data.slogan,
-      logo: data.logo_url,
-      address: data.address,
-      city: data.city,
-      phone: data.phone,
-      email: data.email,
-      website: data.website,
-      currency: data.currency,
-      defaultLotSize: data.default_lot_size,
-      reservationDays: data.reservation_days,
-      welcomeWhatsAppMessage: data.welcome_whatsapp_message,
-      updatedAt: data.updated_at
-    };
+    return mapCompanySettingsRow(data);
   },
 
   async saveCompanySettings(settings) {
@@ -486,22 +684,22 @@ export const supabaseService = {
       business_name: settings.businessName,
       ruc: settings.ruc,
       slogan: settings.slogan,
-      logo_url: settings.logo,
+      logo_url: settings.logo || '',
       address: settings.address,
       city: settings.city,
       phone: settings.phone,
       email: settings.email,
       website: settings.website,
-      currency: settings.currency,
+      currency: settings.currency || 'PEN',
       default_lot_size: settings.defaultLotSize,
-      reservation_days: settings.reservationDays,
+      reservation_days: Number(settings.reservationDays) || 7,
       welcome_whatsapp_message: settings.welcomeWhatsAppMessage,
       updated_at: now
     };
 
     const { data, error } = await supabase
       .from('company_settings')
-      .upsert(payload)
+      .upsert(payload, { onConflict: 'id' })
       .select()
       .single();
 
@@ -509,7 +707,7 @@ export const supabaseService = {
       console.error('Error al guardar configuración de empresa en Supabase:', error);
       throw error;
     }
-    return data;
+    return mapCompanySettingsRow(data);
   },
 
   // Subir archivo a Supabase Storage (Bucket público 'ecosol-assets')
@@ -535,5 +733,142 @@ export const supabaseService = {
       .getPublicUrl(fileName);
 
     return publicUrl;
+  },
+
+  // --- 6. SEMILLA INICIAL SEGURA (SIN DATOS DEMO DE LEADS) ---
+  async seedInitialDataIfEmpty() {
+    if (!supabase) return;
+    try {
+      const [{ count: usersCount }, { count: campsCount }, { data: settingsRow }] = await Promise.all([
+        supabase.from('users').select('id', { count: 'exact', head: true }),
+        supabase.from('campaigns').select('id', { count: 'exact', head: true }),
+        supabase.from('company_settings').select('id').eq('id', 'default').maybeSingle()
+      ]);
+
+      const tasks = [];
+
+      if (!settingsRow) {
+        tasks.push(
+          supabase.from('company_settings').upsert({
+            id: 'default',
+            commercial_name: DEFAULT_COMPANY_SETTINGS.commercialName,
+            business_name: DEFAULT_COMPANY_SETTINGS.businessName,
+            ruc: DEFAULT_COMPANY_SETTINGS.ruc,
+            slogan: DEFAULT_COMPANY_SETTINGS.slogan,
+            logo_url: DEFAULT_COMPANY_SETTINGS.logo || '',
+            address: DEFAULT_COMPANY_SETTINGS.address,
+            city: DEFAULT_COMPANY_SETTINGS.city,
+            phone: DEFAULT_COMPANY_SETTINGS.phone,
+            email: DEFAULT_COMPANY_SETTINGS.email,
+            website: DEFAULT_COMPANY_SETTINGS.website,
+            currency: DEFAULT_COMPANY_SETTINGS.currency,
+            default_lot_size: DEFAULT_COMPANY_SETTINGS.defaultLotSize,
+            reservation_days: DEFAULT_COMPANY_SETTINGS.reservationDays,
+            welcome_whatsapp_message: DEFAULT_COMPANY_SETTINGS.welcomeWhatsAppMessage
+          }, { onConflict: 'id', ignoreDuplicates: true })
+        );
+      }
+
+      if (usersCount === 0) {
+        tasks.push(
+          supabase.from('users').upsert(
+            INITIAL_USERS.map(u => ({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              phone: u.phone,
+              role: u.role,
+              active: u.active,
+              avatar_color: u.avatarColor,
+              photo: u.photo || ''
+            })),
+            { onConflict: 'id', ignoreDuplicates: true }
+          )
+        );
+      }
+
+      if (campsCount === 0) {
+        tasks.push(
+          supabase.from('campaigns').upsert(
+            INITIAL_CAMPAIGNS.map(c => ({
+              id: c.id,
+              name: c.name,
+              color: c.color,
+              channels: c.channels,
+              active: c.active
+            })),
+            { onConflict: 'id', ignoreDuplicates: true }
+          )
+        );
+      }
+
+      if (tasks.length > 0) {
+        await Promise.all(tasks);
+      }
+    } catch (err) {
+      console.warn('Verificación inicial de Supabase diferida:', err);
+    }
+  },
+
+  // --- 7. REALTIME SUBSCRIPTIONS (SINCRONIZACIÓN EN VIVO) ---
+  subscribeToRealtime({ onLeads, onMessages, onUsers, onCampaigns, onCompanySettings } = {}) {
+    if (!supabase) return () => {};
+
+    const timers = {};
+    const debounce = (key, fn, delay = 250) => {
+      if (timers[key]) clearTimeout(timers[key]);
+      timers[key] = setTimeout(fn, delay);
+    };
+
+    const channel = supabase
+      .channel('ecosol-crm-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, () => {
+        if (!onLeads) return;
+        debounce('leads', async () => {
+          const data = await supabaseService.getLeads();
+          if (data !== null) onLeads(data);
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_activities' }, () => {
+        if (!onLeads) return;
+        debounce('leads', async () => {
+          const data = await supabaseService.getLeads();
+          if (data !== null) onLeads(data);
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
+        if (!onMessages) return;
+        debounce('messages', async () => {
+          const data = await supabaseService.getMessages();
+          if (data !== null) onMessages(data);
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => {
+        if (!onUsers) return;
+        debounce('users', async () => {
+          const data = await supabaseService.getUsers();
+          if (data !== null) onUsers(data);
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'campaigns' }, () => {
+        if (!onCampaigns) return;
+        debounce('campaigns', async () => {
+          const data = await supabaseService.getCampaigns();
+          if (data !== null) onCampaigns(data);
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'company_settings' }, () => {
+        if (!onCompanySettings) return;
+        debounce('company_settings', async () => {
+          const data = await supabaseService.getCompanySettings();
+          if (data !== null) onCompanySettings(data);
+        });
+      })
+      .subscribe();
+
+    return () => {
+      Object.values(timers).forEach(clearTimeout);
+      supabase.removeChannel(channel);
+    };
   }
 };

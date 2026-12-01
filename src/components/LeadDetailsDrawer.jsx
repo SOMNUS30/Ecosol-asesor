@@ -5,7 +5,6 @@ import {
   User, 
   Calendar, 
   Clock, 
-  DollarSign, 
   FileText, 
   Award, 
   Bookmark, 
@@ -14,8 +13,15 @@ import {
   ArrowRightCircle,
   Tag,
   MapPin,
-  Trash2
+  Trash2,
+  Sun,
+  Building2,
+  SunMedium,
+  Landmark,
+  Megaphone,
+  Check
 } from 'lucide-react';
+import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
 
 export default function LeadDetailsDrawer({ 
   lead, 
@@ -24,26 +30,26 @@ export default function LeadDetailsDrawer({
   advisors, 
   onReassign, 
   onRequestDelete,
-  currentUser 
+  currentUser,
+  onOpenChecklistModal
 }) {
   if (!lead) return null;
 
   const isAdmin = currentUser?.role === 'admin';
-  const cleanPhone = lead.phone ? lead.phone.replace(/[^0-9]/g, '') : '';
-  const wspUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes en venta.`)}`;
+  const wspUrl = getWhatsAppUrl(lead.phone, `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes en venta.`);
 
   const getStatusBadge = (status) => {
     switch (status) {
       case 'nuevo':
-        return <span className="badge badge-nuevo">🟡 Nuevo / Por Contactar</span>;
+        return <span className="badge badge-nuevo">Nuevo / Por Contactar</span>;
       case 'en_gestion':
-        return <span className="badge badge-en-gestion">🔵 En Seguimiento</span>;
+        return <span className="badge badge-en-gestion">En Seguimiento</span>;
       case 'separado':
-        return <span className="badge badge-separado">🟣 Lote Separado</span>;
+        return <span className="badge badge-separado">Lote Separado</span>;
       case 'cerrado':
-        return <span className="badge badge-cerrado">🟢 Lote Vendido</span>;
+        return <span className="badge badge-cerrado">Lote Vendido</span>;
       case 'descartado':
-        return <span className="badge badge-descartado">⚪ Descartado</span>;
+        return <span className="badge badge-descartado">Descartado</span>;
       default:
         return <span className="badge badge-nuevo">{status}</span>;
     }
@@ -52,19 +58,47 @@ export default function LeadDetailsDrawer({
   const getActivityIcon = (type) => {
     switch (type) {
       case 'visita':
-        return <MapPin size={14} color="#0f766e" />;
+        return (
+          <div className="squircle squircle-sm squircle-amber">
+            <MapPin size={15} strokeWidth={2.4} />
+          </div>
+        );
       case 'llamada':
-        return <Phone size={14} color="#0284c7" />;
+        return (
+          <div className="squircle squircle-sm squircle-teal">
+            <Phone size={15} strokeWidth={2.4} />
+          </div>
+        );
       case 'whatsapp':
-        return <MessageCircle size={14} color="#16a34a" />;
+        return (
+          <div className="squircle squircle-sm squircle-emerald">
+            <MessageCircle size={15} strokeWidth={2.4} />
+          </div>
+        );
       case 'reunion':
-        return <Video size={14} color="#7c3aed" />;
+        return (
+          <div className="squircle squircle-sm squircle-blue">
+            <Video size={15} strokeWidth={2.4} />
+          </div>
+        );
       case 'separacion':
-        return <Bookmark size={14} color="#c026d3" />;
+        return (
+          <div className="squircle squircle-sm squircle-purple">
+            <Bookmark size={15} strokeWidth={2.4} />
+          </div>
+        );
       case 'cierre':
-        return <Award size={14} color="#059669" />;
+        return (
+          <div className="squircle squircle-sm squircle-emerald">
+            <Award size={15} strokeWidth={2.4} />
+          </div>
+        );
       default:
-        return <FileText size={14} color="#64748b" />;
+        return (
+          <div className="squircle squircle-sm squircle-slate">
+            <FileText size={15} strokeWidth={2.4} />
+          </div>
+        );
     }
   };
 
@@ -95,30 +129,21 @@ export default function LeadDetailsDrawer({
               <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                 ID: {lead.id}
               </span>
+              {lead.isSelfGenerated ? (
+                <span style={{ fontSize: '0.68rem', fontWeight: 700, background: '#047857', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
+                  Prospección Propia
+                </span>
+              ) : (
+                <span style={{ fontSize: '0.68rem', fontWeight: 700, background: '#1d4ed8', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
+                  Asignado por Admin
+                </span>
+              )}
             </div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
               {lead.clientName}
             </h2>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              onClick={() => onRequestDelete(lead)}
-              title="Eliminar este prospecto"
-              className="btn btn-secondary btn-sm"
-              style={{
-                borderRadius: '8px',
-                color: '#dc2626',
-                borderColor: '#fecaca',
-                padding: '6px 10px',
-                fontSize: '0.78rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}
-            >
-              <Trash2 size={14} />
-              <span>Eliminar</span>
-            </button>
             <button
               onClick={onClose}
               className="btn btn-secondary btn-sm"
@@ -132,7 +157,7 @@ export default function LeadDetailsDrawer({
         {/* Content body */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
           {/* Action buttons (WhatsApp & Add Activity) */}
-          <div style={{ display: 'flex', gap: '10px', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
             <a
               href={wspUrl}
               target="_blank"
@@ -154,6 +179,175 @@ export default function LeadDetailsDrawer({
             </button>
           </div>
 
+          {/* Quick buttons for Separar and Cerrar Venta (Inteligentes según el estado) */}
+          {lead.status === 'cerrado' ? (
+            <div style={{
+              background: '#f8fafc',
+              border: '1.5px solid #cbd5e1',
+              borderRadius: '14px',
+              padding: '12px 16px',
+              marginBottom: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '50%',
+                  background: '#047857',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}>
+                  <Check size={18} strokeWidth={2.5} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#047857' }}>
+                    Venta Cerrada y Registrada
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                    {lead.saleType === 'contado' ? 'Operación al contado completada' : 'Lote vendido con cuota inicial'}
+                  </div>
+                </div>
+              </div>
+
+              {onOpenChecklistModal && (
+                <button
+                  type="button"
+                  onClick={() => onOpenChecklistModal(lead)}
+                  style={{
+                    padding: '8px 14px',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    background: '#c2410c',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(194, 65, 12, 0.3)'
+                  }}
+                  title="Abrir y generar Check List Oficial en PDF"
+                >
+                  <FileText size={15} />
+                  <span>Generar Check List</span>
+                </button>
+              )}
+            </div>
+          ) : lead.status === 'separado' ? (
+            <div style={{ marginBottom: '20px' }}>
+              <button
+                type="button"
+                onClick={() => onOpenActivityModal(lead, 'cierre')}
+                className="btn"
+                style={{
+                  width: '100%',
+                  border: '2px solid #047857',
+                  background: '#ffffff',
+                  color: '#047857',
+                  fontWeight: 800,
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                <Award size={18} />
+                <span>Cerrar Venta de este Lote</span>
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '20px' }}>
+              <button
+                type="button"
+                onClick={() => onOpenActivityModal(lead, 'separacion')}
+                className="btn"
+                style={{
+                  border: '2px solid #7e22ce',
+                  background: '#ffffff',
+                  color: '#7e22ce',
+                  fontWeight: 800,
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                <Bookmark size={16} />
+                Separar Lote
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenActivityModal(lead, 'cierre')}
+                className="btn"
+                style={{
+                  border: '2px solid #047857',
+                  background: '#ffffff',
+                  color: '#047857',
+                  fontWeight: 800,
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                <Award size={16} />
+                Cerrar Venta
+              </button>
+            </div>
+          )}
+
+          {/* Assigned Lot Badge Card (Clean, solid, no neon) */}
+          {lead.mz && lead.lote && (
+            <div style={{
+              background: '#ffffff',
+              border: `2px solid ${lead.project === 'LOTEZASO' ? '#c2410c' : '#047857'}`,
+              borderRadius: '16px',
+              padding: '16px 18px',
+              marginBottom: '20px',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Lote Seleccionado - {lead.project || 'Ecosol'}
+                </span>
+                <span style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  background: lead.status === 'cerrado' ? '#047857' : (lead.status === 'separado' ? '#7e22ce' : '#334155'),
+                  color: '#ffffff',
+                  padding: '3px 10px',
+                  borderRadius: '6px'
+                }}>
+                  {lead.status === 'cerrado' ? 'Vendido' : (lead.status === 'separado' ? 'Separado' : 'Asignado')}
+                </span>
+              </div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
+                Manzana {lead.mz} - Lote {lead.lote}
+              </div>
+              <div style={{ fontSize: '0.84rem', color: '#475569', fontWeight: 600, display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                {lead.lotMetraje && <span>Área: <strong style={{ color: '#0f172a' }}>{lead.lotMetraje} m²</strong></span>}
+                <span>Precio Oficial: <strong style={{ color: lead.project === 'LOTEZASO' ? '#c2410c' : '#047857' }}>S/. {Number(lead.lotPrice || lead.estimatedAmount || 0).toLocaleString('es-PE')}</strong></span>
+              </div>
+            </div>
+          )}
+
           {/* Quick info cards */}
           <div style={{
             display: 'grid',
@@ -166,30 +360,79 @@ export default function LeadDetailsDrawer({
             border: '1px solid var(--border-light)'
           }}>
             <div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Teléfono WhatsApp</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
-                +{cleanPhone}
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Contacto WhatsApp</div>
+              <div style={{
+                fontSize: '0.95rem',
+                fontWeight: 700,
+                color: (lead.phone && lead.phone.startsWith('@')) ? '#047857' : 'var(--text-main)',
+                fontFamily: 'monospace',
+                marginTop: '2px'
+              }}>
+                {formatWhatsAppDisplay(lead.phone)}
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Origen</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Origen / Canal</div>
               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                 {lead.origin}
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Precio del Lote / Terreno</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--primary)', marginTop: '2px' }}>
-                S/ {(lead.estimatedAmount || 0).toLocaleString('es-PE')}
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Campaña Publicitaria</div>
+              {lead.campaign ? (
+                (() => {
+                  const styleDef = getCampaignBadgeStyle(lead.campaign);
+                  return (
+                    <div style={{
+                      fontSize: '0.74rem',
+                      fontWeight: 800,
+                      background: styleDef.bg,
+                      color: styleDef.text,
+                      padding: '3px 10px',
+                      borderRadius: '9999px',
+                      marginTop: '3px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      lineHeight: 1.25
+                    }}>
+                      {lead.campaign}
+                    </div>
+                  );
+                })()
+              ) : (
+                <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--slate-500)', marginTop: '2px' }}>
+                  Orgánico / Directo
+                </div>
+              )}
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                {lead.status === 'cerrado' && lead.saleType === 'contado' ? 'Precio de Venta al Contado' : 'Precio Total del Lote'}
+              </div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#047857', marginTop: '2px' }}>
+                S/ {Number(lead.lotPrice || lead.estimatedAmount || 0).toLocaleString('es-PE')}
               </div>
             </div>
 
+            {/* Cuota Inicial Pagada cuando se cerró venta financiada */}
+            {(lead.initialPayment > 0 || (lead.status === 'cerrado' && lead.saleType !== 'contado' && lead.lotPrice && lead.estimatedAmount < lead.lotPrice)) && (
+              <div>
+                <div style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 700 }}>Cuota Inicial Pagada</div>
+                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#047857', marginTop: '2px' }}>
+                  S/ {Number(lead.initialPayment || (lead.lotPrice && lead.estimatedAmount < lead.lotPrice ? lead.estimatedAmount : 0)).toLocaleString('es-PE')}
+                </div>
+              </div>
+            )}
+
             {lead.depositAmount > 0 && (
               <div>
-                <div style={{ fontSize: '0.75rem', color: '#c026d3', fontWeight: 600 }}>Seña de Reserva del Lote</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#c026d3', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#7e22ce', fontWeight: 700 }}>Monto de Separación</div>
+                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#7e22ce', marginTop: '2px' }}>
                   S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
                 </div>
               </div>
@@ -253,20 +496,60 @@ export default function LeadDetailsDrawer({
 
           {/* Interest / Lote */}
           <div style={{ marginBottom: '24px' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-              Lote / Proyecto Inmobiliario
-            </span>
-            <div style={{
-              background: '#f8fafc',
-              padding: '12px 16px',
-              borderRadius: '10px',
-              border: '1px solid var(--border-light)',
-              fontSize: '0.9rem',
-              color: 'var(--text-main)',
-              lineHeight: 1.5
-            }}>
-              {lead.interest}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                Proyecto de Interés
+              </span>
+              {(() => {
+                const proj = (lead.project || lead.interest || '').toUpperCase();
+                if (proj.includes('JARDINES DEL SOL') && proj.includes('LOTEZASO')) {
+                  return (
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, background: '#7e22ce', color: '#ffffff', padding: '3px 10px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.25 }}>
+                      Ambos Proyectos
+                    </span>
+                  );
+                }
+                if (proj.includes('JARDINES DEL SOL')) {
+                  return (
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, background: '#047857', color: '#ffffff', padding: '3px 10px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.25 }}>
+                      JARDINES DEL SOL
+                    </span>
+                  );
+                }
+                if (proj.includes('LOTEZASO')) {
+                  return (
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, background: '#c2410c', color: '#ffffff', padding: '3px 10px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.25 }}>
+                      LOTEZASO
+                    </span>
+                  );
+                }
+                return null;
+              })()}
             </div>
+            {(() => {
+              const rawInterest = (lead.interest || '').trim();
+              const cleanDetail = rawInterest
+                .replace(/jardines del sol/gi, '')
+                .replace(/lotezaso/gi, '')
+                .replace(/[•/&\-–]/g, '')
+                .trim();
+              if (!cleanDetail) return null;
+              return (
+                <div style={{
+                  background: '#f8fafc',
+                  padding: '12px 16px',
+                  borderRadius: '12px',
+                  border: '1px solid var(--border-light)',
+                  fontSize: '0.88rem',
+                  color: 'var(--text-main)',
+                  lineHeight: 1.5,
+                  fontWeight: 600,
+                  marginTop: '8px'
+                }}>
+                  {cleanDetail}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Timeline of activities */}
@@ -289,29 +572,19 @@ export default function LeadDetailsDrawer({
                     position: 'relative'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '6px',
-                        background: 'var(--bg-subtle)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}>
-                        {getActivityIcon(act.type)}
-                      </span>
-                      <strong style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      {getActivityIcon(act.type)}
+                      <strong style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)' }}>
                         {act.author}
                       </strong>
                     </div>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <Clock size={11} />
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Clock size={12} />
                       {new Date(act.date).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
+                  <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
                     {act.text}
                   </p>
                 </div>
@@ -320,38 +593,44 @@ export default function LeadDetailsDrawer({
           </div>
 
           {/* Danger Zone: Eliminar Lead */}
-          <div style={{
-            marginTop: '28px',
-            paddingTop: '18px',
-            borderTop: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}>
-            <div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#dc2626' }}>
-                Zona de Peligro
+          {(currentUser?.role === 'admin' || lead.isSelfGenerated) && (
+            <div style={{
+              marginTop: '28px',
+              paddingTop: '18px',
+              borderTop: '1px solid var(--border-color)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}>
+              <div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#dc2626' }}>
+                  Zona de Peligro
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                  {currentUser?.role === 'admin' 
+                    ? 'Elimina permanentemente a este cliente del sistema'
+                    : 'Eliminar este prospecto registrado por ti'}
+                </div>
               </div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                Elimina permanentemente a este cliente del sistema
-              </div>
+              <button
+                onClick={() => onRequestDelete(lead)}
+                className="btn btn-secondary btn-sm"
+                style={{
+                  color: '#dc2626',
+                  borderColor: '#fca5a5',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '0.78rem',
+                  padding: '7px 12px',
+                  borderRadius: '10px'
+                }}
+              >
+                <Trash2 size={14} />
+                <span>Eliminar Lead</span>
+              </button>
             </div>
-            <button
-              onClick={() => onRequestDelete(lead)}
-              className="btn btn-secondary btn-sm"
-              style={{
-                color: '#dc2626',
-                borderColor: '#fca5a5',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                fontSize: '0.78rem'
-              }}
-            >
-              <Trash2 size={13} />
-              <span>Eliminar Lead</span>
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </div>

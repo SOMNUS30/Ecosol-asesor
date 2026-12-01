@@ -12,21 +12,27 @@ import {
   Mail, 
   Globe, 
   MapPin, 
-  DollarSign, 
   Compass, 
   MessageSquare, 
   Clock, 
   ShieldCheck, 
   Sparkles,
   ExternalLink,
-  Info
+  Info,
+  Megaphone,
+  Plus,
+  Edit2
 } from 'lucide-react';
-import { firebaseService, isFirebaseConfigured } from '../services/firebase';
+import { supabaseService, isSupabaseConfigured } from '../services/supabase';
+import { storage, OFFICIAL_CHANNELS, CAMPAIGN_COLORS, getCampaignColorDef, getCampaignBadgeStyle } from '../services/storage';
 
 export default function CompanySettings({ 
   companyInfo, 
   onSaveCompanyInfo, 
-  onResetCompanyInfo 
+  onResetCompanyInfo,
+  campaigns: propCampaigns,
+  onSaveCampaign,
+  onDeleteCampaign
 }) {
   const [formData, setFormData] = useState({
     commercialName: companyInfo?.commercialName || 'ECOSOL Inmobiliaria',
@@ -45,13 +51,82 @@ export default function CompanySettings({
     welcomeWhatsAppMessage: companyInfo?.welcomeWhatsAppMessage || '¡Hola! Gracias por contactar a Ecosol Inmobiliaria. En breve un asesor te compartirá el plano matriz de lotes y las facilidades de financiamiento.'
   });
 
-  const [activeTab, setActiveTab] = useState('identity'); // 'identity' | 'contact' | 'commercial'
+  const [activeTab, setActiveTab] = useState('identity'); // 'identity' | 'contact' | 'commercial' | 'campaigns'
   const [hasChanges, setHasChanges] = useState(false);
   const fileInputRef = useRef(null);
 
+  // Campaigns State (synced with Supabase via App when provided)
+  const [localCampaigns, setLocalCampaigns] = useState(() => storage.getCampaigns());
+  const campaigns = propCampaigns || localCampaigns;
+  const [editingCampaignId, setEditingCampaignId] = useState(null);
+  const [isCampFormOpen, setIsCampFormOpen] = useState(false);
+  const [campName, setCampName] = useState('');
+  const [campColor, setCampColor] = useState('purple');
+  const [campChannels, setCampChannels] = useState([
+    'Facebook Ads Lotes',
+    'Instagram Ads Lotes',
+    'WhatsApp Inmobiliaria'
+  ]);
+
+  const handleStartCreateCamp = () => {
+    setEditingCampaignId(null);
+    setCampName('');
+    setCampColor('purple');
+    setCampChannels(['Facebook Ads Lotes', 'Instagram Ads Lotes', 'WhatsApp Inmobiliaria']);
+    setIsCampFormOpen(true);
+  };
+
+  const handleStartEditCamp = (camp) => {
+    setEditingCampaignId(camp.id);
+    setCampName(camp.name);
+    setCampColor(camp.color || 'purple');
+    setCampChannels(camp.channels && camp.channels.length > 0 ? camp.channels : ['WhatsApp Inmobiliaria']);
+    setIsCampFormOpen(true);
+  };
+
+  const handleSaveCamp = () => {
+    if (!campName.trim()) {
+      alert('Escribe el nombre de la campaña (ej: MES MORADO).');
+      return;
+    }
+    if (campChannels.length === 0) {
+      alert('Selecciona al menos un canal.');
+      return;
+    }
+    const payload = {
+      name: campName.trim(),
+      color: campColor,
+      channels: campChannels
+    };
+    if (editingCampaignId) payload.id = editingCampaignId;
+    if (onSaveCampaign) {
+      onSaveCampaign(payload);
+    } else {
+      storage.saveCampaign(payload);
+      setLocalCampaigns(storage.getCampaigns());
+    }
+    setIsCampFormOpen(false);
+    setEditingCampaignId(null);
+    setCampName('');
+    setCampColor('purple');
+  };
+
+  const handleDeleteCamp = (campId) => {
+    const target = campaigns.find(c => c.id === campId);
+    if (!target) return;
+    if (confirm(`¿Estás seguro de eliminar la campaña "${target.name}"? Los prospectos existentes mantendrán su historial, pero no podrás seleccionarla para nuevos registros.`)) {
+      if (onDeleteCampaign) {
+        onDeleteCampaign(campId);
+      } else {
+        storage.deleteCampaign(campId);
+        setLocalCampaigns(storage.getCampaigns());
+      }
+    }
+  };
+
   const presetLogos = [
     {
-      label: 'Sol & Verde (Default)',
+      label: 'Sol y Verde (Default)',
       url: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=150&q=80'
     },
     {
@@ -59,7 +134,7 @@ export default function CompanySettings({
       url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=150&q=80'
     },
     {
-      label: 'Naturaleza & Lote',
+      label: 'Naturaleza y Lote',
       url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=150&q=80'
     }
   ];
@@ -84,14 +159,14 @@ export default function CompanySettings({
     };
     reader.readAsDataURL(file);
 
-    if (isFirebaseConfigured()) {
+    if (isSupabaseConfigured()) {
       try {
-        const publicUrl = await firebaseService.uploadFile(file, 'logos');
+        const publicUrl = await supabaseService.uploadFile(file, 'logos');
         if (publicUrl) {
           handleChange('logo', publicUrl);
         }
       } catch (err) {
-        console.warn('Subida a Firebase Storage diferida, usando preview local:', err);
+        console.warn('Subida a Supabase Storage diferida, usando preview local:', err);
       }
     }
   };
@@ -207,9 +282,9 @@ export default function CompanySettings({
                 {formData.businessName || 'Razón Social Oficial'}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px', fontSize: '0.76rem', color: 'rgba(255, 255, 255, 0.75)' }}>
-                <span>📍 {formData.city || 'Perú'}</span>
-                <span>📞 {formData.phone || '+51'}</span>
-                <span>✉️ {formData.email || 'contacto@empresa.pe'}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><MapPin size={12} /> {formData.city || 'Perú'}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Phone size={12} /> {formData.phone || '+51'}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Mail size={12} /> {formData.email || 'contacto@empresa.pe'}</span>
               </div>
             </div>
           </div>
@@ -278,7 +353,7 @@ export default function CompanySettings({
           }}
         >
           <Building2 size={16} />
-          <span>Identidad & Marca</span>
+          <span>Identidad y Marca</span>
         </button>
 
         <button
@@ -296,7 +371,7 @@ export default function CompanySettings({
           }}
         >
           <MapPin size={16} />
-          <span>Contacto & Sede Fiscal</span>
+          <span>Contacto y Sede Fiscal</span>
         </button>
 
         <button
@@ -314,7 +389,25 @@ export default function CompanySettings({
           }}
         >
           <Compass size={16} />
-          <span>Parámetros de Lotes & WhatsApp</span>
+          <span>Parámetros de Lotes y WhatsApp</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('campaigns')}
+          style={{
+            padding: '10px 16px',
+            fontSize: '0.85rem',
+            fontWeight: activeTab === 'campaigns' ? 700 : 500,
+            color: activeTab === 'campaigns' ? 'var(--primary)' : 'var(--slate-600)',
+            borderBottom: activeTab === 'campaigns' ? '2px solid var(--primary)' : '2px solid transparent',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: 'none'
+          }}
+        >
+          <Megaphone size={16} />
+          <span>Campañas Publicitarias ({campaigns.length})</span>
         </button>
       </div>
 
@@ -660,6 +753,291 @@ export default function CompanySettings({
                 <span style={{ fontSize: '0.71rem', color: 'var(--slate-400)', marginTop: '3px', display: 'block' }}>
                   Plantilla que los asesores pueden enviar al primer contacto por WhatsApp.
                 </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: CAMPAÑAS PUBLICITARIAS */}
+        {activeTab === 'campaigns' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="clean-card" style={{ padding: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Megaphone size={18} color="var(--primary)" />
+                    <span>Gestión de Campañas Publicitarias y Orígenes</span>
+                  </h3>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                    Crea, modifica canales autorizados o elimina campañas promocionales para tus lotes.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleStartCreateCamp}
+                  className="btn btn-primary btn-sm"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', borderRadius: '12px', fontWeight: 700 }}
+                >
+                  <Plus size={15} />
+                  <span>+ Nueva Campaña</span>
+                </button>
+              </div>
+
+              {/* Creator / Editor Form */}
+              {isCampFormOpen && (
+                <div style={{
+                  background: '#f8fafc',
+                  border: '1.5px dashed var(--primary-border)',
+                  borderRadius: '16px',
+                  padding: '18px',
+                  marginBottom: '20px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                    <span style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                      {editingCampaignId ? 'Editar Campaña Publicitaria' : 'Registrar Nueva Campaña de Marketing'}
+                    </span>
+                    {editingCampaignId && (
+                      <span style={{ fontSize: '0.7rem', color: '#b45309', background: '#fef3c7', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                        Modo Edición
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ marginBottom: '12px' }}>
+                    <label className="form-label">Nombre Oficial de la Campaña *</label>
+                    <input
+                      type="text"
+                      placeholder="ej: MES MORADO, CYBER LOTES o LANZAMIENTO VERANO"
+                      value={campName}
+                      onChange={(e) => setCampName(e.target.value)}
+                      className="form-input"
+                      style={{ borderRadius: '12px', fontSize: '0.88rem' }}
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '14px' }}>
+                    <label className="form-label">Canales de Adquisición Asignados *</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
+                      {OFFICIAL_CHANNELS.map(ch => {
+                        const isSelected = campChannels.includes(ch);
+                        return (
+                          <button
+                            key={ch}
+                            type="button"
+                            onClick={() => {
+                              if (isSelected) {
+                                if (campChannels.length > 1) {
+                                  setCampChannels(campChannels.filter(c => c !== ch));
+                                }
+                              } else {
+                                setCampChannels([...campChannels, ch]);
+                              }
+                            }}
+                            style={{
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              padding: '5px 12px',
+                              borderRadius: '9999px',
+                              cursor: 'pointer',
+                              border: isSelected ? '1px solid #a7f3d0' : '1px solid var(--border-color)',
+                              background: isSelected ? '#ecfdf5' : '#ffffff',
+                              color: isSelected ? '#065f46' : 'var(--slate-600)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px'
+                            }}
+                          >
+                            {isSelected ? <Check size={12} strokeWidth={2.5} /> : <Plus size={12} strokeWidth={2.5} />}
+                            <span>{ch}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '14px' }}>
+                    <label className="form-label">Color Distintivo de la Campaña (Admin y Asesor)</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginTop: '4px' }}>
+                      {CAMPAIGN_COLORS.map(c => {
+                        const isSelected = campColor === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => setCampColor(c.id)}
+                            title={c.label}
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              borderRadius: '50%',
+                              background: c.previewHex,
+                              border: isSelected ? '2.5px solid #0f172a' : '2px solid #ffffff',
+                              boxShadow: isSelected ? '0 0 0 2px #94a3b8' : '0 1px 3px rgba(0,0,0,0.15)',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#ffffff',
+                              transition: 'transform 0.1s ease',
+                              transform: isSelected ? 'scale(1.15)' : 'scale(1)'
+                            }}
+                          >
+                            {isSelected && <Check size={14} strokeWidth={3} />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {/* Live Preview */}
+                    <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--slate-400)', fontWeight: 600 }}>Vista Previa de la Insignia:</span>
+                      {(() => {
+                        const curStyle = getCampaignColorDef(campColor);
+                        return (
+                          <span style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                            background: curStyle.bg,
+                            color: curStyle.text,
+                            padding: '3px 10px',
+                            borderRadius: '9999px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            textAlign: 'center',
+                            lineHeight: 1.25
+                          }}>
+                            {campName.trim() || 'NOMBRE DE CAMPAÑA'}
+                          </span>
+                        );
+                      })()}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCampFormOpen(false);
+                        setEditingCampaignId(null);
+                      }}
+                      className="btn btn-secondary btn-sm"
+                      style={{ borderRadius: '10px' }}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveCamp}
+                      className="btn btn-primary btn-sm"
+                      style={{ borderRadius: '10px', padding: '6px 16px' }}
+                    >
+                      {editingCampaignId ? 'Actualizar Campaña' : 'Guardar Campaña'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Campaigns Table */}
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      <th style={{ padding: '12px 16px' }}>Campaña</th>
+                      <th style={{ padding: '12px 14px' }}>Canales Asociados</th>
+                      <th style={{ padding: '12px 14px' }}>Fecha Creación</th>
+                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {campaigns.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} style={{ padding: '30px', textAlign: 'center', color: 'var(--slate-400)' }}>
+                          No hay campañas registradas. ¡Crea la primera para organizar tus leads!
+                        </td>
+                      </tr>
+                    ) : (
+                      campaigns.map(camp => {
+                        const campStyle = getCampaignBadgeStyle(camp.name, campaigns);
+                        return (
+                          <tr
+                            key={camp.id}
+                            style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.1s ease' }}
+                          >
+                            <td style={{ padding: '12px 16px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span style={{
+                                  fontSize: '0.7rem',
+                                  fontWeight: 800,
+                                  background: campStyle.bg,
+                                  color: campStyle.text,
+                                  padding: '3px 10px',
+                                  borderRadius: '9999px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  textAlign: 'center',
+                                  lineHeight: 1.25
+                                }}>
+                                  {camp.name}
+                                </span>
+                              </div>
+                            </td>
+
+                          <td style={{ padding: '12px 14px' }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                              {camp.channels?.map(ch => (
+                                <span
+                                  key={ch}
+                                  style={{
+                                    fontSize: '0.68rem',
+                                    fontWeight: 600,
+                                    background: '#f1f5f9',
+                                    color: 'var(--slate-700)',
+                                    padding: '2px 7px',
+                                    borderRadius: '6px'
+                                  }}
+                                >
+                                  {ch}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+
+                          <td style={{ padding: '12px 14px', fontSize: '0.78rem', color: 'var(--slate-500)' }}>
+                            {camp.createdAt ? new Date(camp.createdAt).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }) : 'General'}
+                          </td>
+
+                          <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '5px' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditCamp(camp)}
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '4px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                title="Editar campaña"
+                              >
+                                <Edit2 size={13} />
+                                <span>Editar</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCamp(camp.id)}
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '4px 8px', color: '#dc2626', borderColor: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                title="Eliminar campaña"
+                              >
+                                <Trash2 size={13} />
+                                <span>Eliminar</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   Users, 
   TrendingUp, 
-  DollarSign, 
   Bookmark, 
   Award, 
   Clock, 
@@ -24,7 +23,10 @@ import {
   Filter,
   CheckCircle,
   AlertCircle,
-  Trash2
+  Trash2,
+  SunMedium,
+  Landmark,
+  Megaphone
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -41,9 +43,9 @@ import {
   Tooltip,
   Legend
 } from 'recharts';
-import { OFFICIAL_CHANNELS, normalizeOriginChannel } from '../services/storage';
+import { OFFICIAL_CHANNELS, normalizeOriginChannel, getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
 
-export default function ExecutiveDashboard({ 
+function ExecutiveDashboard({ 
   leads, 
   users, 
   onSelectLead, 
@@ -73,6 +75,54 @@ export default function ExecutiveDashboard({
   const totalCerradoAmount = cerradosLeads.reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
   const totalSeparadoAmount = separadosLeads.reduce((sum, l) => sum + (Number(l.depositAmount) || 0), 0);
   const conversionRate = totalLeadsCount > 0 ? Math.round((cerradosLeads.length / totalLeadsCount) * 100) : 0;
+
+  const renderProjectBadge = (lead) => {
+    const project = (lead.project || lead.interest || '').toUpperCase();
+    if (project.includes('JARDINES DEL SOL') && project.includes('LOTEZASO')) {
+      return (
+        <span style={{ fontSize: '0.68rem', fontWeight: 800, background: '#7e22ce', color: '#ffffff', padding: '2px 8px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.25 }}>
+          Ambos Proyectos
+        </span>
+      );
+    }
+    if (project.includes('JARDINES DEL SOL')) {
+      return (
+        <span style={{ fontSize: '0.68rem', fontWeight: 800, background: '#047857', color: '#ffffff', padding: '2px 8px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.25 }}>
+          Jardines del Sol
+        </span>
+      );
+    }
+    if (project.includes('LOTEZASO')) {
+      return (
+        <span style={{ fontSize: '0.68rem', fontWeight: 800, background: '#c2410c', color: '#ffffff', padding: '2px 8px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.25 }}>
+          Lotezaso
+        </span>
+      );
+    }
+    return null;
+  };
+
+  const renderCampaignBadge = (lead) => {
+    if (!lead.campaign) return null;
+    const styleDef = getCampaignBadgeStyle(lead.campaign);
+    return (
+      <span style={{
+        fontSize: '0.68rem',
+        fontWeight: 800,
+        background: styleDef.bg,
+        color: styleDef.text,
+        padding: '2px 8px',
+        borderRadius: '9999px',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        lineHeight: 1.25
+      }}>
+        {lead.campaign}
+      </span>
+    );
+  };
 
   // Chart 1: Time Series Area Chart & Table (Evolución de Leads & Lotes Vendidos)
   // Dynamically populated with 100% real lead data for both Admin and Advisor:
@@ -269,7 +319,7 @@ export default function ExecutiveDashboard({
       icon: MapPin
     },
     {
-      etapa: 'Separados (Seña)',
+      etapa: 'Lotes Separados',
       statusKey: 'separado',
       cantidad: separadosLeads.length,
       porcentaje: totalLeadsCount > 0 ? Math.round((separadosLeads.length / totalLeadsCount) * 100) : 0,
@@ -380,15 +430,16 @@ export default function ExecutiveDashboard({
         gap: '12px'
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className={`badge ${isAdmin ? 'badge-admin' : 'badge-asesor'}`}>
+              <span className="badge-dot"></span>
               {isAdmin ? 'Panel Gerencial Inmobiliario' : `Panel Comercial • ${currentUser.name}`}
             </span>
           </div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.01em', margin: 0 }}>
+          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
             {isAdmin ? 'Dashboard General de Ventas de Lotes' : 'Mi Dashboard de Ventas de Lotes'}
           </h2>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500, margin: '2px 0 0 0' }}>
             {isAdmin 
               ? 'Control gerencial de facturación, lotes separados, rendimiento de asesores y canales'
               : 'Mi evolución comercial, estado de mis clientes en cartera y avance de cierres'}
@@ -396,18 +447,26 @@ export default function ExecutiveDashboard({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Period Selector */}
-          <div style={{ display: 'flex', background: 'var(--slate-100)', borderRadius: '8px', padding: '3px' }}>
+          {/* Period Selector (Soft Elevated Pill Container) */}
+          <div style={{ 
+            display: 'flex', 
+            background: '#ffffff', 
+            border: '1px solid var(--border-color)', 
+            borderRadius: '16px', 
+            padding: '4px',
+            boxShadow: 'var(--shadow-xs)' 
+          }}>
             <button
               onClick={() => setPeriod('semana')}
               className="btn btn-sm"
               style={{
-                borderRadius: '6px',
-                background: period === 'semana' ? '#ffffff' : 'transparent',
-                boxShadow: period === 'semana' ? 'var(--shadow-xs)' : 'none',
+                borderRadius: '12px',
+                background: period === 'semana' ? '#f1f5f9' : 'transparent',
+                boxShadow: period === 'semana' ? '0 1px 3px rgba(15, 23, 42, 0.06)' : 'none',
                 color: period === 'semana' ? 'var(--text-main)' : 'var(--slate-500)',
-                fontWeight: 600,
-                fontSize: '0.78rem'
+                fontWeight: 700,
+                fontSize: '0.78rem',
+                padding: '6px 14px'
               }}
             >
               Semana
@@ -416,12 +475,13 @@ export default function ExecutiveDashboard({
               onClick={() => setPeriod('mes')}
               className="btn btn-sm"
               style={{
-                borderRadius: '6px',
-                background: period === 'mes' ? '#ffffff' : 'transparent',
-                boxShadow: period === 'mes' ? 'var(--shadow-xs)' : 'none',
+                borderRadius: '12px',
+                background: period === 'mes' ? '#f1f5f9' : 'transparent',
+                boxShadow: period === 'mes' ? '0 1px 3px rgba(15, 23, 42, 0.06)' : 'none',
                 color: period === 'mes' ? 'var(--text-main)' : 'var(--slate-500)',
-                fontWeight: 600,
-                fontSize: '0.78rem'
+                fontWeight: 700,
+                fontSize: '0.78rem',
+                padding: '6px 14px'
               }}
             >
               Este Mes
@@ -430,12 +490,13 @@ export default function ExecutiveDashboard({
               onClick={() => setPeriod('año')}
               className="btn btn-sm"
               style={{
-                borderRadius: '6px',
-                background: period === 'año' ? '#ffffff' : 'transparent',
-                boxShadow: period === 'año' ? 'var(--shadow-xs)' : 'none',
+                borderRadius: '12px',
+                background: period === 'año' ? '#f1f5f9' : 'transparent',
+                boxShadow: period === 'año' ? '0 1px 3px rgba(15, 23, 42, 0.06)' : 'none',
                 color: period === 'año' ? 'var(--text-main)' : 'var(--slate-500)',
-                fontWeight: 600,
-                fontSize: '0.78rem'
+                fontWeight: 700,
+                fontSize: '0.78rem',
+                padding: '6px 14px'
               }}
             >
               Histórico
@@ -447,77 +508,93 @@ export default function ExecutiveDashboard({
       {/* Top Metric Cards (Using the relevant role dataset) */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-        gap: '14px'
+        gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+        gap: '18px'
       }}>
         {/* Card 1: Ventas */}
-        <div className="clean-card" style={{ padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Ventas Cerradas (Lotes)' : 'Mis Ventas Cerradas'}
-            </span>
-            <span style={{ fontSize: '0.7rem', color: '#059669', fontWeight: 700, background: 'rgba(16, 185, 129, 0.1)', padding: '2px 7px', borderRadius: '4px' }}>
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div className="squircle squircle-md squircle-emerald">
+              <Award size={22} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-cerrado">
+              <span className="badge-dot"></span>
               Minutas Firmadas
             </span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#059669', marginTop: '6px', lineHeight: 1.15 }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {isAdmin ? 'Ventas Cerradas (Lotes)' : 'Mis Ventas Cerradas'}
+          </div>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#047857', marginTop: '4px', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
             S/ {totalCerradoAmount.toLocaleString('es-PE')}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '6px' }}>
             {cerradosLeads.length} venta(s) cerrada(s)
           </div>
         </div>
 
-        {/* Card 2: Señas */}
-        <div className="clean-card" style={{ padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Separados (Seña)' : 'Mis Separados (Seña)'}
-            </span>
-            <span style={{ fontSize: '0.7rem', color: '#7c3aed', fontWeight: 700, background: 'rgba(124, 58, 237, 0.1)', padding: '2px 7px', borderRadius: '4px' }}>
+        {/* Card 2: Separaciones */}
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div className="squircle squircle-md squircle-purple">
+              <Bookmark size={22} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-separado">
+              <span className="badge-dot"></span>
               {separadosLeads.length} lote(s)
             </span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#7c3aed', marginTop: '6px', lineHeight: 1.15 }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {isAdmin ? 'Lotes Separados' : 'Mis Lotes Separados'}
+          </div>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#7c3aed', marginTop: '4px', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
             S/ {totalSeparadoAmount.toLocaleString('es-PE')}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Reservas con seña en custodia
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '6px' }}>
+            Lotes con separación confirmada
           </div>
         </div>
 
         {/* Card 3: Leads */}
-        <div className="clean-card" style={{ padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Prospectos Totales' : 'Mis Prospectos Asignados'}
-            </span>
-            <span style={{ fontSize: '0.7rem', color: 'var(--primary)', fontWeight: 700, background: 'var(--primary-light)', padding: '2px 7px', borderRadius: '4px' }}>
-              {nuevosLeads.length} por contactar
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div className="squircle squircle-md squircle-blue">
+              <Users size={22} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-nuevo">
+              <span className="badge-dot"></span>
+              {nuevosLeads.length} nuevos
             </span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '6px', lineHeight: 1.15 }}>
-            {totalLeadsCount} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>prospectos</span>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {isAdmin ? 'Prospectos Totales' : 'Mis Prospectos Asignados'}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
+            {totalLeadsCount} <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>prospectos</span>
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '6px' }}>
             {enGestionLeads.length} en seguimiento • {nuevosLeads.length} por contactar
           </div>
         </div>
 
         {/* Card 4: Tasa de Conversión */}
-        <div className="clean-card" style={{ padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              {isAdmin ? 'Tasa de Cierre General' : 'Mi Tasa de Cierre'}
-            </span>
-            <span style={{ fontSize: '0.7rem', color: 'var(--slate-600)', fontWeight: 700, background: 'var(--bg-main)', padding: '2px 7px', borderRadius: '4px', border: '1px solid var(--border-color)' }}>
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div className="squircle squircle-md squircle-amber">
+              <TrendingUp size={22} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-en-gestion">
+              <span className="badge-dot"></span>
               Meta: 20%
             </span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '6px', lineHeight: 1.15 }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {isAdmin ? 'Tasa de Cierre General' : 'Mi Tasa de Cierre'}
+          </div>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
             {conversionRate}%
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, marginTop: '6px' }}>
             Efectividad de ventas cerradas
           </div>
         </div>
@@ -533,8 +610,8 @@ export default function ExecutiveDashboard({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
                   {isAdmin 
-                    ? 'Evolución de Leads & Lotes Vendidos' 
-                    : 'Evolución de Leads & Lotes Vendidos'}
+                    ? 'Evolución de Leads y Lotes Vendidos' 
+                    : 'Evolución de Leads y Lotes Vendidos'}
                 </h3>
                 <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--primary)', background: 'var(--primary-light)', padding: '1px 6px', borderRadius: '4px' }}>
                   {isAdmin ? 'Datos Globales' : `Mis Datos • ${currentUser.name}`}
@@ -584,7 +661,7 @@ export default function ExecutiveDashboard({
 
           {evolutionView === 'chart' ? (
             <div style={{ width: '100%', height: 260 }}>
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" debounce={100} minWidth={0}>
                 <AreaChart data={timelineData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorLeadsRole" x1="0" y1="0" x2="0" y2="1">
@@ -717,7 +794,7 @@ export default function ExecutiveDashboard({
             /* ADMIN: Facturación por Asesor en Lotes */
             adminCompView === 'chart' ? (
               <div style={{ width: '100%', height: 260 }}>
-                <ResponsiveContainer>
+                <ResponsiveContainer width="100%" height="100%" debounce={100} minWidth={0}>
                   <BarChart data={adminAdvisorComparisonData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: '#e2e8f0' }} tick={{ fontSize: 12, fill: '#64748b' }} />
@@ -765,7 +842,7 @@ export default function ExecutiveDashboard({
                       <th style={{ padding: '8px 10px' }}>Clientes</th>
                       <th style={{ padding: '8px 10px' }}>% Cartera</th>
                       <th style={{ padding: '8px 10px' }}>Valor Lotes (S/.)</th>
-                      <th style={{ padding: '8px 10px' }}>Señas</th>
+                      <th style={{ padding: '8px 10px' }}>Separaciones</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -821,7 +898,7 @@ export default function ExecutiveDashboard({
               </div>
             ) : (
               <div style={{ width: '100%', height: 260 }}>
-                <ResponsiveContainer>
+                <ResponsiveContainer width="100%" height="100%" debounce={100} minWidth={0}>
                   <BarChart data={advisorStatusData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis dataKey="etapa" tickLine={false} axisLine={{ stroke: '#e2e8f0' }} tick={{ fontSize: 11, fill: '#64748b' }} />
@@ -860,7 +937,7 @@ export default function ExecutiveDashboard({
           </div>
 
           <div style={{ width: '100%', height: 250, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <ResponsiveContainer>
+            <ResponsiveContainer width="100%" height="100%" debounce={100} minWidth={0}>
               <PieChart>
                 <Pie
                   data={channelData}
@@ -929,7 +1006,7 @@ export default function ExecutiveDashboard({
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-                <span style={{ fontWeight: 600, color: 'var(--slate-700)' }}>3. Lotes Separados con Seña</span>
+                <span style={{ fontWeight: 600, color: 'var(--slate-700)' }}>3. Lotes con Separación</span>
                 <span style={{ fontWeight: 700, color: '#7e22ce' }}>
                   {separadosLeads.length + cerradosLeads.length} ({totalLeadsCount > 0 ? Math.round(((separadosLeads.length + cerradosLeads.length) / totalLeadsCount) * 100) : 0}%)
                 </span>
@@ -968,7 +1045,7 @@ export default function ExecutiveDashboard({
             </h3>
             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
               {isAdmin
-                ? 'Desglose gerencial de prospectos asignados, señas y facturación total por asesor'
+                ? 'Desglose gerencial de prospectos asignados, separaciones y facturación total por asesor'
                 : 'Listado completo de mis clientes asignados con estado del lote, importes y acceso directo a WhatsApp'}
             </p>
           </div>
@@ -986,7 +1063,7 @@ export default function ExecutiveDashboard({
                   <th style={{ padding: '10px 14px' }}>Asesor Comercial</th>
                   <th style={{ padding: '10px 14px' }}>Prospectos Asignados</th>
                   <th style={{ padding: '10px 14px' }}>En Seguimiento</th>
-                  <th style={{ padding: '10px 14px' }}>Separados (Seña)</th>
+                  <th style={{ padding: '10px 14px' }}>Lotes Separados</th>
                   <th style={{ padding: '10px 14px' }}>Ventas Cerradas</th>
                   <th style={{ padding: '10px 14px' }}>Tasa de Cierre</th>
                   <th style={{ padding: '10px 14px', textAlign: 'right' }}>Total Facturado</th>
@@ -1050,17 +1127,18 @@ export default function ExecutiveDashboard({
                 <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.74rem', textTransform: 'uppercase' }}>
                   <th style={{ padding: '10px 14px' }}>Cliente</th>
                   <th style={{ padding: '10px 14px' }}>WhatsApp Directo</th>
-                  <th style={{ padding: '10px 14px' }}>Lote / Proyecto de Interés</th>
-                  <th style={{ padding: '10px 14px' }}>Estado Comercial</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>Proyecto</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>Campaña</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>Estado Comercial</th>
                   <th style={{ padding: '10px 14px' }}>Precio Lote (S/.)</th>
-                  <th style={{ padding: '10px 14px' }}>Seña de Reserva</th>
+                  <th style={{ padding: '10px 14px' }}>Separación (S/.)</th>
                   <th style={{ padding: '10px 14px', textAlign: 'right' }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {relevantLeads.length === 0 ? (
                   <tr>
-                    <td colSpan="7" style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                    <td colSpan="8" style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)' }}>
                       No tienes prospectos asignados en este momento.
                     </td>
                   </tr>
@@ -1072,7 +1150,7 @@ export default function ExecutiveDashboard({
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <a
-                          href={`https://wa.me/${lead.phone}`}
+                          href={getWhatsAppUrl(lead.phone)}
                           target="_blank"
                           rel="noopener noreferrer"
                           style={{
@@ -1087,15 +1165,43 @@ export default function ExecutiveDashboard({
                           }}
                         >
                           <MessageCircle size={13} />
-                          +{lead.phone}
+                          {formatWhatsAppDisplay(lead.phone)}
                         </a>
                       </td>
-                      <td style={{ padding: '12px 14px', color: 'var(--slate-700)', maxWidth: '240px' }}>
-                        {lead.interest}
+                      <td style={{ padding: '12px 14px', color: 'var(--slate-700)', maxWidth: '240px', textAlign: 'center' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
+                          {renderProjectBadge(lead) || (
+                            <span style={{ fontSize: '0.8rem', color: 'var(--slate-700)', fontWeight: 600 }}>
+                              {lead.interest || 'Ecosol'}
+                            </span>
+                          )}
+                          {(() => {
+                            const rawInterest = (lead.interest || '').trim();
+                            const cleanDetail = rawInterest
+                              .replace(/jardines del sol/gi, '')
+                              .replace(/lotezaso/gi, '')
+                              .replace(/ambos proyectos/gi, '')
+                              .replace(/[•/&\-–]/g, '')
+                              .trim();
+                            if (!cleanDetail || /^(sin detalles?|ningun[oa]|ecosol|-)$/i.test(cleanDetail)) return null;
+                            return (
+                              <div style={{ fontSize: '0.73rem', color: 'var(--slate-500)', fontWeight: 600 }}>
+                                {cleanDetail}
+                              </div>
+                            );
+                          })()}
+                        </div>
                       </td>
-                      <td style={{ padding: '12px 14px' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        {renderCampaignBadge(lead) || (
+                          <span style={{ fontSize: '0.74rem', color: 'var(--slate-400)', fontStyle: 'italic' }}>
+                            Directo / Orgánico
+                          </span>
+                        )}
+                      </td>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         <span className={`badge badge-${lead.status}`}>
-                          {lead.status === 'nuevo' ? 'Nuevos por Contactar' : lead.status === 'en_gestion' ? 'En Seguimiento' : lead.status === 'separado' ? 'Separados (Seña)' : lead.status === 'cerrado' ? 'Ventas Cerradas' : 'Descartados'}
+                          {lead.status === 'nuevo' ? 'Nuevos por Contactar' : lead.status === 'en_gestion' ? 'En Seguimiento' : lead.status === 'separado' ? 'Lotes Separados' : lead.status === 'cerrado' ? 'Ventas Cerradas' : 'Descartados'}
                         </span>
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-main)' }}>
@@ -1114,14 +1220,16 @@ export default function ExecutiveDashboard({
                             <Eye size={13} />
                             <span>Ver Ficha</span>
                           </button>
-                          <button
-                            onClick={() => onRequestDelete(lead)}
-                            className="btn btn-secondary btn-sm"
-                            title="Eliminar prospecto"
-                            style={{ padding: '4px 8px', color: '#dc2626', borderColor: '#fca5a5' }}
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                          {(lead.isSelfGenerated || currentUser?.role === 'admin') && (
+                            <button
+                              onClick={() => onRequestDelete(lead)}
+                              className="btn btn-secondary btn-sm"
+                              title="Eliminar prospecto propio"
+                              style={{ padding: '4px 8px', color: '#dc2626', borderColor: '#fca5a5' }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -1135,3 +1243,5 @@ export default function ExecutiveDashboard({
     </div>
   );
 }
+
+export default React.memo(ExecutiveDashboard);

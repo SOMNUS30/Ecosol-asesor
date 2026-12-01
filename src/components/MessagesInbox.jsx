@@ -4,16 +4,14 @@ import {
   MessageSquare, 
   CheckCheck, 
   Clock, 
-  ArrowRight, 
   MessageCircle, 
   Eye, 
   Trash2, 
-  Filter,
-  CheckCircle2,
-  Sparkles
+  CheckCircle2
 } from 'lucide-react';
+import { formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
 
-export default function MessagesInbox({ 
+function MessagesInbox({ 
   messages, 
   onMarkAsRead, 
   onMarkAllAsRead, 
@@ -35,51 +33,50 @@ export default function MessagesInbox({
   });
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {/* Top Banner / Actions */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '12px'
+        gap: '14px'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '8px',
-            background: 'var(--primary-light)',
-            color: 'var(--primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}>
-            <Bell size={18} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div className="squircle squircle-md squircle-amber">
+            <Bell size={22} strokeWidth={2.4} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
               Bandeja de Mensajes de Asignación
             </h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
-              Notificaciones de números y prospectos asignados para contactar
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500, margin: '2px 0 0 0' }}>
+              Notificaciones inmediatas de números y prospectos asignados para contactar
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {/* Unread Filter */}
-          <div style={{ display: 'flex', background: 'var(--slate-100)', borderRadius: '6px', padding: '2px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Unread Filter Pill Selector */}
+          <div style={{ 
+            display: 'flex', 
+            background: '#ffffff', 
+            border: '1px solid var(--border-color)', 
+            borderRadius: '16px', 
+            padding: '4px',
+            boxShadow: 'var(--shadow-xs)' 
+          }}>
             <button
               onClick={() => setFilter('all')}
               className="btn btn-sm"
               style={{
-                borderRadius: '5px',
-                background: filter === 'all' ? '#ffffff' : 'transparent',
-                boxShadow: filter === 'all' ? 'var(--shadow-xs)' : 'none',
+                borderRadius: '12px',
+                background: filter === 'all' ? '#f1f5f9' : 'transparent',
+                boxShadow: filter === 'all' ? '0 1px 3px rgba(15, 23, 42, 0.06)' : 'none',
                 color: filter === 'all' ? 'var(--text-main)' : 'var(--slate-500)',
-                fontWeight: 600,
-                fontSize: '0.78rem'
+                fontWeight: 700,
+                fontSize: '0.8rem',
+                padding: '6px 14px'
               }}
             >
               Todos ({userMessages.length})
@@ -88,12 +85,13 @@ export default function MessagesInbox({
               onClick={() => setFilter('unread')}
               className="btn btn-sm"
               style={{
-                borderRadius: '5px',
-                background: filter === 'unread' ? '#ffffff' : 'transparent',
-                boxShadow: filter === 'unread' ? 'var(--shadow-xs)' : 'none',
+                borderRadius: '12px',
+                background: filter === 'unread' ? '#f1f5f9' : 'transparent',
+                boxShadow: filter === 'unread' ? '0 1px 3px rgba(15, 23, 42, 0.06)' : 'none',
                 color: filter === 'unread' ? 'var(--primary)' : 'var(--slate-500)',
-                fontWeight: 600,
-                fontSize: '0.78rem'
+                fontWeight: 700,
+                fontSize: '0.8rem',
+                padding: '6px 14px'
               }}
             >
               Sin leer ({unreadCount})
@@ -104,9 +102,9 @@ export default function MessagesInbox({
             <button
               onClick={() => onMarkAllAsRead(currentUser.role === 'admin' ? null : currentUser.id)}
               className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem' }}
+              style={{ fontSize: '0.8rem', borderRadius: '14px', padding: '8px 14px' }}
             >
-              <CheckCheck size={14} />
+              <CheckCheck size={15} />
               <span>Marcar todas leídas</span>
             </button>
           )}
@@ -114,100 +112,79 @@ export default function MessagesInbox({
       </div>
 
       {/* Messages List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {filteredMessages.length === 0 ? (
-          <div className="clean-card" style={{ padding: '60px 20px', textAlign: 'center' }}>
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              background: 'var(--slate-100)',
-              color: 'var(--slate-400)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '12px'
-            }}>
-              <CheckCircle2 size={22} />
+          <div className="clean-card" style={{ padding: '64px 20px', textAlign: 'center' }}>
+            <div className="squircle squircle-lg squircle-emerald" style={{ margin: '0 auto 16px auto' }}>
+              <CheckCircle2 size={26} strokeWidth={2.4} />
             </div>
-            <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '4px' }}>
               No tienes mensajes pendientes
             </h3>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 500, margin: 0 }}>
               Cuando se registre o reasigne un nuevo número de WhatsApp, aparecerá aquí de inmediato.
             </p>
           </div>
         ) : (
           filteredMessages.map(msg => {
-            const cleanPhone = msg.phone ? msg.phone.replace(/[^0-9]/g, '') : '';
-            const wspUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hola ${msg.leadName}, te saluda ${currentUser.name} de Ecosol.`)}`;
+            const isUsername = msg.phone && (msg.phone.startsWith('@') || /[a-zA-Z]/.test(msg.phone));
+            const contactDisplay = formatWhatsAppDisplay(msg.phone);
+            const wspUrl = getWhatsAppUrl(msg.phone, `Hola ${msg.leadName}, te saluda ${currentUser.name} de Ecosol.`);
 
             return (
               <div
                 key={msg.id}
                 className="clean-card"
                 style={{
-                  padding: '16px 20px',
+                  padding: '18px 22px',
+                  borderRadius: '20px',
                   display: 'flex',
                   alignItems: 'flex-start',
                   justifyContent: 'space-between',
                   gap: '16px',
-                  background: msg.read ? '#ffffff' : 'var(--slate-50)',
-                  borderLeft: msg.read ? '1px solid var(--border-color)' : '3px solid var(--primary)',
-                  transition: 'border-color 0.15s ease'
+                  background: msg.read ? '#ffffff' : '#f8fafc',
+                  borderLeft: msg.read ? '1px solid var(--border-color)' : '4px solid var(--primary)'
                 }}
               >
                 {/* Left content */}
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', minWidth: 0 }}>
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '8px',
-                    background: msg.read ? 'var(--slate-100)' : 'var(--primary-light)',
-                    color: msg.read ? 'var(--slate-500)' : 'var(--primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    marginTop: '2px'
-                  }}>
-                    <MessageSquare size={16} />
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', minWidth: 0 }}>
+                  <div className={`squircle squircle-md ${msg.read ? 'squircle-slate' : 'squircle-emerald'}`} style={{ marginTop: '2px' }}>
+                    <MessageSquare size={18} strokeWidth={2.2} />
                   </div>
 
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '2px' }}>
-                      <span style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-main)' }}>
                         {msg.leadName}
                       </span>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--slate-600)', fontFamily: 'monospace' }}>
-                        +{cleanPhone}
+                      <span style={{
+                        fontSize: '0.78rem',
+                        color: isUsername ? '#047857' : 'var(--slate-600)',
+                        fontFamily: 'monospace',
+                        fontWeight: 700
+                      }}>
+                        {contactDisplay}
                       </span>
                       {msg.origin && (
-                        <span style={{ fontSize: '0.68rem', background: '#ffffff', border: '1px solid var(--border-color)', padding: '1px 6px', borderRadius: '4px' }}>
+                        <span className="badge badge-admin" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
                           {msg.origin}
                         </span>
                       )}
                       {!msg.read && (
-                        <span style={{
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          background: 'var(--primary)',
-                          color: '#ffffff',
-                          padding: '1px 6px',
-                          borderRadius: '999px'
-                        }}>
+                        <span className="badge badge-nuevo">
+                          <span className="badge-dot"></span>
                           Nuevo para gestionar
                         </span>
                       )}
                     </div>
 
-                    <p style={{ fontSize: '0.84rem', color: 'var(--slate-700)', margin: '4px 0 6px 0', lineHeight: 1.4 }}>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--slate-700)', fontWeight: 500, margin: '4px 0 8px 0', lineHeight: 1.45 }}>
                       {msg.text}
                     </p>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.72rem', color: 'var(--slate-400)' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={11} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: 'var(--slate-400)', fontWeight: 600 }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <Clock size={12} />
                         {new Date(msg.date).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -215,17 +192,17 @@ export default function MessagesInbox({
                 </div>
 
                 {/* Right Action buttons */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                   <a
                     href={wspUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-wsp btn-sm"
-                    style={{ textDecoration: 'none', padding: '5px 10px' }}
+                    style={{ textDecoration: 'none', padding: '7px 12px', borderRadius: '12px' }}
                     onClick={() => onMarkAsRead(msg.id)}
                     title="Abrir WhatsApp directo"
                   >
-                    <MessageCircle size={14} />
+                    <MessageCircle size={15} />
                     <span>WhatsApp</span>
                   </a>
 
@@ -235,20 +212,20 @@ export default function MessagesInbox({
                       onSelectLeadById(msg.leadId);
                     }}
                     className="btn btn-secondary btn-sm"
-                    style={{ padding: '5px 10px' }}
+                    style={{ padding: '7px 12px', borderRadius: '12px' }}
                     title="Ver ficha del lead y gestionar"
                   >
-                    <Eye size={14} />
+                    <Eye size={15} />
                     <span>Gestionar</span>
                   </button>
 
                   <button
                     onClick={() => onDeleteMessage(msg.id)}
                     className="btn btn-secondary btn-sm"
-                    style={{ padding: '5px 8px', color: 'var(--slate-400)' }}
+                    style={{ padding: '7px 10px', borderRadius: '12px', color: 'var(--slate-400)' }}
                     title="Descartar mensaje"
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               </div>
@@ -259,3 +236,5 @@ export default function MessagesInbox({
     </div>
   );
 }
+
+export default React.memo(MessagesInbox);

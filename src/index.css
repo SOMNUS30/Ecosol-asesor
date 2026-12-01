@@ -1,20 +1,25 @@
-:root {
-  /* Minimalist Color System */
-  --primary: #0f766e;           /* Refined Deep Teal / Forest */
-  --primary-hover: #115e59;
-  --primary-light: #f0fdfa;
-  --primary-border: #ccfbf1;
-  --primary-ring: rgba(15, 118, 110, 0.15);
+@import "tailwindcss";
 
-  --secondary: #d97706;          /* Amber / Orange for Visita a Campo */
+:root {
+  /* Modern SaaS Dashboard / Soft Elevated UI Color System */
+  --primary: #0f766e;             /* Refined Teal / Emerald */
+  --primary-hover: #115e59;
+  --primary-light: #ecfdf5;       /* Pastel Mint */
+  --primary-border: #a7f3d0;
+  --primary-ring: rgba(15, 118, 110, 0.18);
+
+  --secondary: #d97706;           /* Warm Amber */
   --secondary-light: #fffbeb;
   --secondary-border: #fde68a;
   
-  --danger: #dc2626;             /* Red for Descartar */
-  --danger-light: #fef2f2;
-  --danger-border: #fecaca;
+  --danger: #e11d48;              /* Soft Rose / Red */
+  --danger-light: #fff1f2;
+  --danger-border: #fecdd3;
 
-  --border-light: #e2e8f0;
+  --border-light: #f1f5f9;
+  --border-color: #e2e8f0;        /* Defined border-slate-200 */
+  --border-hover: #cbd5e1;
+  --border-subtle: #f1f5f9;
 
   --slate-50: #f8fafc;
   --slate-100: #f1f5f9;
@@ -27,31 +32,37 @@
   --slate-800: #1e293b;
   --slate-900: #0f172a;
 
-  --bg-app: #f8fafc;
+  /* Fondos Modern SaaS */
+  --bg-app: #f1f5f9;              /* Gris suave #f1f5f9 */
   --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
+  --bg-card: #ffffff;             /* Blanco puro */
   --bg-subtle: #f8fafc;
-  
-  --border-color: #e2e8f0;
-  --border-subtle: #f1f5f9;
 
   --text-main: #0f172a;
-  --text-secondary: #475569;
+  --text-secondary: #334155;
   --text-muted: #64748b;
   --text-light: #94a3b8;
 
-  --sidebar-width: 260px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 72px;
 
-  /* Shadows (Subtle, professional) */
-  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  /* Sombras Suaves y Profundas Multicapa (Soft Elevated UI) */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.03), 0 6px 16px -2px rgba(15, 23, 42, 0.04), 0 12px 24px -4px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 12px 28px -4px rgba(15, 23, 42, 0.08), 0 24px 36px -8px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 10px 24px -3px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 35px 60px -15px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(226, 232, 240, 0.8);
+  --shadow-xl: 0 20px 35px -5px rgba(15, 23, 42, 0.12), 0 10px 15px -5px rgba(15, 23, 42, 0.05);
 
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* Esquinas Redondeadas (rounded-2xl y rounded-3xl) */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;              /* rounded-2xl */
+  --radius-lg: 20px;
+  --radius-xl: 24px;              /* rounded-3xl */
+  --radius-2xl: 28px;
+  --radius-pill: 9999px;          /* rounded-full */
 }
 
 * {
@@ -75,7 +86,7 @@ button {
   cursor: pointer;
   border: none;
   background: none;
-  transition: all 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 input, select, textarea {
@@ -86,8 +97,8 @@ input, select, textarea {
 
 /* Custom Minimalist Scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -100,10 +111,13 @@ input, select, textarea {
   background: var(--slate-400);
 }
 
-/* Base Layout Structure (CRM Sidebar + Content) */
+/* ==========================================================
+   LAYOUT STRUCTURE (CRM Sidebar + Topbar + Content)
+========================================================== */
 .crm-layout {
   display: flex;
   min-height: 100vh;
+  background-color: var(--bg-app);
 }
 
 .crm-sidebar {
@@ -117,43 +131,14 @@ input, select, textarea {
   bottom: 0;
   left: 0;
   z-index: 50;
-  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 0.18s cubic-bezier(0.2, 0, 0, 1);
+  box-shadow: 2px 0 12px -2px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .crm-sidebar.collapsed {
-  width: 72px;
-}
-
-.crm-sidebar.collapsed .brand-text,
-.crm-sidebar.collapsed .nav-text,
-.crm-sidebar.collapsed .section-label,
-.crm-sidebar.collapsed .profile-details,
-.crm-sidebar.collapsed .sim-details,
-.crm-sidebar.collapsed .badge-label {
-  display: none !important;
-}
-
-.crm-sidebar.collapsed .nav-item {
-  justify-content: center !important;
-  padding: 10px 0 !important;
-  position: relative;
-}
-
-.crm-sidebar.collapsed .badge-pill-counter {
-  position: absolute;
-  top: 4px;
-  right: 14px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  font-size: 0.65rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #ffffff;
-  border: 2px solid #ffffff;
+  width: var(--sidebar-collapsed-width);
 }
 
 .crm-main {
@@ -162,213 +147,630 @@ input, select, textarea {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  transition: margin-left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: var(--bg-app);
+  transition: margin-left 0.18s cubic-bezier(0.2, 0, 0, 1);
+  box-sizing: border-box;
 }
 
 .crm-main.sidebar-collapsed {
-  margin-left: 72px;
+  margin-left: var(--sidebar-collapsed-width);
 }
 
 .crm-topbar {
-  height: 64px;
+  height: 70px;
   background: #ffffff;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 36px;
   position: sticky;
   top: 0;
   z-index: 40;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.03);
 }
 
 .crm-content {
-  padding: 32px;
-  max-width: 1350px;
+  padding: 32px 36px;
+  max-width: 1400px;
   width: 100%;
   margin: 0 auto;
 }
 
-/* Navigation links */
-.nav-item {
+/* ==========================================================
+   NAVIGATION LINKS (Soft Elevated UI - Clean Squircle System)
+========================================================== */
+/* Expanded Nav Item */
+.crm-nav-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--slate-600);
   width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--slate-600);
+  font-size: 0.88rem;
+  font-weight: 600;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-decoration: none;
 }
 
-.nav-item:hover {
+.crm-nav-item:hover {
   background: var(--slate-100);
   color: var(--slate-900);
 }
 
-.nav-item.active {
-  background: var(--primary-light);
-  color: var(--primary);
-  font-weight: 600;
+.crm-nav-item.active {
+  color: #ffffff !important;
+  font-weight: 700;
+  border-color: transparent;
 }
 
-/* Cards */
+.crm-nav-item.active .crm-nav-label {
+  color: #ffffff !important;
+}
+
+.crm-nav-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid var(--border-color);
+  transition: all 0.15s ease;
+}
+
+.crm-nav-item:hover .crm-nav-icon-box {
+  background: #ffffff;
+  color: var(--primary);
+  border-color: #cbd5e1;
+}
+
+.crm-nav-item.active .crm-nav-icon-box {
+  background: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.crm-nav-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crm-nav-pill-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+/* Dynamic Solid Colors per Section */
+/* 1. Dashboard / Resumen General - Solid Blue */
+.crm-nav-item.active.nav-dashboard,
+.crm-nav-item-collapsed.active.nav-dashboard {
+  background: #1d4ed8 !important;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35) !important;
+}
+.crm-nav-item.active.nav-dashboard .crm-nav-icon-box {
+  color: #1d4ed8 !important;
+}
+.crm-nav-item:hover:not(.active).nav-dashboard .crm-nav-icon-box {
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+/* 2. Messages / Bandeja de Mensajes - Solid Rose */
+.crm-nav-item.active.nav-messages,
+.crm-nav-item-collapsed.active.nav-messages {
+  background: #e11d48 !important;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35) !important;
+}
+.crm-nav-item.active.nav-messages .crm-nav-icon-box {
+  color: #e11d48 !important;
+}
+.crm-nav-item:hover:not(.active).nav-messages .crm-nav-icon-box {
+  color: #e11d48;
+  border-color: #fecdd3;
+}
+.crm-nav-item.active.nav-messages .crm-nav-pill-badge {
+  background: #ffffff !important;
+  color: #e11d48 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 3. Leads / Mis Leads - Solid Emerald Green */
+.crm-nav-item.active.nav-leads,
+.crm-nav-item-collapsed.active.nav-leads {
+  background: #047857 !important;
+  box-shadow: 0 4px 12px rgba(4, 120, 87, 0.35) !important;
+}
+.crm-nav-item.active.nav-leads .crm-nav-icon-box {
+  color: #047857 !important;
+}
+.crm-nav-item:hover:not(.active).nav-leads .crm-nav-icon-box {
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.crm-nav-item.active.nav-leads .crm-nav-pill-badge {
+  background: #ffffff !important;
+  color: #047857 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 4. Kanban / Pipeline Comercial - Solid Terracotta / Warm Orange */
+.crm-nav-item.active.nav-kanban,
+.crm-nav-item-collapsed.active.nav-kanban {
+  background: #c2410c !important;
+  box-shadow: 0 4px 12px rgba(194, 65, 12, 0.35) !important;
+}
+.crm-nav-item.active.nav-kanban .crm-nav-icon-box {
+  color: #c2410c !important;
+}
+.crm-nav-item:hover:not(.active).nav-kanban .crm-nav-icon-box {
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+/* 5. Sales / Ventas y Separaciones - Solid Purple / Violet */
+.crm-nav-item.active.nav-sales,
+.crm-nav-item-collapsed.active.nav-sales {
+  background: #7e22ce !important;
+  box-shadow: 0 4px 12px rgba(126, 34, 206, 0.35) !important;
+}
+.crm-nav-item.active.nav-sales .crm-nav-icon-box {
+  color: #7e22ce !important;
+}
+.crm-nav-item:hover:not(.active).nav-sales .crm-nav-icon-box {
+  color: #7e22ce;
+  border-color: #e9d5ff;
+}
+.crm-nav-item.active.nav-sales .crm-nav-pill-badge {
+  background: #ffffff !important;
+  color: #7e22ce !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 6. Cotizador de Lotes - Solid Sky / Blue */
+.crm-nav-item.active.nav-quote,
+.crm-nav-item-collapsed.active.nav-quote {
+  background: #0284c7 !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35) !important;
+}
+.crm-nav-item.active.nav-quote .crm-nav-icon-box {
+  color: #0284c7 !important;
+}
+.crm-nav-item:hover:not(.active).nav-quote .crm-nav-icon-box {
+  color: #0284c7;
+  border-color: #bae6fd;
+}
+.crm-nav-item.active.nav-quote .crm-nav-pill-badge {
+  background: #ffffff !important;
+  color: #0284c7 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 6. Users / Gestión de Usuarios - Solid Indigo */
+.crm-nav-item.active.nav-users,
+.crm-nav-item-collapsed.active.nav-users {
+  background: #4338ca !important;
+  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.35) !important;
+}
+.crm-nav-item.active.nav-users .crm-nav-icon-box {
+  color: #4338ca !important;
+}
+.crm-nav-item:hover:not(.active).nav-users .crm-nav-icon-box {
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+.crm-nav-item.active.nav-users .crm-nav-pill-badge {
+  background: #ffffff !important;
+  color: #4338ca !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 7. Settings / Configuración Empresa - Solid Slate Charcoal */
+.crm-nav-item.active.nav-settings,
+.crm-nav-item-collapsed.active.nav-settings {
+  background: #334155 !important;
+  box-shadow: 0 4px 12px rgba(51, 65, 85, 0.35) !important;
+}
+.crm-nav-item.active.nav-settings .crm-nav-icon-box {
+  color: #334155 !important;
+}
+.crm-nav-item:hover:not(.active).nav-settings .crm-nav-icon-box {
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+/* Collapsed Nav Item */
+.crm-nav-item-collapsed {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--slate-600);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.crm-nav-item-collapsed:hover {
+  background: var(--slate-100);
+  color: var(--slate-900);
+}
+
+.crm-nav-item-collapsed.active {
+  color: #ffffff !important;
+}
+
+.crm-nav-pip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f43f5e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(244, 63, 94, 0.4);
+}
+
+.crm-collapsed-toggle-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--slate-600);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: all 0.15s ease;
+}
+
+.crm-collapsed-toggle-btn:hover {
+  background: var(--slate-50);
+  border-color: var(--border-hover);
+  color: var(--primary);
+}
+
+/* ==========================================================
+   CARDS (Soft Elevated UI - Blanco puro, border-slate-200, rounded-2xl/3xl, multicapa)
+========================================================== */
 .clean-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--radius-xl); /* rounded-3xl (24px) */
+  box-shadow: var(--shadow-card);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
 }
 
 .clean-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: var(--shadow-sm);
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
-/* Minimalist Badges */
-.badge {
+.clean-card-kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg); /* rounded-2xl (20px) */
+  box-shadow: var(--shadow-card);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 20px 22px;
+}
+
+.clean-card-kpi:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ==========================================================
+   ICONOS EN CAJAS SQUIRCLE PASTEL
+========================================================== */
+.squircle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
+  justify-content: center;
+  border-radius: 16px; /* Squircle curvature */
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
-.badge-nuevo {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+.squircle:hover {
+  transform: scale(1.06);
 }
 
-.badge-en-gestion {
-  background: #fffbeb;
-  color: #b45309;
-  border: 1px solid #fde68a;
+.squircle-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
 }
 
-.badge-separado {
-  background: #faf5ff;
-  color: #7e22ce;
-  border: 1px solid #e9d5ff;
+.squircle-md {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
 }
 
-.badge-cerrado {
+.squircle-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+}
+
+/* Colores Pastel para Squircles */
+.squircle-emerald {
   background: #ecfdf5;
-  color: #047857;
+  color: #059669;
   border: 1px solid #a7f3d0;
 }
 
-.badge-descartado {
-  background: #f1f5f9;
-  color: #64748b;
+.squircle-blue {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.squircle-purple {
+  background: #faf5ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+}
+
+.squircle-amber {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+
+.squircle-rose {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #fecdd3;
+}
+
+.squircle-teal {
+  background: #f0fdfa;
+  color: #0d9488;
+  border: 1px solid #99f6e4;
+}
+
+.squircle-slate {
+  background: #f8fafc;
+  color: #475569;
   border: 1px solid #e2e8f0;
+}
+
+/* ==========================================================
+   TARJETITAS DE ESTADO TIPO CÁPSULA (rounded-full pill badges)
+========================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill); /* rounded-full */
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.03);
+}
+
+.badge-dot {
+  display: none !important;
+}
+
+.badge-nuevo {
+  background: #047857;
+  color: #ffffff;
+  border: 1px solid #047857;
+}
+.badge-nuevo .badge-dot {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.badge-en-gestion {
+  background: #b45309;
+  color: #ffffff;
+  border: 1px solid #b45309;
+}
+.badge-en-gestion .badge-dot {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.badge-separado {
+  background: #7e22ce;
+  color: #ffffff;
+  border: 1px solid #7e22ce;
+}
+.badge-separado .badge-dot {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.badge-cerrado {
+  background: #15803d;
+  color: #ffffff;
+  border: 1px solid #15803d;
+}
+.badge-cerrado .badge-dot {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.badge-descartado {
+  background: #475569;
+  color: #ffffff;
+  border: 1px solid #475569;
+}
+.badge-descartado .badge-dot {
+  background: #cbd5e1;
+  box-shadow: none;
 }
 
 .badge-admin {
-  background: #f8fafc;
-  color: #334155;
-  border: 1px solid #e2e8f0;
+  background: #1e293b;
+  color: #ffffff;
+  border: 1px solid #1e293b;
+}
+.badge-admin .badge-dot {
+  background: #38bdf8;
+  box-shadow: none;
 }
 
 .badge-asesor {
-  background: var(--primary-light);
-  color: var(--primary);
-  border: 1px solid var(--primary-border);
+  background: #0f766e;
+  color: #ffffff;
+  border: 1px solid #0f766e;
+}
+.badge-asesor .badge-dot {
+  background: #5eead4;
+  box-shadow: none;
 }
 
-/* Minimalist Buttons */
+/* ==========================================================
+   BUTTONS (Soft Elevated UI)
+========================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font-size: 0.86rem;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  transition: all 0.15s ease;
+  font-weight: 700;
+  border-radius: var(--radius-md); /* rounded-2xl (16px) */
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: #0f766e;
   color: #ffffff;
+  box-shadow: 0 2px 4px 0 rgba(15, 118, 110, 0.15), 0 6px 14px -2px rgba(15, 118, 110, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: #115e59;
+  box-shadow: 0 4px 8px 0 rgba(15, 118, 110, 0.2), 0 10px 18px -2px rgba(15, 118, 110, 0.3);
 }
 
 .btn-secondary {
   background: #ffffff;
   color: var(--slate-700);
   border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
 }
 .btn-secondary:hover {
   background: var(--slate-50);
-  border-color: var(--slate-300);
+  border-color: var(--border-hover);
   color: var(--slate-900);
+  box-shadow: 0 2px 6px 0 rgba(15, 23, 42, 0.06), 0 4px 8px -1px rgba(15, 23, 42, 0.05);
 }
 
 .btn-wsp {
   background: #15803d;
   color: #ffffff;
+  box-shadow: 0 2px 4px 0 rgba(21, 128, 61, 0.2), 0 6px 14px -2px rgba(21, 128, 61, 0.25);
 }
 .btn-wsp:hover {
   background: #166534;
+  box-shadow: 0 4px 8px 0 rgba(21, 128, 61, 0.25), 0 10px 18px -2px rgba(21, 128, 61, 0.35);
 }
 
 .btn-danger {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+  box-shadow: 0 1px 2px 0 rgba(225, 29, 72, 0.05);
 }
 .btn-danger:hover {
-  background: #fee2e2;
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #9f1239;
 }
 
 .btn-sm {
-  padding: 5px 10px;
-  font-size: 0.78rem;
-  border-radius: var(--radius-xs);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: var(--radius-sm);
 }
 
-/* Minimalist Form Controls */
+/* ==========================================================
+   FORM CONTROLS (Soft Elevated UI)
+========================================================== */
 .form-group {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .form-label {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   color: var(--slate-700);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
+  letter-spacing: -0.01em;
 }
 
 .form-input, .form-select, .form-textarea {
   width: 100%;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md); /* rounded-2xl */
   background: #ffffff;
   color: var(--text-main);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.02);
 }
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-ring);
+  box-shadow: 0 0 0 3px var(--primary-ring), 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
-/* Minimalist Modals */
+/* ==========================================================
+   MODALS & DRAWERS (rounded-3xl, multicapa, soft elevated)
+========================================================== */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -377,24 +779,24 @@ input, select, textarea {
   bottom: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 99999;
   padding: 24px 16px;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn 0.18s ease-out;
   overflow-y: auto;
 }
 
 .modal-card {
   background: #ffffff;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-2xl); /* rounded-3xl (28px) */
+  box-shadow: var(--shadow-modal);
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   border: 1px solid var(--border-color);
@@ -405,7 +807,7 @@ input, select, textarea {
 }
 
 .modal-header {
-  padding: 18px 24px;
+  padding: 20px 26px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
@@ -417,33 +819,34 @@ input, select, textarea {
 }
 
 .modal-body {
-  padding: 24px;
+  padding: 26px;
 }
 
 .modal-footer {
-  padding: 14px 24px;
+  padding: 16px 26px;
   border-top: 1px solid var(--border-color);
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
   background: var(--slate-50);
-  border-bottom-left-radius: var(--radius-lg);
-  border-bottom-right-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-2xl);
+  border-bottom-right-radius: var(--radius-2xl);
   position: sticky;
   bottom: 0;
   z-index: 20;
 }
 
+/* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes slideInRight {
-  from { opacity: 0; transform: translateX(16px); }
+  from { opacity: 0; transform: translateX(20px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.18s ease-out forwards;
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

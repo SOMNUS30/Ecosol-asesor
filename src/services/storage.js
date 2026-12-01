@@ -3,6 +3,7 @@ const LEADS_KEY = 'ecosol_leads';
 const CURRENT_USER_KEY = 'ecosol_current_user';
 const MESSAGES_KEY = 'ecosol_messages';
 const COMPANY_SETTINGS_KEY = 'ecosol_company_settings';
+const CAMPAIGNS_KEY = 'ecosol_campaigns';
 
 export const DEFAULT_COMPANY_SETTINGS = {
   commercialName: 'ECOSOL Inmobiliaria',
@@ -25,15 +26,130 @@ export const DEFAULT_COMPANY_SETTINGS = {
 export const OFFICIAL_CHANNELS = [
   'WhatsApp Inmobiliaria',
   'Facebook Ads Lotes',
-  'Google / Web Lotes',
+  'Instagram Ads Lotes',
   'TikTok Inmobiliario',
+  'Google / Web Lotes',
   'Referidos / Directo'
 ];
+
+export const CAMPAIGN_COLORS = [
+  { id: 'purple', label: 'Morado / Violeta', bg: '#7e22ce', text: '#ffffff', border: '#7e22ce', previewHex: '#7e22ce' },
+  { id: 'red', label: 'Rojo / Navideño', bg: '#dc2626', text: '#ffffff', border: '#dc2626', previewHex: '#dc2626' },
+  { id: 'blue', label: 'Azul Real', bg: '#1d4ed8', text: '#ffffff', border: '#1d4ed8', previewHex: '#1d4ed8' },
+  { id: 'sky', label: 'Celeste / Verano', bg: '#0284c7', text: '#ffffff', border: '#0284c7', previewHex: '#0284c7' },
+  { id: 'emerald', label: 'Verde Esmeralda', bg: '#047857', text: '#ffffff', border: '#047857', previewHex: '#047857' },
+  { id: 'amber', label: 'Dorado / Ámbar', bg: '#b45309', text: '#ffffff', border: '#b45309', previewHex: '#b45309' },
+  { id: 'orange', label: 'Naranja Fuego', bg: '#c2410c', text: '#ffffff', border: '#c2410c', previewHex: '#c2410c' },
+  { id: 'pink', label: 'Rosa / Fucsia', bg: '#be185d', text: '#ffffff', border: '#be185d', previewHex: '#be185d' },
+  { id: 'indigo', label: 'Índigo Profundo', bg: '#4338ca', text: '#ffffff', border: '#4338ca', previewHex: '#4338ca' },
+  { id: 'slate', label: 'Gris Pizarra', bg: '#334155', text: '#ffffff', border: '#334155', previewHex: '#334155' }
+];
+
+export const getCampaignColorDef = (colorId) => {
+  if (!colorId) return CAMPAIGN_COLORS[0];
+  const found = CAMPAIGN_COLORS.find(c => c.id === colorId);
+  return found || CAMPAIGN_COLORS[0];
+};
+
+export const getCampaignBadgeStyle = (campaignName, customCampaigns = null) => {
+  if (!campaignName) return CAMPAIGN_COLORS[0];
+  const camps = customCampaigns || storage.getCampaigns();
+  const clean = campaignName.trim().toUpperCase();
+  const found = camps.find(c => c.name?.trim().toUpperCase() === clean || c.id === campaignName);
+  const colorId = found?.color || (clean.includes('NAVID') ? 'red' : (clean.includes('VERANO') ? 'sky' : (clean.includes('EXCLUSIV') ? 'emerald' : 'purple')));
+  return getCampaignColorDef(colorId);
+};
+
+/**
+ * Normalizes phone or WhatsApp username
+ * If it contains letters or starts with @, treats as username: e.g. "@usuario"
+ * If it's a numeric phone, cleans it to digits only: e.g. "51987654321"
+ */
+export const normalizeWhatsAppContact = (input) => {
+  if (!input) return '';
+  const trimmed = String(input).trim();
+  const isUsername = trimmed.startsWith('@') || /[a-zA-Z]/.test(trimmed);
+  if (isUsername) {
+    const cleanUser = trimmed.replace(/^@+/, '').trim();
+    return cleanUser ? `@${cleanUser}` : '';
+  }
+  return trimmed.replace(/[^0-9]/g, '');
+};
+
+/**
+ * Returns user-facing formatted WhatsApp contact
+ * e.g. "@usuario" or "+51987654321"
+ */
+export const formatWhatsAppDisplay = (contact) => {
+  if (!contact) return '';
+  const str = String(contact).trim();
+  if (str.startsWith('@') || /[a-zA-Z]/.test(str)) {
+    return str.startsWith('@') ? str : `@${str}`;
+  }
+  const digits = str.replace(/[^0-9]/g, '');
+  return digits ? `+${digits}` : '';
+};
+
+/**
+ * Generates direct wa.me link for phone number or username
+ */
+export const getWhatsAppUrl = (contact, message = '') => {
+  if (!contact) return '#';
+  const str = String(contact).trim();
+  const isUsername = str.startsWith('@') || /[a-zA-Z]/.test(str);
+  const target = isUsername 
+    ? str.replace(/^@+/, '').trim()
+    : str.replace(/[^0-9]/g, '');
+  if (!target) return '#';
+  const query = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${target}${query}`;
+};
+
+export const INITIAL_CAMPAIGNS = [
+  {
+    id: 'camp-1',
+    name: 'MES MORADO',
+    color: 'purple',
+    channels: ['Facebook Ads Lotes', 'Instagram Ads Lotes', 'WhatsApp Inmobiliaria'],
+    active: true,
+    createdAt: '2026-10-01'
+  },
+  {
+    id: 'camp-2',
+    name: 'LANZAMIENTO VERANO 2026',
+    color: 'sky',
+    channels: ['TikTok Inmobiliario', 'Facebook Ads Lotes', 'WhatsApp Inmobiliaria'],
+    active: true,
+    createdAt: '2026-10-10'
+  },
+  {
+    id: 'camp-3',
+    name: 'PRE-VENTA EXCLUSIVA CIENEGUILLA',
+    color: 'emerald',
+    channels: ['Google / Web Lotes', 'Facebook Ads Lotes', 'Instagram Ads Lotes'],
+    active: true,
+    createdAt: '2026-09-15'
+  }
+];
+
+export const OFFICIAL_PROJECTS = [
+  'JARDINES DEL SOL',
+  'LOTEZASO'
+];
+
+export const getLeadProject = (lead) => {
+  if (lead?.project) return lead.project;
+  const interest = (lead?.interest || '').toUpperCase();
+  if (interest.includes('JARDINES DEL SOL')) return 'JARDINES DEL SOL';
+  if (interest.includes('LOTEZASO')) return 'LOTEZASO';
+  return '';
+};
 
 export const normalizeOriginChannel = (origin) => {
   if (!origin) return 'WhatsApp Inmobiliaria';
   if (origin === 'WhatsApp Inmobiliaria' || origin.includes('WhatsApp')) return 'WhatsApp Inmobiliaria';
-  if (origin === 'Facebook Ads Lotes' || origin.includes('Facebook')) return 'Facebook Ads Lotes';
+  if (origin === 'Instagram Ads Lotes' || origin.includes('Instagram') || origin.includes('IG')) return 'Instagram Ads Lotes';
+  if (origin === 'Facebook Ads Lotes' || origin.includes('Facebook') || origin.includes('FB')) return 'Facebook Ads Lotes';
   if (origin === 'Google / Web Lotes' || origin.includes('Google') || origin.includes('Web')) return 'Google / Web Lotes';
   if (origin === 'TikTok Inmobiliario' || origin.includes('TikTok')) return 'TikTok Inmobiliario';
   if (origin === 'Referidos / Directo' || origin.includes('Referid') || origin.includes('Recomend') || origin.includes('Prospección') || origin.includes('Directo') || origin.includes('Caseta') || origin.includes('Redes')) return 'Referidos / Directo';
@@ -144,7 +260,8 @@ export const INITIAL_LEADS = [
     clientName: 'Roberto Gómez',
     phone: '51981123456',
     origin: 'WhatsApp Inmobiliaria',
-    interest: 'Lote Campestre 200m² - Condominio Las Palmeras (Lote B-08)',
+    project: 'JARDINES DEL SOL',
+    interest: 'JARDINES DEL SOL • Mz. B Lote 08 (200m²)',
     advisorId: 'usr-2',
     advisorName: 'Carlos Mendoza',
     status: 'separado', // 'nuevo' | 'en_gestion' | 'separado' | 'cerrado' | 'descartado'
@@ -157,7 +274,7 @@ export const INITIAL_LEADS = [
         id: 'act-1',
         type: 'creacion',
         author: 'Valentin Admin',
-        text: 'Lead recibido en WhatsApp de la inmobiliaria y asignado a Carlos Mendoza.',
+        text: 'Lead recibido en WhatsApp de la inmobiliaria y asignado a Carlos Mendoza para proyecto JARDINES DEL SOL.',
         date: '2026-10-18T10:30:00Z'
       },
       {
@@ -181,7 +298,8 @@ export const INITIAL_LEADS = [
     clientName: 'Mariana Flores',
     phone: '51972987654',
     origin: 'Facebook Ads Lotes',
-    interest: 'Lote de Playa 160m² - Eco-Resort Paracas (Mz. D Lote 04)',
+    project: 'LOTEZASO',
+    interest: 'LOTEZASO • Mz. D Lote 04 (160m²)',
     advisorId: 'usr-3',
     advisorName: 'Lucía Vargas',
     status: 'cerrado',
@@ -194,7 +312,7 @@ export const INITIAL_LEADS = [
         id: 'act-4',
         type: 'creacion',
         author: 'Valentin Admin',
-        text: 'Lead asignado a Lucía desde campaña de Facebook Ads.',
+        text: 'Lead asignado a Lucía desde campaña de Facebook Ads para proyecto LOTEZASO.',
         date: '2026-10-12T09:10:00Z'
       },
       {
@@ -218,7 +336,8 @@ export const INITIAL_LEADS = [
     clientName: 'Ing. Jorge Benavides',
     phone: '51955444333',
     origin: 'Google / Web Lotes',
-    interest: 'Lote Ecológico 500m² con vista panorámica - Cieneguilla',
+    project: 'JARDINES DEL SOL',
+    interest: 'JARDINES DEL SOL • Lote 500m² con vista panorámica',
     advisorId: 'usr-2',
     advisorName: 'Carlos Mendoza',
     status: 'en_gestion',
@@ -231,7 +350,7 @@ export const INITIAL_LEADS = [
         id: 'act-7',
         type: 'creacion',
         author: 'Valentin Admin',
-        text: 'Lead asignado a Carlos.',
+        text: 'Lead asignado a Carlos para proyecto JARDINES DEL SOL.',
         date: '2026-10-19T11:00:00Z'
       },
       {
@@ -248,7 +367,8 @@ export const INITIAL_LEADS = [
     clientName: 'Andrea Paz',
     phone: '51941777888',
     origin: 'Referidos / Directo',
-    interest: 'Lote Campestre 300m² - Proyecto Valle Verde (Mz. C Lote 12)',
+    project: 'LOTEZASO',
+    interest: 'LOTEZASO • Mz. C Lote 12 (300m²)',
     advisorId: 'usr-4',
     advisorName: 'Diego Torres',
     status: 'nuevo',
@@ -261,7 +381,7 @@ export const INITIAL_LEADS = [
         id: 'act-9',
         type: 'creacion',
         author: 'Valentin Admin',
-        text: 'Lead recién ingresado al WhatsApp de Ecosol Inmobiliaria. Asignado a Diego para contacto prioritario.',
+        text: 'Lead recién ingresado al WhatsApp de Ecosol Inmobiliaria. Asignado a Diego para contacto prioritario por LOTEZASO.',
         date: '2026-10-21T13:45:00Z'
       }
     ]
@@ -271,7 +391,8 @@ export const INITIAL_LEADS = [
     clientName: 'Carlos Salazar',
     phone: '51963222111',
     origin: 'Facebook Ads Lotes',
-    interest: 'Lote Comercial 250m² en esquina - Boulevard Principal',
+    project: 'JARDINES DEL SOL',
+    interest: 'JARDINES DEL SOL • Lote Comercial 250m² en esquina',
     advisorId: 'usr-3',
     advisorName: 'Lucía Vargas',
     status: 'en_gestion',
@@ -284,7 +405,7 @@ export const INITIAL_LEADS = [
         id: 'act-10',
         type: 'creacion',
         author: 'Valentin Admin',
-        text: 'Asignado a Lucía.',
+        text: 'Asignado a Lucía para proyecto JARDINES DEL SOL.',
         date: '2026-10-17T14:15:00Z'
       },
       {
@@ -301,7 +422,8 @@ export const INITIAL_LEADS = [
     clientName: 'Patricia Huamán',
     phone: '51911888999',
     origin: 'TikTok Inmobiliario',
-    interest: 'Lote 180m² - Condominio Las Palmas (Mz. A Lote 09)',
+    project: 'LOTEZASO',
+    interest: 'LOTEZASO • Mz. A Lote 09 (180m²)',
     advisorId: 'usr-4',
     advisorName: 'Diego Torres',
     status: 'cerrado',
@@ -314,7 +436,7 @@ export const INITIAL_LEADS = [
         id: 'act-12',
         type: 'cierre',
         author: 'Diego Torres',
-        text: '¡Lote Vendido! Cuota inicial del 30% cancelada y contrato de compraventa con reserva de dominio firmado.',
+        text: '¡Lote Vendido en LOTEZASO! Cuota inicial del 30% cancelada y contrato de compraventa con reserva de dominio firmado.',
         date: '2026-10-18T12:00:00Z'
       }
     ]
@@ -324,7 +446,8 @@ export const INITIAL_LEADS = [
     clientName: 'Fernando Rivas',
     phone: '51922333444',
     origin: 'WhatsApp Inmobiliaria',
-    interest: 'Lote 120m² económico',
+    project: 'JARDINES DEL SOL',
+    interest: 'JARDINES DEL SOL • Lote 120m² económico',
     advisorId: 'usr-2',
     advisorName: 'Carlos Mendoza',
     status: 'descartado',
@@ -397,7 +520,13 @@ export const storage = {
       }
       const parsed = JSON.parse(data);
       return Array.isArray(parsed) 
-        ? parsed.map(l => ({ ...l, origin: normalizeOriginChannel(l.origin) }))
+        ? parsed.map(l => ({ 
+            ...l, 
+            isSelfGenerated: Boolean(l.isSelfGenerated),
+            origin: normalizeOriginChannel(l.origin),
+            project: l.project || getLeadProject(l),
+            campaign: l.campaign || (l.interest?.includes('MES MORADO') ? 'MES MORADO' : '')
+          }))
         : INITIAL_LEADS;
     } catch {
       return INITIAL_LEADS;
@@ -406,7 +535,7 @@ export const storage = {
 
   saveLead: (lead, authorName = 'Administrador') => {
     const leads = storage.getLeads();
-    const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+    const cleanPhone = normalizeWhatsAppContact(lead.phone);
     
     // Find advisor name if not provided
     const users = storage.getUsers();
@@ -414,10 +543,15 @@ export const storage = {
     const advisorName = advisor ? advisor.name : 'Sin Asignar';
 
     const now = new Date().toISOString();
-    const isSelfGenerated = authorName === advisorName || lead.isSelfGenerated;
+    const isSelfGenerated = lead.isSelfGenerated !== undefined 
+      ? Boolean(lead.isSelfGenerated) 
+      : (authorName === advisorName);
 
     const newLead = {
       ...lead,
+      isSelfGenerated,
+      project: lead.project || getLeadProject(lead),
+      campaign: lead.campaign || '',
       origin: normalizeOriginChannel(lead.origin),
       id: `lead-${Date.now()}`,
       phone: cleanPhone,
@@ -434,7 +568,7 @@ export const storage = {
           author: authorName,
           text: isSelfGenerated
             ? `Lead registrado directamente por el asesor ${advisorName} (Prospección propia).`
-            : `Lead registrado en el sistema y asignado a ${advisorName}.`,
+            : `Lead registrado en el sistema y asignado a ${advisorName}${lead.campaign ? ` (Campaña: "${lead.campaign}" • Canal: ${lead.origin})` : ` (Canal: ${lead.origin})`}.`,
           date: now
         },
         ...(lead.initialNote ? [{
@@ -452,16 +586,23 @@ export const storage = {
 
     // Automatically create a notification message for the assigned advisor
     if (newLead.advisorId) {
+      const campaignInfo = newLead.campaign 
+        ? ` a través de la campaña "${newLead.campaign}" (Canal: ${newLead.origin})`
+        : ` (Canal: ${newLead.origin})`;
+      const projInfo = newLead.project ? ` para el proyecto "${newLead.project}"` : ` para "${newLead.interest}"`;
+
       storage.addMessage({
         advisorId: newLead.advisorId,
         leadId: newLead.id,
         leadName: newLead.clientName,
         phone: cleanPhone,
+        project: newLead.project,
+        campaign: newLead.campaign,
         interest: newLead.interest,
         origin: newLead.origin,
         text: isSelfGenerated
-          ? `¡Has registrado un nuevo prospecto propio! ${newLead.clientName} (+${cleanPhone}) para "${newLead.interest}".`
-          : `¡Nuevo número para gestionar! Se te asignó a ${newLead.clientName} (+${cleanPhone}) para el proyecto "${newLead.interest}".`,
+          ? `¡Has registrado un nuevo prospecto propio! ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
+          : `¡Nuevo número para gestionar! Se te asignó a ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
         date: now,
         read: false
       });
@@ -492,7 +633,7 @@ export const storage = {
             phone: l.phone,
             interest: l.interest,
             origin: l.origin,
-            text: `¡Reasignación de lead! Se te ha reasignado a ${l.clientName} (+${l.phone}) para su seguimiento.`,
+            text: `¡Reasignación de lead! Se te ha reasignado a ${l.clientName} (${formatWhatsAppDisplay(l.phone)}) para su seguimiento.`,
             date: now,
             read: false
           });
@@ -501,6 +642,8 @@ export const storage = {
         updatedLead = {
           ...l,
           ...updates,
+          ...(updates.project !== undefined ? { project: updates.project } : {}),
+          ...(updates.campaign !== undefined ? { campaign: updates.campaign } : {}),
           advisorName,
           updatedAt: now
         };
@@ -531,8 +674,8 @@ export const storage = {
     const newLeads = leads.map(l => {
       if (l.id === leadId) {
         const newActivity = {
-          id: `act-${Date.now()}`,
-          date: now,
+          id: activity.id || `act-${Date.now()}`,
+          date: activity.date || now,
           ...activity
         };
         const updatedActivities = [newActivity, ...(l.activities || [])];
@@ -543,7 +686,17 @@ export const storage = {
           updatedAt: now,
           ...(activity.newStatus ? { status: activity.newStatus } : {}),
           ...(activity.depositAmount !== undefined ? { depositAmount: Number(activity.depositAmount) } : {}),
-          ...(activity.finalAmount !== undefined ? { estimatedAmount: Number(activity.finalAmount) } : {})
+          ...(activity.finalAmount !== undefined ? { estimatedAmount: Number(activity.finalAmount) } : {}),
+          ...(activity.project ? { project: activity.project } : {}),
+          ...(activity.mz !== undefined ? { mz: activity.mz } : {}),
+          ...(activity.lote !== undefined ? { lote: activity.lote } : {}),
+          ...(activity.lotDetails !== undefined ? { lotDetails: activity.lotDetails } : {}),
+          ...(activity.lotId !== undefined ? { lotId: activity.lotId } : {}),
+          ...(activity.lotMetraje !== undefined ? { lotMetraje: activity.lotMetraje } : {}),
+          ...(activity.lotPrice !== undefined ? { lotPrice: activity.lotPrice } : {}),
+          ...(activity.interest !== undefined ? { interest: activity.interest } : {}),
+          ...(activity.saleType !== undefined ? { saleType: activity.saleType } : {}),
+          ...(activity.initialPayment !== undefined ? { initialPayment: Number(activity.initialPayment) } : {})
         };
         return targetLead;
       }
@@ -552,6 +705,21 @@ export const storage = {
 
     localStorage.setItem(LEADS_KEY, JSON.stringify(newLeads));
     return targetLead;
+  },
+
+  saveLeadChecklist: (leadId, checklistData) => {
+    const leads = storage.getLeads();
+    const now = new Date().toISOString();
+    let updatedLead = null;
+    const newLeads = leads.map(l => {
+      if (l.id === leadId) {
+        updatedLead = { ...l, checklistData, updatedAt: now };
+        return updatedLead;
+      }
+      return l;
+    });
+    localStorage.setItem(LEADS_KEY, JSON.stringify(newLeads));
+    return updatedLead;
   },
 
   // Messages / Inbox System
@@ -607,11 +775,12 @@ export const storage = {
     return msgs;
   },
 
-  getCurrentUser: () => {
+  getCurrentUser: (allowAutoDemoLogin = true) => {
     try {
       const data = localStorage.getItem(CURRENT_USER_KEY);
       if (!data) {
-        // Default to Admin Valentin for quick preview
+        if (!allowAutoDemoLogin) return null;
+        // Default to Admin Valentin for quick local demo preview
         const users = storage.getUsers();
         const defaultAdmin = users.find(u => u.role === 'admin') || users[0];
         localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(defaultAdmin));
@@ -619,7 +788,7 @@ export const storage = {
       }
       return JSON.parse(data);
     } catch {
-      return INITIAL_USERS[0];
+      return allowAutoDemoLogin ? INITIAL_USERS[0] : null;
     }
   },
 
@@ -655,6 +824,62 @@ export const storage = {
     return updated;
   },
 
+  // Campaigns System
+  getCampaigns: () => {
+    try {
+      const data = localStorage.getItem(CAMPAIGNS_KEY);
+      if (!data) {
+        localStorage.setItem(CAMPAIGNS_KEY, JSON.stringify(INITIAL_CAMPAIGNS));
+        return INITIAL_CAMPAIGNS;
+      }
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) 
+        ? parsed.map(c => {
+            let defaultColor = 'purple';
+            const nameUpper = (c.name || '').toUpperCase();
+            if (nameUpper.includes('NAVID') || nameUpper.includes('ROJO')) defaultColor = 'red';
+            else if (nameUpper.includes('VERANO') || nameUpper.includes('SOL')) defaultColor = 'sky';
+            else if (nameUpper.includes('EXCLUSIV') || nameUpper.includes('VERDE')) defaultColor = 'emerald';
+            else if (nameUpper.includes('BLACK') || nameUpper.includes('GOLD')) defaultColor = 'amber';
+            return {
+              ...c,
+              color: c.color || defaultColor
+            };
+          })
+        : INITIAL_CAMPAIGNS;
+    } catch {
+      return INITIAL_CAMPAIGNS;
+    }
+  },
+
+  saveCampaign: (campaign) => {
+    const campaigns = storage.getCampaigns();
+    const cleanName = (campaign.name || '').trim().toUpperCase();
+    const id = campaign.id || `camp-${Date.now()}`;
+    const newCamp = {
+      id,
+      name: cleanName,
+      color: campaign.color || (cleanName.includes('NAVID') ? 'red' : 'purple'),
+      channels: campaign.channels && campaign.channels.length > 0 ? campaign.channels : ['WhatsApp Inmobiliaria', 'Facebook Ads Lotes'],
+      active: campaign.active !== undefined ? campaign.active : true,
+      createdAt: campaign.createdAt || new Date().toISOString()
+    };
+    const existingIndex = campaigns.findIndex(c => (campaign.id && c.id === campaign.id) || c.name === cleanName);
+    if (existingIndex >= 0) {
+      campaigns[existingIndex] = { ...campaigns[existingIndex], ...newCamp };
+    } else {
+      campaigns.unshift(newCamp);
+    }
+    localStorage.setItem(CAMPAIGNS_KEY, JSON.stringify(campaigns));
+    return newCamp;
+  },
+
+  deleteCampaign: (id) => {
+    const campaigns = storage.getCampaigns().filter(c => c.id !== id && c.name !== id);
+    localStorage.setItem(CAMPAIGNS_KEY, JSON.stringify(campaigns));
+    return true;
+  },
+
   resetCompanySettings: () => {
     localStorage.setItem(COMPANY_SETTINGS_KEY, JSON.stringify(DEFAULT_COMPANY_SETTINGS));
     return DEFAULT_COMPANY_SETTINGS;
@@ -666,5 +891,6 @@ export const storage = {
     localStorage.setItem(MESSAGES_KEY, JSON.stringify(INITIAL_MESSAGES));
     localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(INITIAL_USERS[0]));
     localStorage.setItem(COMPANY_SETTINGS_KEY, JSON.stringify(DEFAULT_COMPANY_SETTINGS));
+    localStorage.setItem(CAMPAIGNS_KEY, JSON.stringify(INITIAL_CAMPAIGNS));
   }
 };

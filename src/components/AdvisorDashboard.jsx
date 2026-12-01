@@ -10,10 +10,14 @@ import {
   AlertCircle,
   Plus,
   UserPlus,
-  Trash2
+  Trash2,
+  SunMedium,
+  Landmark,
+  Megaphone
 } from 'lucide-react';
+import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
 
-export default function AdvisorDashboard({ 
+function AdvisorDashboard({ 
   currentTab,
   currentUser, 
   leads, 
@@ -24,9 +28,12 @@ export default function AdvisorDashboard({
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [projectFilter, setProjectFilter] = useState('all');
+  const [campaignFilter, setCampaignFilter] = useState('all');
 
   // Filter only leads assigned to this advisor
   const myLeads = leads.filter(l => l.advisorId === currentUser.id);
+  const allCampaigns = Array.from(new Set(myLeads.map(l => l.campaign).filter(Boolean)));
 
   const nuevosCount = myLeads.filter(l => l.status === 'nuevo').length;
   const enGestionCount = myLeads.filter(l => l.status === 'en_gestion').length;
@@ -45,11 +52,101 @@ export default function AdvisorDashboard({
     const matchesSearch = 
       l.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       l.phone.includes(searchTerm) ||
-      l.interest?.toLowerCase().includes(searchTerm.toLowerCase());
+      l.interest?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      l.campaign?.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || l.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesProject = projectFilter === 'all' || 
+      (l.project && l.project.toUpperCase().includes(projectFilter.toUpperCase())) ||
+      (l.interest && l.interest.toUpperCase().includes(projectFilter.toUpperCase()));
+    const matchesCampaign = campaignFilter === 'all' || l.campaign === campaignFilter;
+
+    return matchesSearch && matchesStatus && matchesProject && matchesCampaign;
   });
+
+  const renderCampaignBadge = (lead) => {
+    if (!lead.campaign) return null;
+    const styleDef = getCampaignBadgeStyle(lead.campaign);
+    return (
+      <span style={{
+        fontSize: '0.68rem',
+        fontWeight: 800,
+        background: styleDef.bg,
+        color: styleDef.text,
+        padding: '3px 10px',
+        borderRadius: '9999px',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        lineHeight: 1.25
+      }}>
+        {lead.campaign}
+      </span>
+    );
+  };
+
+  const renderProjectBadge = (lead) => {
+    const project = (lead.project || lead.interest || '').toUpperCase();
+    if (project.includes('JARDINES DEL SOL') && project.includes('LOTEZASO')) {
+      return (
+        <span style={{
+          fontSize: '0.68rem',
+          fontWeight: 800,
+          background: '#7e22ce',
+          color: '#ffffff',
+          padding: '3px 10px',
+          borderRadius: '9999px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          lineHeight: 1.25
+        }}>
+          Ambos Proyectos
+        </span>
+      );
+    }
+    if (project.includes('JARDINES DEL SOL')) {
+      return (
+        <span style={{
+          fontSize: '0.68rem',
+          fontWeight: 800,
+          background: '#047857',
+          color: '#ffffff',
+          padding: '3px 10px',
+          borderRadius: '9999px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          lineHeight: 1.25
+        }}>
+          Jardines del Sol
+        </span>
+      );
+    }
+    if (project.includes('LOTEZASO')) {
+      return (
+        <span style={{
+          fontSize: '0.68rem',
+          fontWeight: 800,
+          background: '#c2410c',
+          color: '#ffffff',
+          padding: '3px 10px',
+          borderRadius: '9999px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          lineHeight: 1.25
+        }}>
+          Lotezaso
+        </span>
+      );
+    }
+    return null;
+  };
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -109,16 +206,16 @@ export default function AdvisorDashboard({
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '14px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: '18px',
           alignItems: 'start'
         }}>
           {[
-            { id: 'nuevo', title: 'Nuevos por Contactar', countColor: '#166534' },
-            { id: 'en_gestion', title: 'En Seguimiento', countColor: '#b45309' },
-            { id: 'separado', title: 'Separados (Seña)', countColor: '#7e22ce' },
-            { id: 'cerrado', title: 'Ventas Cerradas', countColor: '#047857' },
-            { id: 'descartado', title: 'Descartados', countColor: '#64748b' }
+            { id: 'nuevo', title: 'Nuevos por Contactar', badgeClass: 'badge-nuevo' },
+            { id: 'en_gestion', title: 'En Seguimiento', badgeClass: 'badge-en-gestion' },
+            { id: 'separado', title: 'Lotes Separados', badgeClass: 'badge-separado' },
+            { id: 'cerrado', title: 'Ventas Cerradas', badgeClass: 'badge-cerrado' },
+            { id: 'descartado', title: 'Descartados', badgeClass: 'badge-descartado' }
           ].map(col => {
             const colLeads = myLeads.filter(l => l.status === col.id);
 
@@ -126,34 +223,27 @@ export default function AdvisorDashboard({
               <div
                 key={col.id}
                 style={{
-                  background: 'var(--slate-100)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: '12px',
+                  background: '#f8fafc',
+                  borderRadius: '24px',
+                  padding: '16px',
                   border: '1px solid var(--border-color)',
-                  minHeight: '450px'
+                  minHeight: '480px',
+                  boxShadow: 'var(--shadow-card)'
                 }}
               >
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: '10px',
-                  paddingBottom: '8px',
+                  marginBottom: '14px',
+                  paddingBottom: '10px',
                   borderBottom: '1px solid var(--border-color)'
                 }}>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.01em' }}>
                     {col.title}
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      background: '#ffffff',
-                      padding: '1px 6px',
-                      borderRadius: '999px',
-                      border: '1px solid var(--border-color)',
-                      color: col.countColor
-                    }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span className={`badge ${col.badgeClass}`}>
                       {colLeads.length}
                     </span>
                     {col.id === 'nuevo' && (
@@ -167,24 +257,25 @@ export default function AdvisorDashboard({
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
-                          padding: '2px'
+                          padding: '3px'
                         }}
                       >
-                        <Plus size={14} />
+                        <Plus size={15} />
                       </button>
                     )}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {colLeads.length === 0 ? (
                     <div style={{
-                      padding: '24px 12px',
+                      padding: '28px 14px',
                       textAlign: 'center',
-                      fontSize: '0.75rem',
+                      fontSize: '0.76rem',
                       color: 'var(--slate-400)',
                       border: '1px dashed var(--border-color)',
-                      borderRadius: '6px'
+                      borderRadius: '16px',
+                      background: '#ffffff'
                     }}>
                       Sin prospectos en esta fase
                     </div>
@@ -194,58 +285,77 @@ export default function AdvisorDashboard({
                         key={lead.id}
                         className="clean-card"
                         style={{
-                          padding: '12px',
-                          cursor: 'pointer',
-                          transition: 'border-color 0.15s ease'
+                          padding: '16px',
+                          borderRadius: '18px',
+                          cursor: 'pointer'
                         }}
                         onClick={() => onSelectLead(lead)}
-                        onMouseEnter={(e) => e.currentTarget.style.borderColor = 'var(--primary)'}
-                        onMouseLeave={(e) => e.currentTarget.style.borderColor = 'var(--border-color)'}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-main)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                          <span style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--text-main)' }}>
                             {lead.clientName}
                           </span>
-                          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--primary)' }}>
+                          <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--primary)' }}>
                             S/ {(lead.estimatedAmount || 0).toLocaleString('es-PE')}
                           </span>
                         </div>
 
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 8px 0', lineHeight: 1.3 }}>
-                          {lead.interest}
-                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '6px' }}>
+                          {renderProjectBadge(lead)}
+                          {renderCampaignBadge(lead)}
+                        </div>
+
+                        {(() => {
+                          const rawInterest = (lead.interest || '').trim();
+                          const cleanDetail = rawInterest
+                            .replace(/jardines del sol/gi, '')
+                            .replace(/lotezaso/gi, '')
+                            .replace(/[•/&\-–]/g, '')
+                            .trim();
+                          if (!cleanDetail) return null;
+                          return (
+                            <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', fontWeight: 500, margin: '0 0 10px 0', lineHeight: 1.35 }}>
+                              {cleanDetail}
+                            </p>
+                          );
+                        })()}
 
                         <div style={{
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          fontSize: '0.72rem',
+                          fontSize: '0.74rem',
                           color: 'var(--slate-500)',
                           borderTop: '1px solid var(--border-subtle)',
-                          paddingTop: '6px'
+                          paddingTop: '8px'
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span>+{lead.phone.replace(/[^0-9]/g, '')}</span>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onRequestDelete(lead);
-                              }}
-                              title="Eliminar lead"
-                              style={{
-                                background: 'none',
-                                border: 'none',
-                                color: '#dc2626',
-                                cursor: 'pointer',
-                                padding: '2px',
-                                display: 'flex',
-                                alignItems: 'center'
-                              }}
-                            >
-                              <Trash2 size={13} />
-                            </button>
+                            <span className="badge badge-admin" style={{ padding: '2px 8px', fontSize: '0.68rem' }}>
+                              +{lead.phone.replace(/[^0-9]/g, '')}
+                            </span>
+                            {lead.isSelfGenerated && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onRequestDelete(lead);
+                                }}
+                                title="Eliminar prospecto propio"
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  color: '#dc2626',
+                                  cursor: 'pointer',
+                                  padding: '3px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  borderRadius: '6px'
+                                }}
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            )}
                           </div>
-                          <span style={{ color: 'var(--primary)', fontWeight: 600 }}>Gestionar →</span>
+                          <span style={{ color: 'var(--primary)', fontWeight: 700 }}>Gestionar →</span>
                         </div>
                       </div>
                     ))
@@ -261,54 +371,94 @@ export default function AdvisorDashboard({
 
   /* Default View: My Leads List */
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Advisor Minimalist Stats Header */}
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      {/* Advisor Modern SaaS KPI Cards Header */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: '12px'
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gap: '16px'
       }}>
-        <div className="clean-card" style={{ padding: '14px 18px' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div className="squircle squircle-sm squircle-slate">
+              <Eye size={16} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-admin">
+              Total
+            </span>
+          </div>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
             Mis Lotes Asignados
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '2px' }}>
+          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px', lineHeight: 1.15 }}>
             {myLeads.length}
           </div>
         </div>
 
-        <div className="clean-card" style={{ padding: '14px 18px' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#166534', textTransform: 'uppercase' }}>
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div className="squircle squircle-sm squircle-emerald">
+              <Clock size={16} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-nuevo">
+              Nuevos
+            </span>
+          </div>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#065f46', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
             Por Contactar
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#166534', marginTop: '2px' }}>
+          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#047857', marginTop: '4px', lineHeight: 1.15 }}>
             {nuevosCount}
           </div>
         </div>
 
-        <div className="clean-card" style={{ padding: '14px 18px' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#b45309', textTransform: 'uppercase' }}>
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div className="squircle squircle-sm squircle-amber">
+              <Phone size={16} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-en-gestion">
+              En Trámite
+            </span>
+          </div>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
             En Seguimiento / Visitas
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#b45309', marginTop: '2px' }}>
+          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#b45309', marginTop: '4px', lineHeight: 1.15 }}>
             {enGestionCount}
           </div>
         </div>
 
-        <div className="clean-card" style={{ padding: '14px 18px' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#7e22ce', textTransform: 'uppercase' }}>
-            Lotes Separados (Señas)
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div className="squircle squircle-sm squircle-purple">
+              <TrendingUp size={16} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-separado">
+              Separaciones
+            </span>
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#7e22ce', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#6b21a8', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+            Lotes Separados
+          </div>
+          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#7e22ce', marginTop: '4px', lineHeight: 1.15 }}>
             {separadosCount}
           </div>
         </div>
 
-        <div className="clean-card" style={{ padding: '14px 18px' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--primary)', textTransform: 'uppercase' }}>
+        <div className="clean-card clean-card-kpi">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div className="squircle squircle-sm squircle-teal">
+              <PlusCircle size={16} strokeWidth={2.4} />
+            </div>
+            <span className="badge badge-cerrado">
+              Firmados
+            </span>
+          </div>
+          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
             Lotes Vendidos
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--primary)', marginTop: '2px' }}>
+          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--primary)', marginTop: '4px', lineHeight: 1.15 }}>
             {cerradosCount}
           </div>
         </div>
@@ -330,16 +480,41 @@ export default function AdvisorDashboard({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="form-input"
-              style={{ paddingLeft: '34px' }}
+              style={{ paddingLeft: '38px', borderRadius: '16px' }}
             />
-            <Search size={15} color="var(--slate-400)" style={{ position: 'absolute', left: '10px', top: '10px' }} />
+            <Search size={16} color="var(--slate-400)" style={{ position: 'absolute', left: '12px', top: '12px' }} />
           </div>
+
+          <select
+            value={projectFilter}
+            onChange={(e) => setProjectFilter(e.target.value)}
+            className="form-select"
+            style={{ width: 'auto', padding: '8px 14px', fontSize: '0.82rem', borderRadius: '16px', fontWeight: 600 }}
+          >
+            <option value="all">Todos los Proyectos</option>
+            <option value="JARDINES DEL SOL">Jardines del Sol</option>
+            <option value="LOTEZASO">Lotezaso</option>
+          </select>
+
+          <select
+            value={campaignFilter}
+            onChange={(e) => setCampaignFilter(e.target.value)}
+            className="form-select"
+            style={{ width: 'auto', padding: '8px 14px', fontSize: '0.82rem', borderRadius: '16px', fontWeight: 600 }}
+          >
+            <option value="all">Todas las Campañas</option>
+            {allCampaigns.map(camp => (
+              <option key={camp} value={camp}>
+                {camp}
+              </option>
+            ))}
+          </select>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="form-select"
-            style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem' }}
+            style={{ width: 'auto', padding: '8px 14px', fontSize: '0.82rem', borderRadius: '16px', fontWeight: 600 }}
           >
             <option value="all">Todos los Estados</option>
             <option value="nuevo">Nuevos</option>
@@ -357,12 +532,11 @@ export default function AdvisorDashboard({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '8px 16px',
-            fontSize: '0.84rem',
+            gap: '8px',
+            padding: '9px 18px',
+            fontSize: '0.85rem',
             fontWeight: 700,
-            borderRadius: '8px',
-            boxShadow: 'var(--shadow-sm)'
+            borderRadius: '16px'
           }}
         >
           <UserPlus size={16} />
@@ -377,10 +551,11 @@ export default function AdvisorDashboard({
             <thead>
               <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                 <th style={{ padding: '12px 16px' }}>Cliente</th>
-                <th style={{ padding: '12px 14px' }}>Teléfono</th>
-                <th style={{ padding: '12px 14px' }}>Lote / Proyecto de Interés</th>
-                <th style={{ padding: '12px 14px' }}>Estado</th>
-                <th style={{ padding: '12px 14px' }}>Precio Lote / Seña</th>
+                <th style={{ padding: '12px 14px' }}>WhatsApp / Contacto</th>
+                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Proyecto</th>
+                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Campaña</th>
+                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Estado</th>
+                <th style={{ padding: '12px 14px' }}>Precio Lote / Separación</th>
                 <th style={{ padding: '12px 14px' }}>Última Nota / Visita</th>
                 <th style={{ padding: '12px 16px', textAlign: 'right' }}>Acciones</th>
               </tr>
@@ -388,7 +563,7 @@ export default function AdvisorDashboard({
             <tbody>
               {filteredMyLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '48px 20px', textAlign: 'center' }}>
+                  <td colSpan={8} style={{ padding: '48px 20px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <AlertCircle size={28} color="var(--slate-300)" />
                       <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
@@ -416,9 +591,10 @@ export default function AdvisorDashboard({
                 </tr>
               ) : (
                 filteredMyLeads.map(lead => {
-                  const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+                  const isUsername = lead.phone && (lead.phone.startsWith('@') || /[a-zA-Z]/.test(lead.phone));
+                  const contactDisplay = formatWhatsAppDisplay(lead.phone);
                   const greeting = `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes de terreno en venta. ¿En qué podemos ayudarte el día de hoy?`;
-                  const wspUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(greeting)}`;
+                  const wspUrl = getWhatsAppUrl(lead.phone, greeting);
                   const lastActivity = lead.activities?.[0];
 
                   return (
@@ -438,18 +614,64 @@ export default function AdvisorDashboard({
                       </td>
 
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontFamily: 'monospace', fontSize: '0.82rem', color: 'var(--slate-700)' }}>
-                          +{cleanPhone}
+                        <div style={{
+                          fontFamily: 'monospace',
+                          fontSize: '0.82rem',
+                          color: isUsername ? '#047857' : 'var(--slate-700)',
+                          fontWeight: isUsername ? 700 : 500
+                        }}>
+                          {contactDisplay}
                         </div>
                       </td>
 
-                      <td style={{ padding: '12px 14px', maxWidth: '240px' }}>
-                        <div style={{ fontSize: '0.82rem', color: 'var(--slate-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {lead.interest}
+                      {/* Project */}
+                      <td style={{ padding: '12px 14px', maxWidth: '240px', textAlign: 'center' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
+                          {renderProjectBadge(lead) || (
+                            <span style={{ fontSize: '0.8rem', color: 'var(--slate-700)', fontWeight: 600 }}>
+                              {lead.interest || 'Ecosol'}
+                            </span>
+                          )}
+                          {lead.mz && lead.lote ? (
+                            <div style={{
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
+                              color: 'var(--slate-600)',
+                              marginTop: '3px',
+                              whiteSpace: 'nowrap'
+                            }}>
+                              Mz {lead.mz} - Lote {lead.lote}
+                            </div>
+                          ) : (
+                            (() => {
+                              const rawInterest = (lead.interest || '').trim();
+                              const cleanDetail = rawInterest
+                                .replace(/jardines del sol/gi, '')
+                                .replace(/lotezaso/gi, '')
+                                .replace(/ambos proyectos/gi, '')
+                                .replace(/[•/&\-–]/g, '')
+                                .trim();
+                              if (!cleanDetail || /^(sin detalles?|ningun[oa]|ecosol|-)$/i.test(cleanDetail)) return null;
+                              return (
+                                <div style={{ fontSize: '0.73rem', color: 'var(--slate-500)', fontWeight: 600 }}>
+                                  {cleanDetail}
+                                </div>
+                              );
+                            })()
+                          )}
                         </div>
                       </td>
 
-                      <td style={{ padding: '12px 14px' }}>
+                      {/* Campaign */}
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        {renderCampaignBadge(lead) || (
+                          <span style={{ fontSize: '0.74rem', color: 'var(--slate-400)', fontStyle: 'italic' }}>
+                            Directo / Orgánico
+                          </span>
+                        )}
+                      </td>
+
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         {getStatusBadge(lead.status)}
                       </td>
 
@@ -459,7 +681,7 @@ export default function AdvisorDashboard({
                         </div>
                         {lead.depositAmount > 0 && (
                           <div style={{ fontSize: '0.72rem', color: '#7e22ce', fontWeight: 600 }}>
-                            Seña: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
+                            Separación: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
                           </div>
                         )}
                       </td>
@@ -475,24 +697,42 @@ export default function AdvisorDashboard({
                       </td>
 
                       <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: '6px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                           <a
                             href={wspUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn btn-wsp btn-sm"
-                            title="Abrir WhatsApp con cliente"
-                            style={{ textDecoration: 'none', padding: '4px 8px' }}
+                            className="btn btn-secondary btn-sm"
+                            title="Abrir WhatsApp"
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              padding: 0,
+                              borderRadius: '10px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              textDecoration: 'none'
+                            }}
                           >
-                            <MessageCircle size={14} />
-                            <span>WhatsApp</span>
+                            <MessageCircle size={15} color="#16a34a" />
                           </a>
 
                           <button
                             onClick={() => onOpenActivityModal(lead)}
                             className="btn btn-secondary btn-sm"
                             title="Registrar llamada, nota o cambio de estado"
-                            style={{ padding: '4px 8px' }}
+                            style={{
+                              height: '32px',
+                              padding: '0 10px',
+                              borderRadius: '10px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
+                              whiteSpace: 'nowrap'
+                            }}
                           >
                             + Gestión
                           </button>
@@ -501,18 +741,36 @@ export default function AdvisorDashboard({
                             onClick={() => onSelectLead(lead)}
                             className="btn btn-secondary btn-sm"
                             title="Ver detalles"
-                            style={{ padding: '4px 8px' }}
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              padding: 0,
+                              borderRadius: '10px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
                           >
-                            <Eye size={14} />
+                            <Eye size={15} />
                           </button>
 
                           <button
                             onClick={() => onRequestDelete(lead)}
                             className="btn btn-secondary btn-sm"
-                            title="Eliminar prospecto"
-                            style={{ padding: '4px 8px', color: '#dc2626', borderColor: '#fca5a5' }}
+                            title={!lead.isSelfGenerated && currentUser?.role !== 'admin' ? "Solo el administrador puede eliminar prospectos asignados" : "Eliminar prospecto"}
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              padding: 0,
+                              borderRadius: '10px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#dc2626',
+                              borderColor: '#fca5a5'
+                            }}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </td>
@@ -527,3 +785,5 @@ export default function AdvisorDashboard({
     </div>
   );
 }
+
+export default React.memo(AdvisorDashboard);

@@ -1,35 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { 
-  Users, 
-  UserPlus, 
-  Phone, 
-  Mail, 
-  Edit2, 
-  Trash2, 
-  Search, 
-  Check, 
-  X, 
-  Camera, 
-  Upload, 
-  ShieldCheck, 
-  ShieldOff, 
-  UserCheck, 
-  UserX, 
+import {
+  Users,
+  UserPlus,
+  Phone,
+  Mail,
+  Edit2,
+  Trash2,
+  Search,
+  Check,
+  X,
+  Camera,
+  Upload,
+  ShieldCheck,
+  ShieldOff,
+  UserCheck,
+  UserX,
   AlertTriangle,
   TrendingUp,
-  DollarSign,
   CheckCircle2,
   Lock,
   Unlock
 } from 'lucide-react';
+import { supabaseService, isSupabaseConfigured } from '../services/supabase';
 
-export default function UsersManagement({ 
-  users, 
-  leads, 
-  onSaveUser, 
-  onUpdateUser, 
-  onDeleteUser 
+export default function UsersManagement({
+  users,
+  leads,
+  onSaveUser,
+  onUpdateUser,
+  onDeleteUser
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -92,7 +92,7 @@ export default function UsersManagement({
     setIsModalOpen(true);
   };
 
-  const handlePhotoFileChange = (e) => {
+  const handlePhotoFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -109,6 +109,17 @@ export default function UsersManagement({
       }));
     };
     reader.readAsDataURL(file);
+
+    if (isSupabaseConfigured()) {
+      try {
+        const publicUrl = await supabaseService.uploadFile(file, 'avatars');
+        if (publicUrl) {
+          setFormData(prev => ({ ...prev, photo: publicUrl }));
+        }
+      } catch (err) {
+        console.warn('Subida de foto a Supabase Storage diferida, usando preview local:', err);
+      }
+    }
   };
 
   const handleRemovePhoto = () => {
@@ -177,129 +188,89 @@ export default function UsersManagement({
     .reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
 
   const filteredUsers = users.filter(u => {
-    const matchesSearch = u.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (u.phone && u.phone.includes(searchTerm));
+    const matchesSearch = u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (u.phone && u.phone.includes(searchTerm));
     const matchesRole = roleFilter === 'all' || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });
 
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      
+
       {/* 1. Header KPI Cards */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '16px'
+        gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+        gap: '18px'
       }}>
         {/* Card 1: Total Equipo */}
-        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '10px',
-            background: 'var(--primary-light)',
-            color: 'var(--primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <Users size={20} strokeWidth={2.2} />
+        <div className="clean-card clean-card-kpi" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className="squircle squircle-md squircle-teal">
+            <Users size={22} strokeWidth={2.4} />
           </div>
           <div>
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Total Equipo
             </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.15 }}>
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
               {totalUsersCount}
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '2px' }}>
               Admin y Asesores de Ventas
             </div>
           </div>
         </div>
 
         {/* Card 2: Asesores Activos */}
-        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '10px',
-            background: 'rgba(16, 185, 129, 0.1)',
-            color: '#059669',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <UserCheck size={20} strokeWidth={2.2} />
+        <div className="clean-card clean-card-kpi" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className="squircle squircle-md squircle-emerald">
+            <UserCheck size={22} strokeWidth={2.4} />
           </div>
           <div>
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Asesores Activos
             </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#059669', lineHeight: 1.15 }}>
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#047857', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
               {activeAdvisorsCount}
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '2px' }}>
               Habilitados para recibir prospectos
             </div>
           </div>
         </div>
 
         {/* Card 3: Accesos Revocados */}
-        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '10px',
-            background: revokedAccessCount > 0 ? 'rgba(239, 68, 68, 0.1)' : 'var(--bg-main)',
-            color: revokedAccessCount > 0 ? '#dc2626' : 'var(--slate-500)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <ShieldOff size={20} strokeWidth={2.2} />
+        <div className="clean-card clean-card-kpi" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className={`squircle squircle-md ${revokedAccessCount > 0 ? 'squircle-rose' : 'squircle-slate'}`}>
+            <ShieldOff size={22} strokeWidth={2.4} />
           </div>
           <div>
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Accesos Revocados
             </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: revokedAccessCount > 0 ? '#dc2626' : 'var(--text-main)', lineHeight: 1.15 }}>
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: revokedAccessCount > 0 ? '#e11d48' : 'var(--text-main)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
               {revokedAccessCount}
             </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '2px' }}>
               {revokedAccessCount > 0 ? 'Sin ingreso al sistema' : 'Todos con acceso activo'}
             </div>
           </div>
         </div>
 
         {/* Card 4: Total Lotes Cerrados */}
-        <div className="clean-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '10px',
-            background: 'rgba(245, 158, 11, 0.1)',
-            color: '#b45309',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <TrendingUp size={20} strokeWidth={2.2} />
+        <div className="clean-card clean-card-kpi" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className="squircle squircle-md squircle-amber">
+            <TrendingUp size={22} strokeWidth={2.4} />
           </div>
           <div>
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Ventas Totales
             </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.15 }}>
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
               {totalClosedLots} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>lotes</span>
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#059669', fontWeight: 700, marginTop: '2px' }}>
+            <div style={{ fontSize: '0.74rem', color: '#047857', fontWeight: 700, marginTop: '2px' }}>
               S/. {totalBilled.toLocaleString()} facturados
             </div>
           </div>
@@ -308,7 +279,7 @@ export default function UsersManagement({
 
       {/* 2. Main Content Card with Table and Toolbar */}
       <div className="clean-card" style={{ overflow: 'hidden' }}>
-        
+
         {/* Card Header & Controls Toolbar */}
         <div style={{
           padding: '16px 20px',
@@ -388,14 +359,14 @@ export default function UsersManagement({
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
             <thead>
               <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                <th style={{ padding: '12px 18px' }}>Foto & Asesor</th>
-                <th style={{ padding: '12px 14px' }}>Rol</th>
+                <th style={{ padding: '12px 18px' }}>Foto y Asesor</th>
+                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Rol</th>
                 <th style={{ padding: '12px 14px' }}>Contacto WhatsApp</th>
-                <th style={{ padding: '12px 14px' }}>Acceso al CRM</th>
+                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Acceso al CRM</th>
                 <th style={{ padding: '12px 14px' }}>Cartera Asignada</th>
                 <th style={{ padding: '12px 14px' }}>Ventas Cerradas</th>
                 <th style={{ padding: '12px 14px' }}>Facturación Lotes</th>
-                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Gestión de Acceso & Acciones</th>
+                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Gestión de Acceso y Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -468,7 +439,7 @@ export default function UsersManagement({
                       </td>
 
                       {/* Role */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '14px 14px', textAlign: 'center' }}>
                         <span className={`badge ${user.role === 'admin' ? 'badge-admin' : 'badge-asesor'}`}>
                           {user.role === 'admin' ? 'Administrador' : 'Asesor de Ventas'}
                         </span>
@@ -482,7 +453,7 @@ export default function UsersManagement({
                       </td>
 
                       {/* Access Status Indicator */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '14px 14px', textAlign: 'center' }}>
                         {user.active ? (
                           <span style={{
                             display: 'inline-flex',
@@ -564,7 +535,7 @@ export default function UsersManagement({
                       {/* Actions */}
                       <td style={{ padding: '14px 18px', textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                          
+
                           {/* Toggle Access Button (Advisors only) */}
                           {user.id !== 'usr-1' && (
                             <button
@@ -629,14 +600,14 @@ export default function UsersManagement({
 
       {/* 3. MODAL DE CREACIÓN / EDICIÓN DE USUARIO (PORTAL A DOCUMENT.BODY) */}
       {isModalOpen && createPortal(
-        <div 
-          className="modal-overlay" 
+        <div
+          className="modal-overlay"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsModalOpen(false);
           }}
         >
-          <div 
-            className="modal-card" 
+          <div
+            className="modal-card"
             style={{ maxWidth: '500px', width: '100%', margin: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -663,7 +634,7 @@ export default function UsersManagement({
 
             <form onSubmit={handleSubmit}>
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxHeight: 'calc(80vh - 120px)', overflowY: 'auto' }}>
-                
+
                 {/* 1. SECCIÓN DE SUBIDA DE FOTO */}
                 <div style={{
                   background: 'var(--slate-50)',
@@ -843,7 +814,7 @@ export default function UsersManagement({
                       <span>{formData.active ? 'Acceso al CRM: HABILITADO' : 'Acceso al CRM: REVOCADO'}</span>
                     </div>
                     <p style={{ fontSize: '0.74rem', color: formData.active ? '#15803d' : '#b91c1c', margin: '2px 0 0 0' }}>
-                      {formData.active 
+                      {formData.active
                         ? 'El asesor puede iniciar sesión y recibir nuevos prospectos asignados.'
                         : 'El asesor no podrá ingresar al CRM ni se le asignarán prospectos.'}
                     </p>
@@ -893,14 +864,14 @@ export default function UsersManagement({
 
       {/* 4. MODAL DE CONFIRMACIÓN PARA QUITAR ACCESO (PORTAL A DOCUMENT.BODY) */}
       {accessConfirmUser && createPortal(
-        <div 
-          className="modal-overlay" 
+        <div
+          className="modal-overlay"
           onClick={(e) => {
             if (e.target === e.currentTarget) setAccessConfirmUser(null);
           }}
         >
-          <div 
-            className="modal-card" 
+          <div
+            className="modal-card"
             style={{ maxWidth: '440px', width: '100%', margin: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
