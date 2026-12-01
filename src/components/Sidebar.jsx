@@ -450,8 +450,8 @@ function Sidebar({
           </div>
         )}
 
-        {/* Section: Simulator (Only in expanded mode) */}
-        {!isCollapsed && (
+        {/* Section: Simulator (Solo disponible en modo demo local sin Supabase) */}
+        {!isCollapsed && !isCloudConnected && (
           <div>
             <div style={{
               fontSize: '0.68rem',

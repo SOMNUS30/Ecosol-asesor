@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { DEFAULT_INITIAL_PASSWORD_HASH, hashPassword } from './auth';
 import {
   INITIAL_USERS,
   INITIAL_CAMPAIGNS,
@@ -151,12 +152,64 @@ const mapCompanySettingsRow = (data) => ({
 // ============================================================
 
 export const supabaseService = {
+  // --- 0. AUTENTICACIÓN SEGURA ---
+  async authenticateUser(email, plainPassword) {
+    if (!supabase) return { ok: false, error: 'Supabase no está configurado.' };
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail || !plainPassword) {
+      return { ok: false, error: 'Por favor ingresa tu correo y contraseña.' };
+    }
+
+    const passwordHash = await hashPassword(plainPassword);
+
+    // 1. Intentar validación vía función RPC en el servidor PostgreSQL
+    const { data: rpcData, error: rpcError } = await supabase.rpc('authenticate_user', {
+      p_email: cleanEmail,
+      p_password_hash: passwordHash
+    });
+
+    if (!rpcError) {
+      const matched = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+      if (!matched) {
+        return { ok: false, error: 'Correo o contraseña incorrectos.' };
+      }
+      if (matched.active === false) {
+        return { ok: false, error: 'Acceso denegado: tu cuenta ha sido revocada por la administración.' };
+      }
+      return { ok: true, user: mapUserRow(matched) };
+    }
+
+    // 2. Respaldo si aún no se ha ejecutado el SQL actualizado con el RPC
+    const { data: userRow, error: queryError } = await supabase
+      .from('users')
+      .select('id, name, email, phone, role, active, avatar_color, photo, password_hash, created_at')
+      .ilike('email', cleanEmail)
+      .maybeSingle();
+
+    if (queryError) {
+      console.error('Error autenticando usuario en Supabase:', queryError);
+      return {
+        ok: false,
+        error: 'Falta actualizar la columna de contraseñas en Supabase. Ejecuta el archivo supabase_schema.sql en el SQL Editor.'
+      };
+    }
+
+    if (!userRow || !userRow.password_hash || userRow.password_hash !== passwordHash) {
+      return { ok: false, error: 'Correo o contraseña incorrectos.' };
+    }
+    if (userRow.active === false) {
+      return { ok: false, error: 'Acceso denegado: tu cuenta ha sido revocada por la administración.' };
+    }
+
+    return { ok: true, user: mapUserRow(userRow) };
+  },
+
   // --- 1. USUARIOS Y ASESORES ---
   async getUsers() {
     if (!supabase) return null;
     const { data, error } = await supabase
       .from('users')
-      .select('*')
+      .select('id, name, email, phone, role, active, avatar_color, photo, created_at')
       .order('created_at', { ascending: true });
 
     if (error) {
@@ -168,20 +221,23 @@ export const supabaseService = {
 
   async saveUser(user) {
     if (!supabase) return null;
+    const payload = {
+      id: user.id,
+      name: user.name,
+      email: (user.email || '').trim().toLowerCase(),
+      phone: user.phone || '',
+      role: user.role || 'asesor',
+      active: user.active ?? true,
+      avatar_color: user.avatarColor || '#059669',
+      photo: user.photo || '',
+      password_hash: user.passwordHash || DEFAULT_INITIAL_PASSWORD_HASH,
+      created_at: user.createdAt || new Date().toISOString()
+    };
+
     const { data, error } = await supabase
       .from('users')
-      .upsert({
-        id: user.id,
-        name: user.name,
-        email: user.email || '',
-        phone: user.phone || '',
-        role: user.role || 'asesor',
-        active: user.active ?? true,
-        avatar_color: user.avatarColor || '#059669',
-        photo: user.photo || '',
-        created_at: user.createdAt || new Date().toISOString()
-      })
-      .select()
+      .upsert(payload)
+      .select('id, name, email, phone, role, active, avatar_color, photo, created_at')
       .single();
 
     if (error) {
@@ -195,18 +251,19 @@ export const supabaseService = {
     if (!supabase) return null;
     const payload = {};
     if (updates.name !== undefined) payload.name = updates.name;
-    if (updates.email !== undefined) payload.email = updates.email;
+    if (updates.email !== undefined) payload.email = String(updates.email).trim().toLowerCase();
     if (updates.phone !== undefined) payload.phone = updates.phone;
     if (updates.role !== undefined) payload.role = updates.role;
     if (updates.active !== undefined) payload.active = updates.active;
     if (updates.avatarColor !== undefined) payload.avatar_color = updates.avatarColor;
     if (updates.photo !== undefined) payload.photo = updates.photo;
+    if (updates.passwordHash) payload.password_hash = updates.passwordHash;
 
     const { data, error } = await supabase
       .from('users')
       .update(payload)
       .eq('id', id)
-      .select()
+      .select('id, name, email, phone, role, active, avatar_color, photo, created_at')
       .single();
 
     if (error) {
@@ -780,7 +837,8 @@ export const supabaseService = {
               role: u.role,
               active: u.active,
               avatar_color: u.avatarColor,
-              photo: u.photo || ''
+              photo: u.photo || '',
+              password_hash: u.passwordHash || DEFAULT_INITIAL_PASSWORD_HASH
             })),
             { onConflict: 'id', ignoreDuplicates: true }
           )

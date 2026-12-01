@@ -20,9 +20,13 @@ import {
   TrendingUp,
   CheckCircle2,
   Lock,
-  Unlock
+  Unlock,
+  Eye,
+  EyeOff,
+  KeyRound
 } from 'lucide-react';
 import { supabaseService, isSupabaseConfigured } from '../services/supabase';
+import { hashPassword } from '../services/auth';
 
 export default function UsersManagement({
   users,
@@ -44,8 +48,12 @@ export default function UsersManagement({
     phone: '',
     role: 'asesor',
     active: true,
-    photo: ''
+    photo: '',
+    password: '',
+    confirmPassword: ''
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const presetPhotos = [
     { label: 'Hombre 1', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80' },
@@ -68,26 +76,34 @@ export default function UsersManagement({
 
   const openNewModal = () => {
     setEditingUser(null);
+    setShowPassword(false);
+    setFormError('');
     setFormData({
       name: '',
       email: '',
       phone: '+51 ',
       role: 'asesor',
       active: true,
-      photo: ''
+      photo: '',
+      password: '',
+      confirmPassword: ''
     });
     setIsModalOpen(true);
   };
 
   const openEditModal = (user) => {
     setEditingUser(user);
+    setShowPassword(false);
+    setFormError('');
     setFormData({
       name: user.name,
       email: user.email,
       phone: user.phone || '+51 ',
       role: user.role,
       active: user.active,
-      photo: user.photo || ''
+      photo: user.photo || '',
+      password: '',
+      confirmPassword: ''
     });
     setIsModalOpen(true);
   };
@@ -129,17 +145,69 @@ export default function UsersManagement({
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim()) {
-      alert('Por favor completa el nombre y correo electrónico.');
+    setFormError('');
+
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim().toLowerCase();
+
+    if (!cleanName || !cleanEmail) {
+      setFormError('Por favor completa el nombre y correo electrónico.');
       return;
     }
 
+    // Validar correo duplicado
+    const duplicate = users.find(
+      u => u.email?.trim().toLowerCase() === cleanEmail && (!editingUser || u.id !== editingUser.id)
+    );
+    if (duplicate) {
+      setFormError('Ya existe un usuario registrado con ese correo electrónico.');
+      return;
+    }
+
+    const rawPassword = formData.password || '';
+    const rawConfirm = formData.confirmPassword || '';
+
+    // Al crear usuario, la contraseña es obligatoria
+    if (!editingUser) {
+      if (rawPassword.length < 6) {
+        setFormError('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+      if (rawPassword !== rawConfirm) {
+        setFormError('Las contraseñas no coinciden.');
+        return;
+      }
+    } else if (rawPassword.length > 0 || rawConfirm.length > 0) {
+      // Al editar, solo validar si escribió una nueva contraseña
+      if (rawPassword.length < 6) {
+        setFormError('La nueva contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+      if (rawPassword !== rawConfirm) {
+        setFormError('Las contraseñas no coinciden.');
+        return;
+      }
+    }
+
+    const payload = {
+      name: cleanName,
+      email: cleanEmail,
+      phone: formData.phone.trim(),
+      role: formData.role,
+      active: formData.active,
+      photo: formData.photo
+    };
+
+    if (rawPassword.length >= 6) {
+      payload.passwordHash = await hashPassword(rawPassword);
+    }
+
     if (editingUser) {
-      onUpdateUser(editingUser.id, formData);
+      onUpdateUser(editingUser.id, payload);
     } else {
-      onSaveUser(formData);
+      onSaveUser(payload);
     }
     setIsModalOpen(false);
   };
@@ -789,6 +857,89 @@ export default function UsersManagement({
                     <option value="admin">Administrador General (Acceso completo)</option>
                   </select>
                 </div>
+
+                {/* Contraseña de acceso */}
+                <div style={{
+                  background: '#f8fafc',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: '10px',
+                  padding: '12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <KeyRound size={14} color="var(--primary)" />
+                      {editingUser ? 'Cambiar Contraseña (Opcional)' : 'Contraseña de Acceso *'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(prev => !prev)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--slate-500)',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
+                      <span>{showPassword ? 'Ocultar' : 'Mostrar'}</span>
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" style={{ fontSize: '0.72rem' }}>
+                        {editingUser ? 'Nueva Contraseña' : 'Contraseña *'}
+                      </label>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required={!editingUser}
+                        minLength={6}
+                        autoComplete="new-password"
+                        placeholder={editingUser ? 'Dejar vacío para mantener' : 'Mínimo 6 caracteres'}
+                        value={formData.password}
+                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                        className="form-input"
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" style={{ fontSize: '0.72rem' }}>
+                        Confirmar Contraseña {!editingUser ? '*' : ''}
+                      </label>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required={!editingUser || formData.password.length > 0}
+                        autoComplete="new-password"
+                        placeholder="Repite la contraseña"
+                        value={formData.confirmPassword}
+                        onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                        className="form-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {formError && (
+                  <div style={{
+                    background: '#fff1f2',
+                    color: '#be123c',
+                    border: '1px solid #fecdd3',
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    fontSize: '0.78rem',
+                    fontWeight: 600
+                  }}>
+                    {formError}
+                  </div>
+                )}
 
                 {/* 2. CONTROL DE ACCESO AL SISTEMA */}
                 <div style={{

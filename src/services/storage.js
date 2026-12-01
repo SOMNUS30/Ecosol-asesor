@@ -1,3 +1,5 @@
+import { DEFAULT_INITIAL_PASSWORD_HASH } from './auth';
+
 const USERS_KEY = 'ecosol_users';
 const LEADS_KEY = 'ecosol_leads';
 const CURRENT_USER_KEY = 'ecosol_current_user';
@@ -217,6 +219,7 @@ export const INITIAL_USERS = [
     active: true,
     avatarColor: '#059669',
     photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80',
+    passwordHash: DEFAULT_INITIAL_PASSWORD_HASH,
     createdAt: '2026-01-10'
   },
   {
@@ -228,6 +231,7 @@ export const INITIAL_USERS = [
     active: true,
     avatarColor: '#0284c7',
     photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+    passwordHash: DEFAULT_INITIAL_PASSWORD_HASH,
     createdAt: '2026-01-15'
   },
   {
@@ -239,6 +243,7 @@ export const INITIAL_USERS = [
     active: true,
     avatarColor: '#8b5cf6',
     photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80',
+    passwordHash: DEFAULT_INITIAL_PASSWORD_HASH,
     createdAt: '2026-01-20'
   },
   {
@@ -250,6 +255,7 @@ export const INITIAL_USERS = [
     active: true,
     avatarColor: '#d97706',
     photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+    passwordHash: DEFAULT_INITIAL_PASSWORD_HASH,
     createdAt: '2026-02-01'
   }
 ];
@@ -476,7 +482,13 @@ export const storage = {
         localStorage.setItem(USERS_KEY, JSON.stringify(INITIAL_USERS));
         return INITIAL_USERS;
       }
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed)
+        ? parsed.map(u => ({
+            ...u,
+            passwordHash: u.passwordHash || DEFAULT_INITIAL_PASSWORD_HASH
+          }))
+        : INITIAL_USERS;
     } catch {
       return INITIAL_USERS;
     }
@@ -484,9 +496,11 @@ export const storage = {
 
   saveUser: (user) => {
     const users = storage.getUsers();
+    const { password: _unusedPassword, ...safeUser } = user;
     const newUser = {
-      ...user,
+      ...safeUser,
       id: user.id || `usr-${Date.now()}`,
+      passwordHash: user.passwordHash || DEFAULT_INITIAL_PASSWORD_HASH,
       createdAt: user.createdAt || new Date().toISOString().split('T')[0],
       active: user.active !== undefined ? user.active : true,
       avatarColor: user.avatarColor || ['#059669', '#0284c7', '#8b5cf6', '#d97706', '#ec4899'][Math.floor(Math.random() * 5)]
@@ -497,11 +511,12 @@ export const storage = {
   },
 
   updateUser: (id, updates) => {
-    const users = storage.getUsers().map(u => (u.id === id ? { ...u, ...updates } : u));
+    const { password: _unusedPassword, ...safeUpdates } = updates;
+    const users = storage.getUsers().map(u => (u.id === id ? { ...u, ...safeUpdates } : u));
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    const currentUser = storage.getCurrentUser();
+    const currentUser = storage.getCurrentUser(false);
     if (currentUser && currentUser.id === id) {
-      storage.setCurrentUser({ ...currentUser, ...updates });
+      storage.setCurrentUser({ ...currentUser, ...safeUpdates });
     }
     return users.find(u => u.id === id);
   },
@@ -793,7 +808,9 @@ export const storage = {
   },
 
   setCurrentUser: (user) => {
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+    if (!user) return;
+    const { password: _p, passwordHash: _ph, ...safeSessionUser } = user;
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeSessionUser));
   },
 
   logout: () => {

@@ -46,12 +46,47 @@ CREATE TABLE IF NOT EXISTS public.users (
     active BOOLEAN NOT NULL DEFAULT TRUE,
     avatar_color TEXT DEFAULT '#059669',
     photo TEXT DEFAULT '',
+    password_hash TEXT,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW())
 );
+
+-- Migración segura para bases de datos ya desplegadas
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+
+-- Asigna contraseña inicial por defecto ('ecosol2026') solo a usuarios antiguos que no tenían hash
+UPDATE public.users
+SET password_hash = '364a3703321d6d79dc9246225aacf5e680cf111ccedb6541a592cb33b2168bcc'
+WHERE password_hash IS NULL OR TRIM(password_hash) = '';
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique
     ON public.users (LOWER(email))
     WHERE email IS NOT NULL AND TRIM(email) <> '';
+
+-- Función RPC de autenticación segura (verifica correo + hash de contraseña en servidor)
+CREATE OR REPLACE FUNCTION public.authenticate_user(p_email TEXT, p_password_hash TEXT)
+RETURNS TABLE (
+    id TEXT,
+    name TEXT,
+    email TEXT,
+    phone TEXT,
+    role TEXT,
+    active BOOLEAN,
+    avatar_color TEXT,
+    photo TEXT,
+    created_at TIMESTAMPTZ
+)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT u.id, u.name, u.email, u.phone, u.role, u.active, u.avatar_color, u.photo, u.created_at
+    FROM public.users u
+    WHERE LOWER(TRIM(u.email)) = LOWER(TRIM(p_email))
+      AND u.password_hash = p_password_hash
+    LIMIT 1;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.authenticate_user(TEXT, TEXT) TO anon, authenticated;
 
 -- ============================================================================
 -- 4. TABLA: CAMPAÑAS PUBLICITARIAS
@@ -293,12 +328,12 @@ VALUES (
 )
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.users (id, name, email, phone, role, active, avatar_color, photo)
+INSERT INTO public.users (id, name, email, phone, role, active, avatar_color, photo, password_hash)
 VALUES
-  ('usr-1', 'Valentin Admin', 'admin@ecosol.pe', '+51 987 654 321', 'admin', true, '#059669', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80'),
-  ('usr-2', 'Carlos Mendoza', 'carlos@ecosol.pe', '+51 912 345 678', 'asesor', true, '#0284c7', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80'),
-  ('usr-3', 'Lucía Vargas', 'lucia@ecosol.pe', '+51 923 456 789', 'asesor', true, '#8b5cf6', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80'),
-  ('usr-4', 'Diego Torres', 'diego@ecosol.pe', '+51 934 567 890', 'asesor', true, '#d97706', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80')
+  ('usr-1', 'Valentin Admin', 'admin@ecosol.pe', '+51 987 654 321', 'admin', true, '#059669', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80', '364a3703321d6d79dc9246225aacf5e680cf111ccedb6541a592cb33b2168bcc'),
+  ('usr-2', 'Carlos Mendoza', 'carlos@ecosol.pe', '+51 912 345 678', 'asesor', true, '#0284c7', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80', '364a3703321d6d79dc9246225aacf5e680cf111ccedb6541a592cb33b2168bcc'),
+  ('usr-3', 'Lucía Vargas', 'lucia@ecosol.pe', '+51 923 456 789', 'asesor', true, '#8b5cf6', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80', '364a3703321d6d79dc9246225aacf5e680cf111ccedb6541a592cb33b2168bcc'),
+  ('usr-4', 'Diego Torres', 'diego@ecosol.pe', '+51 934 567 890', 'asesor', true, '#d97706', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80', '364a3703321d6d79dc9246225aacf5e680cf111ccedb6541a592cb33b2168bcc')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.campaigns (id, name, color, channels, active)

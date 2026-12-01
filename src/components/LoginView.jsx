@@ -1,36 +1,66 @@
 import React, { useState } from 'react';
-import { Sun, Shield, User, ArrowRight, Lock } from 'lucide-react';
+import { Sun, ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
+import { supabaseService, isSupabaseConfigured } from '../services/supabase';
+import { hashPassword, DEFAULT_INITIAL_PASSWORD_HASH } from '../services/auth';
 
-export default function LoginView({ users, onLoginSuccess, companyInfo }) {
+export default function LoginView({ users, onLoginSuccess, companyInfo, isCloudConnected = isSupabaseConfigured() }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const handleManualLogin = (e) => {
+  const handleManualLogin = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!email.trim()) {
-      setError('Por favor ingresa un correo.');
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      setError('Por favor ingresa tu correo electrónico.');
       return;
     }
 
-    const found = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (!found) {
-      setError('Usuario no registrado. Usa un acceso rápido abajo.');
+    if (!password) {
+      setError('Por favor ingresa tu contraseña.');
       return;
     }
 
-    if (!found.active) {
-      setError('Acceso denegado: El acceso de este usuario ha sido revocado por la administración.');
-      return;
-    }
+    setIsSubmitting(true);
+    try {
+      if (isCloudConnected) {
+        const result = await supabaseService.authenticateUser(cleanEmail, password);
+        if (!result.ok) {
+          setError(result.error || 'Correo o contraseña incorrectos.');
+          return;
+        }
+        onLoginSuccess(result.user);
+        return;
+      }
 
-    onLoginSuccess(found);
+      // Modo local (sin Supabase configurado): validación estricta por hash SHA-256
+      const found = (users || []).find(u => (u.email || '').trim().toLowerCase() === cleanEmail);
+      const enteredHash = await hashPassword(password);
+      const storedHash = found?.passwordHash || DEFAULT_INITIAL_PASSWORD_HASH;
+
+      if (!found || enteredHash !== storedHash) {
+        setError('Correo o contraseña incorrectos.');
+        return;
+      }
+
+      if (!found.active) {
+        setError('Acceso denegado: El acceso de este usuario ha sido revocado por la administración.');
+        return;
+      }
+
+      const { passwordHash: _ph, password: _p, ...safeUser } = found;
+      onLoginSuccess(safeUser);
+    } catch (err) {
+      console.error('Error en inicio de sesión:', err);
+      setError('Ocurrió un error al validar tus credenciales. Intenta nuevamente.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
-
-  const admins = users.filter(u => u.role === 'admin');
-  const advisors = users.filter(u => u.role === 'asesor');
 
   return (
     <div style={{
@@ -43,7 +73,7 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
     }}>
       <div className="clean-card" style={{
         width: '100%',
-        maxWidth: '440px',
+        maxWidth: '420px',
         padding: '36px',
         borderRadius: '28px',
         boxShadow: 'var(--shadow-modal)',
@@ -70,7 +100,7 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
               />
             </div>
           ) : (
-            <div 
+            <div
               className="squircle squircle-lg squircle-emerald"
               style={{
                 margin: '0 auto 16px auto',
@@ -108,190 +138,89 @@ export default function LoginView({ users, onLoginSuccess, companyInfo }) {
             <label className="form-label">Correo Electrónico</label>
             <input
               type="email"
-              placeholder="admin@ecosol.pe o asesor@ecosol.pe"
+              required
+              autoComplete="username"
+              placeholder="usuario@ecosol.pe"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="form-input"
               style={{ borderRadius: '14px' }}
+              disabled={isSubmitting}
             />
           </div>
 
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">Contraseña</label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="form-input"
-              style={{ borderRadius: '14px' }}
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="form-input"
+                style={{ borderRadius: '14px', paddingRight: '42px' }}
+                disabled={isSubmitting}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(prev => !prev)}
+                tabIndex={-1}
+                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--slate-400)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '4px'
+                }}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
+            disabled={isSubmitting}
             className="btn btn-primary"
-            style={{ width: '100%', padding: '12px', borderRadius: '14px', marginTop: '6px', fontSize: '0.9rem' }}
+            style={{
+              width: '100%',
+              padding: '12px',
+              borderRadius: '14px',
+              marginTop: '6px',
+              fontSize: '0.9rem',
+              opacity: isSubmitting ? 0.75 : 1,
+              cursor: isSubmitting ? 'wait' : 'pointer'
+            }}
           >
-            <span>Acceder</span>
+            <span>{isSubmitting ? 'Verificando...' : 'Acceder'}</span>
             <ArrowRight size={16} strokeWidth={2.4} />
           </button>
         </form>
 
-        {/* Divider */}
         <div style={{
+          marginTop: '24px',
+          paddingTop: '16px',
+          borderTop: '1px solid var(--border-color)',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
-          margin: '28px 0 18px 0',
+          justifyContent: 'center',
+          gap: '6px',
+          fontSize: '0.74rem',
           color: 'var(--slate-400)',
-          fontSize: '0.72rem',
-          fontWeight: 800,
-          textTransform: 'uppercase',
-          letterSpacing: '0.06em'
+          fontWeight: 600
         }}>
-          <div style={{ flex: 1, height: '1px', background: 'var(--border-color)' }}></div>
-          <span>Accesos Rápidos Demo</span>
-          <div style={{ flex: 1, height: '1px', background: 'var(--border-color)' }}></div>
-        </div>
-
-        {/* Fast Login Pills */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {admins.map(admin => (
-            <button
-              key={admin.id}
-              type="button"
-              onClick={() => onLoginSuccess(admin)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                borderRadius: '16px',
-                border: '1px solid var(--border-color)',
-                background: '#ffffff',
-                textAlign: 'left',
-                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: 'var(--shadow-xs)'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#f8fafc';
-                e.currentTarget.style.borderColor = 'var(--border-hover)';
-                e.currentTarget.style.transform = 'translateY(-1px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#ffffff';
-                e.currentTarget.style.borderColor = 'var(--border-color)';
-                e.currentTarget.style.transform = 'translateY(0)';
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div 
-                  className="squircle"
-                  style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '10px',
-                    overflow: 'hidden',
-                    background: admin.avatarColor || 'var(--primary)',
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '0.75rem'
-                  }}
-                >
-                  {admin.photo ? (
-                    <img src={admin.photo} alt={admin.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    admin.name.charAt(0)
-                  )}
-                </div>
-                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  {admin.name}
-                </span>
-              </div>
-              <span className="badge badge-admin">
-                <span className="badge-dot"></span>
-                Admin →
-              </span>
-            </button>
-          ))}
-
-          {advisors.map(adv => (
-            <button
-              key={adv.id}
-              type="button"
-              onClick={() => {
-                if (!adv.active) {
-                  setError(`Acceso denegado: El acceso del asesor "${adv.name}" ha sido revocado por la administración.`);
-                  return;
-                }
-                onLoginSuccess(adv);
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                borderRadius: '16px',
-                border: `1px solid ${adv.active ? 'var(--border-color)' : '#fecdd3'}`,
-                background: adv.active ? '#ffffff' : '#fff1f2',
-                textAlign: 'left',
-                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                opacity: adv.active ? 1 : 0.75,
-                boxShadow: 'var(--shadow-xs)'
-              }}
-              onMouseEnter={(e) => {
-                if (adv.active) {
-                  e.currentTarget.style.background = '#f8fafc';
-                  e.currentTarget.style.borderColor = 'var(--border-hover)';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (adv.active) {
-                  e.currentTarget.style.background = '#ffffff';
-                  e.currentTarget.style.borderColor = 'var(--border-color)';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                }
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div 
-                  className="squircle"
-                  style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '10px',
-                    overflow: 'hidden',
-                    background: adv.avatarColor || '#0284c7',
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '0.75rem'
-                  }}
-                >
-                  {adv.photo ? (
-                    <img src={adv.photo} alt={adv.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    adv.name.charAt(0)
-                  )}
-                </div>
-                <div>
-                  <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                    {adv.name}
-                  </span>
-                  {!adv.active && (
-                    <span style={{ fontSize: '0.68rem', color: '#e11d48', marginLeft: '6px', fontWeight: 700 }}>
-                      (Revocado)
-                    </span>
-                  )}
-                </div>
-              </div>
-              <span className={`badge ${adv.active ? 'badge-asesor' : 'badge-descartado'}`}>
-                <span className="badge-dot"></span>
-                {adv.active ? 'Asesor →' : 'Bloqueado'}
-              </span>
-            </button>
-          ))}
+          <Lock size={13} />
+          <span>Acceso restringido con credenciales autorizadas</span>
         </div>
       </div>
     </div>

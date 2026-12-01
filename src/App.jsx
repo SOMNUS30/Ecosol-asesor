@@ -491,6 +491,7 @@ export default function App() {
         users={users}
         onLoginSuccess={handleLogin}
         companyInfo={companyInfo}
+        isCloudConnected={CLOUD_ENABLED}
       />
     );
   }
