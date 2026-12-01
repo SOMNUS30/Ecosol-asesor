@@ -169,10 +169,14 @@ export default function UsersManagement({
     const rawPassword = formData.password || '';
     const rawConfirm = formData.confirmPassword || '';
 
-    // Al crear usuario, la contraseña es obligatoria
+    // Al crear usuario, la contraseña es obligatoria (sin mínimo, máximo 10 caracteres)
     if (!editingUser) {
-      if (rawPassword.length < 6) {
-        setFormError('La contraseña debe tener al menos 6 caracteres.');
+      if (rawPassword.length === 0) {
+        setFormError('Por favor ingresa una contraseña.');
+        return;
+      }
+      if (rawPassword.length > 10) {
+        setFormError('La contraseña puede tener como máximo 10 caracteres.');
         return;
       }
       if (rawPassword !== rawConfirm) {
@@ -181,8 +185,12 @@ export default function UsersManagement({
       }
     } else if (rawPassword.length > 0 || rawConfirm.length > 0) {
       // Al editar, solo validar si escribió una nueva contraseña
-      if (rawPassword.length < 6) {
-        setFormError('La nueva contraseña debe tener al menos 6 caracteres.');
+      if (rawPassword.length === 0) {
+        setFormError('Por favor ingresa la nueva contraseña.');
+        return;
+      }
+      if (rawPassword.length > 10) {
+        setFormError('La nueva contraseña puede tener como máximo 10 caracteres.');
         return;
       }
       if (rawPassword !== rawConfirm) {
@@ -200,7 +208,7 @@ export default function UsersManagement({
       photo: formData.photo
     };
 
-    if (rawPassword.length >= 6) {
+    if (rawPassword.length > 0) {
       payload.passwordHash = await hashPassword(rawPassword);
     }
 
@@ -901,11 +909,11 @@ export default function UsersManagement({
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required={!editingUser}
-                        minLength={6}
+                        maxLength={10}
                         autoComplete="new-password"
-                        placeholder={editingUser ? 'Dejar vacío para mantener' : 'Mínimo 6 caracteres'}
+                        placeholder={editingUser ? 'Dejar vacío para mantener' : 'Máximo 10 caracteres'}
                         value={formData.password}
-                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, password: e.target.value.slice(0, 10) })}
                         className="form-input"
                       />
                     </div>
@@ -917,10 +925,11 @@ export default function UsersManagement({
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required={!editingUser || formData.password.length > 0}
+                        maxLength={10}
                         autoComplete="new-password"
                         placeholder="Repite la contraseña"
                         value={formData.confirmPassword}
-                        onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value.slice(0, 10) })}
                         className="form-input"
                       />
                     </div>
