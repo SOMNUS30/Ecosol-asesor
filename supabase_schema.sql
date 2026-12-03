@@ -357,3 +357,6 @@ VALUES
   ('camp-2', 'LANZAMIENTO VERANO 2026', 'sky', '["TikTok Inmobiliario", "Facebook Ads Lotes", "WhatsApp Inmobiliaria"]'::jsonb, true),
   ('camp-3', 'PRE-VENTA EXCLUSIVA CIENEGUILLA', 'emerald', '["Google / Web Lotes", "Facebook Ads Lotes", "Instagram Ads Lotes"]'::jsonb, true)
 ON CONFLICT (id) DO NOTHING;
+
+-- Recargar caché de esquema de PostgREST inmediatamente
+NOTIFY pgrst, 'reload schema';
