@@ -122,19 +122,20 @@ export default function LeadDetailsDrawer({
   const hasCustomCampaign = editCampaign && !campaignNames.includes(editCampaign);
 
   const getStatusBadge = (status) => {
+    const pillStyle = { whiteSpace: 'nowrap', fontSize: '0.72rem', padding: '4px 10px', lineHeight: 1.2 };
     switch (status) {
       case 'nuevo':
-        return <span className="badge badge-nuevo">Nuevo / Por Contactar</span>;
+        return <span className="badge badge-nuevo" style={pillStyle}>Nuevo / Por Contactar</span>;
       case 'en_gestion':
-        return <span className="badge badge-en-gestion">En Seguimiento</span>;
+        return <span className="badge badge-en-gestion" style={pillStyle}>En Seguimiento</span>;
       case 'separado':
-        return <span className="badge badge-separado">Lote Separado</span>;
+        return <span className="badge badge-separado" style={pillStyle}>Lote Separado</span>;
       case 'cerrado':
-        return <span className="badge badge-cerrado">Lote Vendido</span>;
+        return <span className="badge badge-cerrado" style={pillStyle}>Lote Vendido</span>;
       case 'descartado':
-        return <span className="badge badge-descartado">Descartado</span>;
+        return <span className="badge badge-descartado" style={pillStyle}>Descartado</span>;
       default:
-        return <span className="badge badge-nuevo">{status}</span>;
+        return <span className="badge badge-nuevo" style={pillStyle}>{status}</span>;
     }
   };
 
@@ -199,50 +200,105 @@ export default function LeadDetailsDrawer({
       }}>
         {/* Header */}
         <div style={{
-          padding: '20px 24px',
+          padding: '18px 24px',
           borderBottom: '1px solid var(--border-light)',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'var(--bg-subtle)'
+          flexDirection: 'column',
+          gap: '12px',
+          background: '#f8fafc'
         }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+          {/* Row 1: Badges + Close button */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
               {getStatusBadge(lead.status)}
-              <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                ID: {lead.id}
-              </span>
               {lead.isSelfGenerated ? (
-                <span style={{ fontSize: '0.68rem', fontWeight: 700, background: '#047857', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
+                <span style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  background: '#047857',
+                  color: '#ffffff',
+                  padding: '4px 10px',
+                  borderRadius: '9999px',
+                  whiteSpace: 'nowrap',
+                  lineHeight: 1.2
+                }}>
                   Prospección Propia
                 </span>
               ) : (
-                <span style={{ fontSize: '0.68rem', fontWeight: 700, background: '#1d4ed8', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
+                <span style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  background: '#1e3a8a',
+                  color: '#ffffff',
+                  padding: '4px 10px',
+                  borderRadius: '9999px',
+                  whiteSpace: 'nowrap',
+                  lineHeight: 1.2
+                }}>
                   Asignado por Admin
                 </span>
               )}
             </div>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
-              {lead.clientName}
-            </h2>
+
+            <button
+              onClick={onClose}
+              aria-label="Cerrar panel"
+              style={{
+                borderRadius: '50%',
+                width: '32px',
+                height: '32px',
+                padding: 0,
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
+                color: '#475569',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0
+              }}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+
+          {/* Row 2: Client Name + ID + Edit button */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{
+                fontSize: '1.28rem',
+                fontWeight: 800,
+                color: '#0f172a',
+                margin: 0,
+                lineHeight: 1.2,
+                wordBreak: 'break-word'
+              }}>
+                {lead.clientName}
+              </h2>
+              <div style={{ fontSize: '0.72rem', color: '#64748b', fontFamily: 'monospace', marginTop: '3px' }}>
+                ID: {lead.id}
+              </div>
+            </div>
+
             {canEdit && (
               <button
                 type="button"
                 onClick={() => (isEditing ? setIsEditing(false) : handleOpenEdit())}
-                className="btn btn-secondary btn-sm"
                 style={{
-                  borderRadius: '10px',
-                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  height: '34px',
+                  padding: '0 14px',
                   fontSize: '0.78rem',
                   fontWeight: 700,
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: isEditing ? '#ecfdf5' : '#ffffff',
-                  borderColor: isEditing ? '#059669' : 'var(--border-color)',
-                  color: isEditing ? '#047857' : 'var(--text-main)'
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  cursor: 'pointer',
+                  background: isEditing ? '#0f172a' : '#ffffff',
+                  border: isEditing ? '1px solid #0f172a' : '1px solid #cbd5e1',
+                  color: isEditing ? '#ffffff' : '#0f172a'
                 }}
                 title="Editar datos del prospecto"
               >
@@ -250,24 +306,17 @@ export default function LeadDetailsDrawer({
                 <span>{isEditing ? 'Editando' : 'Editar Datos'}</span>
               </button>
             )}
-            <button
-              onClick={onClose}
-              className="btn btn-secondary btn-sm"
-              style={{ borderRadius: '50%', width: '34px', height: '34px', padding: 0 }}
-            >
-              <X size={18} />
-            </button>
           </div>
         </div>
 
         {/* Content body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
-          {/* Prompt to complete name if unnamed */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px 24px' }}>
+          {/* Prompt to complete name if unnamed (solid slate style, no orange/neon) */}
           {canEdit && isUnnamed && !isEditing && (
             <div style={{
-              background: '#fffbeb',
-              border: '1px solid #fde68a',
-              borderRadius: '14px',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              borderRadius: '10px',
               padding: '12px 14px',
               marginBottom: '16px',
               display: 'flex',
@@ -275,19 +324,20 @@ export default function LeadDetailsDrawer({
               justifyContent: 'space-between',
               gap: '12px'
             }}>
-              <div style={{ fontSize: '0.8rem', color: '#92400e', fontWeight: 600, lineHeight: 1.35 }}>
+              <div style={{ fontSize: '0.8rem', color: '#334155', fontWeight: 600, lineHeight: 1.4 }}>
                 Este prospecto aún no tiene nombre registrado. Puedes agregarlo cuando te responda por WhatsApp.
               </div>
               <button
                 type="button"
                 onClick={handleOpenEdit}
                 style={{
-                  background: '#d97706',
+                  background: '#0f172a',
                   color: '#ffffff',
                   border: 'none',
-                  borderRadius: '10px',
-                  padding: '7px 12px',
-                  fontSize: '0.76rem',
+                  borderRadius: '8px',
+                  height: '34px',
+                  padding: '0 14px',
+                  fontSize: '0.78rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -462,25 +512,53 @@ export default function LeadDetailsDrawer({
             </form>
           )}
           {/* Action buttons (WhatsApp & Add Activity) */}
-          <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
             <a
               href={wspUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-wsp"
-              style={{ flex: 1, textDecoration: 'none', padding: '12px' }}
+              style={{
+                height: '42px',
+                borderRadius: '10px',
+                background: '#15803d',
+                color: '#ffffff',
+                border: 'none',
+                textDecoration: 'none',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer'
+              }}
             >
-              <MessageCircle size={18} />
-              Abrir WhatsApp
+              <MessageCircle size={17} />
+              <span>Abrir WhatsApp</span>
             </a>
 
             <button
+              type="button"
               onClick={() => onOpenActivityModal(lead)}
-              className="btn btn-primary"
-              style={{ flex: 1, padding: '12px' }}
+              style={{
+                height: '42px',
+                borderRadius: '10px',
+                background: '#0f172a',
+                color: '#ffffff',
+                border: 'none',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer'
+              }}
             >
-              <PlusCircle size={18} />
-              Registrar Gestión
+              <PlusCircle size={17} />
+              <span>Registrar Gestión</span>
             </button>
           </div>
 
@@ -488,9 +566,9 @@ export default function LeadDetailsDrawer({
           {lead.status === 'cerrado' ? (
             <div style={{
               background: '#f8fafc',
-              border: '1.5px solid #cbd5e1',
-              borderRadius: '14px',
-              padding: '12px 16px',
+              border: '1px solid #cbd5e1',
+              borderRadius: '12px',
+              padding: '12px 14px',
               marginBottom: '20px',
               display: 'flex',
               alignItems: 'center',
@@ -507,12 +585,13 @@ export default function LeadDetailsDrawer({
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center'
+                  justifyContent: 'center',
+                  flexShrink: 0
                 }}>
-                  <Check size={18} strokeWidth={2.5} />
+                  <Check size={16} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#047857' }}>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#047857' }}>
                     Venta Cerrada y Registrada
                   </div>
                   <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
@@ -526,18 +605,19 @@ export default function LeadDetailsDrawer({
                   type="button"
                   onClick={() => onOpenChecklistModal(lead)}
                   style={{
-                    padding: '8px 14px',
-                    fontSize: '0.82rem',
+                    height: '36px',
+                    padding: '0 14px',
+                    fontSize: '0.8rem',
                     fontWeight: 700,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    background: '#c2410c',
+                    background: '#0f172a',
                     color: '#ffffff',
                     border: 'none',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(194, 65, 12, 0.3)'
+                    whiteSpace: 'nowrap'
                   }}
                   title="Abrir y generar Check List Oficial en PDF"
                 >
@@ -551,23 +631,24 @@ export default function LeadDetailsDrawer({
               <button
                 type="button"
                 onClick={() => onOpenActivityModal(lead, 'cierre')}
-                className="btn"
                 style={{
                   width: '100%',
-                  border: '2px solid #047857',
-                  background: '#ffffff',
-                  color: '#047857',
-                  fontWeight: 800,
-                  padding: '11px 14px',
-                  borderRadius: '12px',
+                  height: '42px',
+                  border: 'none',
+                  background: '#047857',
+                  color: '#ffffff',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  borderRadius: '10px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
                 }}
               >
-                <Award size={18} />
+                <Award size={17} />
                 <span>Cerrar Venta de este Lote</span>
               </button>
             </div>
@@ -576,44 +657,46 @@ export default function LeadDetailsDrawer({
               <button
                 type="button"
                 onClick={() => onOpenActivityModal(lead, 'separacion')}
-                className="btn"
                 style={{
-                  border: '2px solid #7e22ce',
-                  background: '#ffffff',
-                  color: '#7e22ce',
-                  fontWeight: 800,
-                  padding: '10px 12px',
-                  borderRadius: '12px',
+                  height: '42px',
+                  border: 'none',
+                  background: '#5b21b6',
+                  color: '#ffffff',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  borderRadius: '10px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
                 }}
               >
                 <Bookmark size={16} />
-                Separar Lote
+                <span>Separar Lote</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenActivityModal(lead, 'cierre')}
-                className="btn"
                 style={{
-                  border: '2px solid #047857',
-                  background: '#ffffff',
-                  color: '#047857',
-                  fontWeight: 800,
-                  padding: '10px 12px',
-                  borderRadius: '12px',
+                  height: '42px',
+                  border: 'none',
+                  background: '#047857',
+                  color: '#ffffff',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  borderRadius: '10px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
                 }}
               >
                 <Award size={16} />
-                Cerrar Venta
+                <span>Cerrar Venta</span>
               </button>
             </div>
           )}
