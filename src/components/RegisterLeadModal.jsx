@@ -163,17 +163,19 @@ export default function RegisterLeadModal({
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanContact = normalizeWhatsAppContact(phone);
-    if (!clientName.trim() || !cleanContact) {
-      alert('Por favor ingresa el nombre del cliente y su número o usuario de WhatsApp (ej. 987654321 o @usuario).');
+    if (!cleanContact) {
+      alert('Por favor ingresa el número o usuario de WhatsApp del cliente (ej. 987654321 o @usuario).');
       return;
     }
+
+    const finalName = clientName.trim() ? clientName.trim().toUpperCase() : 'SIN NOMBRE';
 
     const finalInterest = selectedProject === 'AMBOS'
       ? 'Jardines del Sol y Lotezaso'
       : selectedProject;
 
     onSave({
-      clientName: clientName.trim().toUpperCase(),
+      clientName: finalName,
       phone: cleanContact,
       origin,
       campaign: activeCampaign ? activeCampaign.name : '',
@@ -263,11 +265,10 @@ export default function RegisterLeadModal({
             )}
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Nombre del Cliente / Contacto *</label>
+              <label className="form-label">Nombre del Cliente / Contacto (Opcional)</label>
               <input
                 type="text"
-                required
-                placeholder="ej: CARLOS MENDOZA O MARIANA TORRES"
+                placeholder="ej: CARLOS MENDOZA (Déjalo vacío si aún no dio su nombre)"
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value.toUpperCase())}
                 className="form-input"

@@ -529,11 +529,12 @@ export default function SalesView({
                   const isSeparado = lead.status === 'separado';
                   const isUsername = lead.phone && (lead.phone.startsWith('@') || /[a-zA-Z]/.test(lead.phone));
                   const contactDisplay = formatWhatsAppDisplay(lead.phone);
+                  const greetingName = lead.clientName && lead.clientName !== 'SIN NOMBRE' ? `Hola ${lead.clientName}` : 'Hola';
                   const wspUrl = getWhatsAppUrl(
                     lead.phone, 
                     isVenta 
-                      ? `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu lote adquirido en ${lead.project || 'el proyecto'}.`
-                      : `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol. Te escribo sobre tu separación del lote en ${lead.project || 'el proyecto'}.`
+                      ? `${greetingName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu lote adquirido en ${lead.project || 'el proyecto'}.`
+                      : `${greetingName}, te saluda ${currentUser.name} de Ecosol. Te escribo sobre tu separación del lote en ${lead.project || 'el proyecto'}.`
                   );
 
                   return (

@@ -654,9 +654,14 @@ export const storage = {
           });
         }
 
+        const normalizedPhone = updates.phone !== undefined ? normalizeWhatsAppContact(updates.phone) : l.phone;
+        const normalizedOrigin = updates.origin !== undefined ? normalizeOriginChannel(updates.origin) : l.origin;
+
         updatedLead = {
           ...l,
           ...updates,
+          phone: normalizedPhone,
+          origin: normalizedOrigin,
           ...(updates.project !== undefined ? { project: updates.project } : {}),
           ...(updates.campaign !== undefined ? { campaign: updates.campaign } : {}),
           advisorName,
@@ -668,6 +673,22 @@ export const storage = {
     });
 
     localStorage.setItem(LEADS_KEY, JSON.stringify(newLeads));
+
+    // Sincronizar nombre o teléfono en los mensajes locales asociados al lead
+    if (updatedLead && (updates.clientName !== undefined || updates.phone !== undefined)) {
+      const existingMessages = storage.getMessages();
+      const updatedMessages = existingMessages.map(m => (
+        m.leadId === id
+          ? {
+              ...m,
+              ...(updates.clientName !== undefined ? { leadName: updatedLead.clientName } : {}),
+              ...(updates.phone !== undefined ? { phone: updatedLead.phone } : {})
+            }
+          : m
+      ));
+      localStorage.setItem(MESSAGES_KEY, JSON.stringify(updatedMessages));
+    }
+
     return updatedLead;
   },
 

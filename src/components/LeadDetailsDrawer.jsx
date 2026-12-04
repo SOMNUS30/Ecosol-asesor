@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { 
   X, 
   MessageCircle, 
@@ -19,24 +20,106 @@ import {
   SunMedium,
   Landmark,
   Megaphone,
-  Check
+  Check,
+  Edit2,
+  AtSign
 } from 'lucide-react';
-import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
+import {
+  OFFICIAL_CHANNELS,
+  getCampaignBadgeStyle,
+  formatWhatsAppDisplay,
+  getWhatsAppUrl,
+  normalizeWhatsAppContact
+} from '../services/storage';
 
 export default function LeadDetailsDrawer({ 
   lead, 
   onClose, 
   onOpenActivityModal, 
-  advisors, 
-  onReassign, 
+  advisors,
+  campaigns = [],
+  onReassign,
+  onUpdateLead,
   onRequestDelete,
   currentUser,
   onOpenChecklistModal
 }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editOrigin, setEditOrigin] = useState('WhatsApp Inmobiliaria');
+  const [editCampaign, setEditCampaign] = useState('');
+  const [editProject, setEditProject] = useState('JARDINES DEL SOL');
+  const [editEstimatedAmount, setEditEstimatedAmount] = useState('');
+
+  const detectLeadProject = (targetLead) => {
+    const proj = (targetLead?.project || targetLead?.interest || '').toUpperCase();
+    if (proj.includes('JARDINES DEL SOL') && proj.includes('LOTEZASO')) return 'JARDINES DEL SOL / LOTEZASO';
+    if (proj.includes('LOTEZASO')) return 'LOTEZASO';
+    return 'JARDINES DEL SOL';
+  };
+
+  useEffect(() => {
+    setIsEditing(false);
+    if (lead) {
+      setEditName(lead.clientName === 'SIN NOMBRE' ? '' : (lead.clientName || ''));
+      setEditPhone(lead.phone || '');
+      setEditOrigin(lead.origin || 'WhatsApp Inmobiliaria');
+      setEditCampaign(lead.campaign || '');
+      setEditProject(detectLeadProject(lead));
+      setEditEstimatedAmount(lead.estimatedAmount ? String(lead.estimatedAmount) : '');
+    }
+  }, [lead?.id]);
+
   if (!lead) return null;
 
   const isAdmin = currentUser?.role === 'admin';
-  const wspUrl = getWhatsAppUrl(lead.phone, `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes en venta.`);
+  const canEdit = Boolean(onUpdateLead) && (isAdmin || lead.advisorId === currentUser?.id);
+  const isUnnamed = !lead.clientName || lead.clientName.trim().toUpperCase() === 'SIN NOMBRE';
+  const wspGreeting = isUnnamed ? 'Hola' : `Hola ${lead.clientName}`;
+  const wspUrl = getWhatsAppUrl(lead.phone, `${wspGreeting}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes en venta.`);
+
+  const handleOpenEdit = () => {
+    setEditName(isUnnamed ? '' : (lead.clientName || ''));
+    setEditPhone(lead.phone || '');
+    setEditOrigin(lead.origin || 'WhatsApp Inmobiliaria');
+    setEditCampaign(lead.campaign || '');
+    setEditProject(detectLeadProject(lead));
+    setEditEstimatedAmount(lead.estimatedAmount ? String(lead.estimatedAmount) : '');
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    const cleanContact = normalizeWhatsAppContact(editPhone);
+    if (!cleanContact) {
+      alert('Por favor ingresa un número o usuario de WhatsApp válido (ej. 987654321 o @usuario).');
+      return;
+    }
+
+    const finalName = editName.trim() ? editName.trim().toUpperCase() : 'SIN NOMBRE';
+    const finalInterest = lead.mz && lead.lote
+      ? `${editProject} - Mz ${lead.mz} Lote ${lead.lote}`
+      : (editProject === 'JARDINES DEL SOL / LOTEZASO' ? 'Jardines del Sol y Lotezaso' : editProject);
+
+    onUpdateLead(lead.id, {
+      clientName: finalName,
+      phone: cleanContact,
+      origin: editOrigin,
+      campaign: editCampaign,
+      project: editProject,
+      interest: finalInterest,
+      estimatedAmount: Number(editEstimatedAmount) || 0
+    });
+    setIsEditing(false);
+  };
+
+  const channelOptions = OFFICIAL_CHANNELS.includes(editOrigin)
+    ? OFFICIAL_CHANNELS
+    : [editOrigin, ...OFFICIAL_CHANNELS].filter(Boolean);
+
+  const campaignNames = campaigns.map(c => c.name);
+  const hasCustomCampaign = editCampaign && !campaignNames.includes(editCampaign);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -144,6 +227,29 @@ export default function LeadDetailsDrawer({
             </h2>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => (isEditing ? setIsEditing(false) : handleOpenEdit())}
+                className="btn btn-secondary btn-sm"
+                style={{
+                  borderRadius: '10px',
+                  padding: '6px 12px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: isEditing ? '#ecfdf5' : '#ffffff',
+                  borderColor: isEditing ? '#059669' : 'var(--border-color)',
+                  color: isEditing ? '#047857' : 'var(--text-main)'
+                }}
+                title="Editar datos del prospecto"
+              >
+                <Edit2 size={14} />
+                <span>{isEditing ? 'Editando' : 'Editar Datos'}</span>
+              </button>
+            )}
             <button
               onClick={onClose}
               className="btn btn-secondary btn-sm"
@@ -156,6 +262,205 @@ export default function LeadDetailsDrawer({
 
         {/* Content body */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
+          {/* Prompt to complete name if unnamed */}
+          {canEdit && isUnnamed && !isEditing && (
+            <div style={{
+              background: '#fffbeb',
+              border: '1px solid #fde68a',
+              borderRadius: '14px',
+              padding: '12px 14px',
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px'
+            }}>
+              <div style={{ fontSize: '0.8rem', color: '#92400e', fontWeight: 600, lineHeight: 1.35 }}>
+                Este prospecto aún no tiene nombre registrado. Puedes agregarlo cuando te responda por WhatsApp.
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenEdit}
+                style={{
+                  background: '#d97706',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '7px 12px',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0
+                }}
+              >
+                Agregar Nombre
+              </button>
+            </div>
+          )}
+
+          {/* Inline Edit Form */}
+          {canEdit && isEditing && (
+            <form
+              onSubmit={handleSaveEdit}
+              style={{
+                background: '#f8fafc',
+                border: '1.5px solid #cbd5e1',
+                borderRadius: '16px',
+                padding: '18px',
+                marginBottom: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  Editar Datos del Prospecto
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '2px' }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div>
+                <label className="form-label" style={{ fontSize: '0.76rem' }}>Nombre del Cliente (Opcional)</label>
+                <input
+                  type="text"
+                  placeholder="ej: CARLOS MENDOZA"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value.toUpperCase())}
+                  className="form-input"
+                  style={{ borderRadius: '12px', textTransform: 'uppercase', fontSize: '0.86rem' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>WhatsApp (Número o @usuario) *</label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type="text"
+                      required
+                      placeholder="ej: 987654321 o @usuario"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      className="form-input"
+                      style={{ paddingLeft: '34px', borderRadius: '12px', fontFamily: 'monospace', fontSize: '0.84rem' }}
+                    />
+                    {(editPhone.trim().startsWith('@') || /[a-zA-Z]/.test(editPhone)) ? (
+                      <AtSign size={14} color="#047857" style={{ position: 'absolute', left: '11px', top: '12px' }} />
+                    ) : (
+                      <Phone size={14} color="var(--slate-400)" style={{ position: 'absolute', left: '11px', top: '12px' }} />
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Precio Estimado (S/.)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="0"
+                    value={editEstimatedAmount}
+                    onChange={(e) => setEditEstimatedAmount(e.target.value)}
+                    className="form-input"
+                    style={{ borderRadius: '12px', fontSize: '0.86rem' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Canal de Origen</label>
+                  <select
+                    value={editOrigin}
+                    onChange={(e) => setEditOrigin(e.target.value)}
+                    className="form-select"
+                    style={{ borderRadius: '12px', fontSize: '0.84rem', fontWeight: 600 }}
+                  >
+                    {channelOptions.map(ch => (
+                      <option key={ch} value={ch}>{ch}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Campaña Publicitaria</label>
+                  <select
+                    value={editCampaign}
+                    onChange={(e) => setEditCampaign(e.target.value)}
+                    className="form-select"
+                    style={{ borderRadius: '12px', fontSize: '0.84rem', fontWeight: 600 }}
+                  >
+                    <option value="">Orgánico / Directo</option>
+                    {hasCustomCampaign && (
+                      <option value={editCampaign}>{editCampaign}</option>
+                    )}
+                    {campaigns.map(c => (
+                      <option key={c.id} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="form-label" style={{ fontSize: '0.76rem' }}>Proyecto de Interés</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                  {[
+                    { value: 'JARDINES DEL SOL', label: 'Jardines del Sol', color: '#047857', bg: '#ecfdf5' },
+                    { value: 'LOTEZASO', label: 'Lotezaso', color: '#c2410c', bg: '#fff7ed' },
+                    { value: 'JARDINES DEL SOL / LOTEZASO', label: 'Ambos', color: '#7e22ce', bg: '#faf5ff' }
+                  ].map(opt => {
+                    const active = editProject === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setEditProject(opt.value)}
+                        style={{
+                          padding: '8px 10px',
+                          borderRadius: '10px',
+                          border: active ? `2px solid ${opt.color}` : '1px solid var(--border-color)',
+                          background: active ? opt.bg : '#ffffff',
+                          color: active ? opt.color : 'var(--slate-600)',
+                          fontSize: '0.76rem',
+                          fontWeight: 800,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', paddingTop: '4px' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="btn btn-secondary btn-sm"
+                  style={{ borderRadius: '10px', padding: '8px 14px' }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-sm"
+                  style={{ borderRadius: '10px', padding: '8px 16px' }}
+                >
+                  <Check size={15} />
+                  <span>Guardar Cambios</span>
+                </button>
+              </div>
+            </form>
+          )}
           {/* Action buttons (WhatsApp & Add Activity) */}
           <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
             <a

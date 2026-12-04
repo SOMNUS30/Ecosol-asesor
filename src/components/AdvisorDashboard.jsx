@@ -584,7 +584,8 @@ function AdvisorDashboard({
                 filteredMyLeads.map(lead => {
                   const isUsername = lead.phone && (lead.phone.startsWith('@') || /[a-zA-Z]/.test(lead.phone));
                   const contactDisplay = formatWhatsAppDisplay(lead.phone);
-                  const greeting = `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes de terreno en venta. ¿En qué podemos ayudarte el día de hoy?`;
+                  const greetingName = lead.clientName && lead.clientName !== 'SIN NOMBRE' ? `Hola ${lead.clientName}` : 'Hola';
+                  const greeting = `${greetingName}, te saluda ${currentUser.name} de Ecosol Inmobiliaria. Te escribo con respecto a tu consulta sobre los lotes de terreno en venta. ¿En qué podemos ayudarte el día de hoy?`;
                   const wspUrl = getWhatsAppUrl(lead.phone, greeting);
                   const lastActivity = lead.activities?.[0];
 

@@ -450,7 +450,8 @@ function AdminDashboard({
                   filteredLeads.map(lead => {
                     const isUsername = lead.phone && (lead.phone.startsWith('@') || /[a-zA-Z]/.test(lead.phone));
                     const contactDisplay = formatWhatsAppDisplay(lead.phone);
-                    const wspUrl = getWhatsAppUrl(lead.phone, `Hola ${lead.clientName}, te saluda ${currentUser.name} de Ecosol.`);
+                    const greetingName = lead.clientName && lead.clientName !== 'SIN NOMBRE' ? `Hola ${lead.clientName}` : 'Hola';
+                    const wspUrl = getWhatsAppUrl(lead.phone, `${greetingName}, te saluda ${currentUser.name} de Ecosol.`);
 
                     return (
                       <tr

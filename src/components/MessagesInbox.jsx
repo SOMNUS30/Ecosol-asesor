@@ -160,7 +160,8 @@ function MessagesInbox({
           filteredMessages.map(msg => {
             const isUsername = msg.phone && (msg.phone.startsWith('@') || /[a-zA-Z]/.test(msg.phone));
             const contactDisplay = formatWhatsAppDisplay(msg.phone);
-            const wspUrl = getWhatsAppUrl(msg.phone, `Hola ${msg.leadName}, te saluda ${currentUser.name} de Ecosol.`);
+            const greetingName = msg.leadName && msg.leadName !== 'SIN NOMBRE' ? `Hola ${msg.leadName}` : 'Hola';
+            const wspUrl = getWhatsAppUrl(msg.phone, `${greetingName}, te saluda ${currentUser.name} de Ecosol.`);
             const advisorObj = users.find(u => u.id === msg.advisorId);
             const advisorName = advisorObj?.name || 'Asesor';
             const displayText = formatMessageText(msg, advisorName);

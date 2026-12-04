@@ -536,6 +536,14 @@ export const supabaseService = {
       throw error;
     }
 
+    // Sincronizar nombre/teléfono en notificaciones asociadas a este lead
+    if (updates.clientName !== undefined || updates.phone !== undefined) {
+      const msgPatch = {};
+      if (updates.clientName !== undefined) msgPatch.lead_name = data.client_name;
+      if (updates.phone !== undefined) msgPatch.phone = data.phone;
+      await supabase.from('messages').update(msgPatch).eq('lead_id', id);
+    }
+
     // Notificación solo si cambió de asesor
     if (updates.advisorId && updates.advisorId !== currentLead?.advisor_id) {
       await supabase.from('messages').insert({

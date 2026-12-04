@@ -464,6 +464,38 @@ export default function App() {
     }
   };
 
+  const handleUpdateLead = (leadId, updates) => {
+    const updatedLead = storage.updateLead(leadId, updates, currentUser?.name);
+    if (!updatedLead) return;
+
+    setLeads(prev => prev.map(l => (l.id === leadId ? updatedLead : l)));
+    if (selectedLead && selectedLead.id === leadId) {
+      setSelectedLead(updatedLead);
+    }
+    if (checklistLead && checklistLead.id === leadId) {
+      setChecklistLead(updatedLead);
+    }
+    if (updates.clientName !== undefined || updates.phone !== undefined) {
+      setMessages(prev => prev.map(m => (
+        m.leadId === leadId
+          ? {
+              ...m,
+              ...(updates.clientName !== undefined ? { leadName: updatedLead.clientName } : {}),
+              ...(updates.phone !== undefined ? { phone: updatedLead.phone } : {})
+            }
+          : m
+      )));
+    }
+    showToast('Datos del prospecto actualizados');
+
+    if (CLOUD_ENABLED) {
+      supabaseService.updateLead(leadId, updates, currentUser?.name).catch(err => {
+        console.error('Error actualizando lead en Supabase:', err);
+        showToast('Error al guardar cambios en Supabase');
+      });
+    }
+  };
+
   const handleReassignLead = (leadId, newAdvisorId) => {
     const updatedLead = storage.updateLead(leadId, { advisorId: newAdvisorId }, currentUser?.name);
     if (!updatedLead) return;
@@ -839,7 +871,9 @@ export default function App() {
           handleOpenActivityModal(lead, type);
         }}
         advisors={activeAdvisors}
+        campaigns={campaigns}
         onReassign={handleReassignLead}
+        onUpdateLead={handleUpdateLead}
         onRequestDelete={handleRequestDelete}
         currentUser={currentUser}
         onOpenChecklistModal={(lead) => setChecklistLead(lead)}
