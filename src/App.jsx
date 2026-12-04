@@ -165,7 +165,24 @@ export default function App() {
     }
   }, [showToast, syncSessionWithUsers, applyLotInventories]);
 
-  // Supabase Initial Sync & Realtime Listeners
+  // Sincroniza dinámicamente el ícono de pestaña (favicon) y el título con la marca de la empresa
+  useEffect(() => {
+    const iconHref = companyInfo?.logo || '/favicon.png';
+    const titleText = companyInfo?.commercialName
+      ? `${companyInfo.commercialName} - CRM`
+      : 'ECOSOL Inmobiliaria - CRM';
+    document.title = titleText;
+
+    let link = document.querySelector("link[rel='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = iconHref;
+  }, [companyInfo?.logo, companyInfo?.commercialName]);
+
+  // Supabase Initial Sync & Realtime Listeners (actualizaciones incrementales para ahorro de Egress)
   useEffect(() => {
     if (!CLOUD_ENABLED) return;
 
@@ -173,17 +190,49 @@ export default function App() {
     syncWithSupabase(false);
 
     const unsubscribe = supabaseService.subscribeToRealtime({
-      onLeads: (updatedLeads) => {
+      onLeadDelta: ({ event, id, lead }) => {
         if (!isMounted) return;
-        setLeads(updatedLeads);
-        localStorage.setItem('ecosol_leads', JSON.stringify(updatedLeads));
-        setSelectedLead(prev => (prev ? updatedLeads.find(l => l.id === prev.id) || null : null));
-        setChecklistLead(prev => (prev ? updatedLeads.find(l => l.id === prev.id) || prev : null));
+        setLeads(prev => {
+          let next;
+          if (event === 'DELETE') {
+            next = prev.filter(l => l.id !== id);
+          } else if (lead) {
+            const exists = prev.some(l => l.id === lead.id);
+            next = exists
+              ? prev.map(l => (l.id === lead.id ? lead : l))
+              : [lead, ...prev];
+          } else {
+            return prev;
+          }
+          localStorage.setItem('ecosol_leads', JSON.stringify(next));
+          return next;
+        });
+
+        if (event === 'DELETE') {
+          setSelectedLead(prev => (prev?.id === id ? null : prev));
+          setChecklistLead(prev => (prev?.id === id ? null : prev));
+        } else if (lead) {
+          setSelectedLead(prev => (prev?.id === lead.id ? lead : prev));
+          setChecklistLead(prev => (prev?.id === lead.id ? lead : prev));
+        }
       },
-      onMessages: (updatedMsgs) => {
+      onMessageDelta: ({ event, id, message }) => {
         if (!isMounted) return;
-        setMessages(updatedMsgs);
-        localStorage.setItem('ecosol_messages', JSON.stringify(updatedMsgs));
+        setMessages(prev => {
+          let next;
+          if (event === 'DELETE') {
+            next = prev.filter(m => m.id !== id);
+          } else if (message) {
+            const exists = prev.some(m => m.id === message.id);
+            next = exists
+              ? prev.map(m => (m.id === message.id ? message : m))
+              : [message, ...prev];
+          } else {
+            return prev;
+          }
+          localStorage.setItem('ecosol_messages', JSON.stringify(next));
+          return next;
+        });
       },
       onUsers: (updatedUsers) => {
         if (!isMounted) return;

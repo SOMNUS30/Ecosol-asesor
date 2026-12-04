@@ -63,33 +63,24 @@ function Sidebar({
           flexShrink: 0
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
-            {companyInfo?.logo ? (
-              <div style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '12px',
-                border: '1px solid var(--border-color)',
-                background: '#f8fafc',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                padding: '2px'
-              }}>
-                <img
-                  src={companyInfo.logo}
-                  alt="Logo"
-                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                />
-              </div>
-            ) : (
-              <div 
-                className="squircle squircle-emerald" 
-                style={{ width: '38px', height: '38px', borderRadius: '12px', flexShrink: 0 }}
-              >
-                <Sun size={19} strokeWidth={2.4} />
-              </div>
-            )}
+            <div style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '12px',
+              border: '1px solid var(--border-color)',
+              background: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              padding: '3px'
+            }}>
+              <img
+                src={companyInfo?.logo || '/ecosol-logo.png'}
+                alt="Logo"
+                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+              />
+            </div>
 
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -164,15 +155,11 @@ function Sidebar({
             title="Expandir barra lateral"
             className="crm-collapsed-toggle-btn"
           >
-            {companyInfo?.logo ? (
-              <img
-                src={companyInfo.logo}
-                alt="Logo"
-                style={{ width: '28px', height: '28px', objectFit: 'contain' }}
-              />
-            ) : (
-              <PanelLeftOpen size={18} color="var(--primary)" />
-            )}
+            <img
+              src={companyInfo?.logo || '/ecosol-logo.png'}
+              alt="Logo"
+              style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+            />
           </button>
         </div>
       )}

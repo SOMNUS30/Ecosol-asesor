@@ -920,8 +920,19 @@ export const supabaseService = {
     }
   },
 
-  // --- 7. REALTIME SUBSCRIPTIONS (SINCRONIZACIÓN EN VIVO) ---
-  subscribeToRealtime({ onLeads, onMessages, onUsers, onCampaigns, onCompanySettings, onLotInventories } = {}) {
+  async getLeadById(leadId) {
+    if (!supabase || !leadId) return null;
+    const [leadRes, actsRes] = await Promise.all([
+      supabase.from('leads').select('*').eq('id', leadId).maybeSingle(),
+      supabase.from('lead_activities').select('*').eq('lead_id', leadId).order('created_at', { ascending: false })
+    ]);
+    if (leadRes.error || !leadRes.data) return null;
+    const acts = (actsRes.data || []).map(mapActivityRow);
+    return mapLeadRow(leadRes.data, acts);
+  },
+
+  // --- 7. REALTIME SUBSCRIPTIONS (INCREMENTAL PARA MÍNIMO CONSUMO DE EGRESS) ---
+  subscribeToRealtime({ onLeadDelta, onMessageDelta, onLeads, onMessages, onUsers, onCampaigns, onCompanySettings, onLotInventories } = {}) {
     if (!supabase) return () => {};
 
     const timers = {};
@@ -932,26 +943,54 @@ export const supabaseService = {
 
     const channel = supabase
       .channel('ecosol-crm-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, () => {
-        if (!onLeads) return;
-        debounce('leads', async () => {
-          const data = await supabaseService.getLeads();
-          if (data !== null) onLeads(data);
-        });
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, (payload) => {
+        if (onLeadDelta) {
+          if (payload.eventType === 'DELETE') {
+            const deletedId = payload.old?.id;
+            if (deletedId) onLeadDelta({ event: 'DELETE', id: deletedId });
+            return;
+          }
+          const changedId = payload.new?.id;
+          if (!changedId) return;
+          debounce(`lead-${changedId}`, async () => {
+            const single = await supabaseService.getLeadById(changedId);
+            if (single) onLeadDelta({ event: payload.eventType, lead: single });
+          }, 200);
+        } else if (onLeads) {
+          debounce('leads', async () => {
+            const data = await supabaseService.getLeads();
+            if (data !== null) onLeads(data);
+          });
+        }
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_activities' }, () => {
-        if (!onLeads) return;
-        debounce('leads', async () => {
-          const data = await supabaseService.getLeads();
-          if (data !== null) onLeads(data);
-        });
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_activities' }, (payload) => {
+        const affectedLeadId = payload.new?.lead_id || payload.old?.lead_id;
+        if (onLeadDelta && affectedLeadId) {
+          debounce(`lead-${affectedLeadId}`, async () => {
+            const single = await supabaseService.getLeadById(affectedLeadId);
+            if (single) onLeadDelta({ event: 'UPDATE', lead: single });
+          }, 200);
+        } else if (onLeads) {
+          debounce('leads', async () => {
+            const data = await supabaseService.getLeads();
+            if (data !== null) onLeads(data);
+          });
+        }
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
-        if (!onMessages) return;
-        debounce('messages', async () => {
-          const data = await supabaseService.getMessages();
-          if (data !== null) onMessages(data);
-        });
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => {
+        if (onMessageDelta) {
+          if (payload.eventType === 'DELETE') {
+            const deletedId = payload.old?.id;
+            if (deletedId) onMessageDelta({ event: 'DELETE', id: deletedId });
+          } else if (payload.new?.id) {
+            onMessageDelta({ event: payload.eventType, message: mapMessageRow(payload.new) });
+          }
+        } else if (onMessages) {
+          debounce('messages', async () => {
+            const data = await supabaseService.getMessages();
+            if (data !== null) onMessages(data);
+          });
+        }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => {
         if (!onUsers) return;
