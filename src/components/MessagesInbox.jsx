@@ -7,12 +7,14 @@ import {
   MessageCircle, 
   Eye, 
   Trash2, 
-  CheckCircle2
+  CheckCircle2,
+  User
 } from 'lucide-react';
 import { formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
 
 function MessagesInbox({ 
   messages, 
+  users = [],
   onMarkAsRead, 
   onMarkAllAsRead, 
   onDeleteMessage, 
@@ -20,8 +22,9 @@ function MessagesInbox({
   currentUser 
 }) {
   const [filter, setFilter] = useState('all'); // 'all' | 'unread'
+  const isAdmin = currentUser?.role === 'admin';
 
-  const userMessages = currentUser?.role === 'admin' 
+  const userMessages = isAdmin 
     ? messages 
     : messages.filter(m => m.advisorId === currentUser?.id);
 
@@ -31,6 +34,34 @@ function MessagesInbox({
     if (filter === 'unread') return !m.read;
     return true;
   });
+
+  // Formatea el texto según quién lo lee (para que al Admin nunca le diga "Has registrado" ni "Se te asignó")
+  const formatMessageText = (msg, advisorName) => {
+    const raw = msg.text || '';
+    const isOwnMessage = msg.advisorId === currentUser?.id;
+
+    if (isAdmin && !isOwnMessage) {
+      if (raw.startsWith('¡Has registrado un nuevo prospecto propio!')) {
+        return raw.replace(
+          /^¡Has registrado un nuevo prospecto propio!\s*/i,
+          `El asesor ${advisorName} registró un nuevo prospecto propio: `
+        );
+      }
+      if (raw.startsWith('¡Nuevo número para gestionar! Se te asignó a ')) {
+        return raw.replace(
+          /^¡Nuevo número para gestionar! Se te asignó a\s*/i,
+          `Se asignó a ${advisorName} el prospecto `
+        );
+      }
+      if (raw.startsWith('¡Reasignación de lead! Se te ha reasignado a ')) {
+        return raw.replace(
+          /^¡Reasignación de lead! Se te ha reasignado a\s*/i,
+          `Reasignación: se asignó a ${advisorName} el prospecto `
+        );
+      }
+    }
+    return raw;
+  };
 
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
@@ -130,6 +161,9 @@ function MessagesInbox({
             const isUsername = msg.phone && (msg.phone.startsWith('@') || /[a-zA-Z]/.test(msg.phone));
             const contactDisplay = formatWhatsAppDisplay(msg.phone);
             const wspUrl = getWhatsAppUrl(msg.phone, `Hola ${msg.leadName}, te saluda ${currentUser.name} de Ecosol.`);
+            const advisorObj = users.find(u => u.id === msg.advisorId);
+            const advisorName = advisorObj?.name || 'Asesor';
+            const displayText = formatMessageText(msg, advisorName);
 
             return (
               <div
@@ -165,6 +199,22 @@ function MessagesInbox({
                       }}>
                         {contactDisplay}
                       </span>
+                      {isAdmin && (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          background: '#1e293b',
+                          color: '#ffffff',
+                          padding: '2px 9px',
+                          borderRadius: '9999px',
+                          fontSize: '0.7rem',
+                          fontWeight: 700
+                        }}>
+                          <User size={11} />
+                          <span>Asesor: {advisorName}</span>
+                        </span>
+                      )}
                       {msg.origin && (
                         <span className="badge badge-admin" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
                           {msg.origin}
@@ -179,7 +229,7 @@ function MessagesInbox({
                     </div>
 
                     <p style={{ fontSize: '0.85rem', color: 'var(--slate-700)', fontWeight: 500, margin: '4px 0 8px 0', lineHeight: 1.45 }}>
-                      {msg.text}
+                      {displayText}
                     </p>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: 'var(--slate-400)', fontWeight: 600 }}>

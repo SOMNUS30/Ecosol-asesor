@@ -616,8 +616,8 @@ export const storage = {
         interest: newLead.interest,
         origin: newLead.origin,
         text: isSelfGenerated
-          ? `¡Has registrado un nuevo prospecto propio! ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
-          : `¡Nuevo número para gestionar! Se te asignó a ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
+          ? `El asesor ${newLead.advisorName} registró un nuevo prospecto propio: ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
+          : `Se asignó a ${newLead.advisorName} el prospecto ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
         date: now,
         read: false
       });
@@ -648,7 +648,7 @@ export const storage = {
             phone: l.phone,
             interest: l.interest,
             origin: l.origin,
-            text: `¡Reasignación de lead! Se te ha reasignado a ${l.clientName} (${formatWhatsAppDisplay(l.phone)}) para su seguimiento.`,
+            text: `Reasignación: se asignó a ${advisorName} el prospecto ${l.clientName} (${formatWhatsAppDisplay(l.phone)}) para su seguimiento.`,
             date: now,
             read: false
           });

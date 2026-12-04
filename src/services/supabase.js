@@ -473,8 +473,8 @@ export const supabaseService = {
         interest: leadPayload.interest,
         origin: leadPayload.origin,
         text: isSelfGenerated
-          ? `¡Has registrado un nuevo prospecto propio! ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
-          : `¡Nuevo número para gestionar! Se te asignó a ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
+          ? `El asesor ${leadPayload.advisor_name} registró un nuevo prospecto propio: ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
+          : `Se asignó a ${leadPayload.advisor_name} el prospecto ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
         read: false,
         created_at: now
       });
@@ -548,7 +548,7 @@ export const supabaseService = {
         campaign: data.campaign || '',
         interest: data.interest || '',
         origin: data.origin || '',
-        text: `¡Reasignación de lead! Se te ha reasignado a ${data.client_name} (${formatWhatsAppDisplay(data.phone)}) para su seguimiento.`,
+        text: `Reasignación: se asignó a ${data.advisor_name || 'un asesor'} el prospecto ${data.client_name} (${formatWhatsAppDisplay(data.phone)}) para su seguimiento.`,
         read: false,
         created_at: now
       });

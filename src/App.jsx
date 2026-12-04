@@ -719,6 +719,7 @@ export default function App() {
           {currentTab === 'messages' && (
             <MessagesInbox
               messages={messages}
+              users={users}
               onMarkAsRead={handleMarkMessageAsRead}
               onMarkAllAsRead={handleMarkAllMessagesAsRead}
               onDeleteMessage={handleDeleteMessage}
