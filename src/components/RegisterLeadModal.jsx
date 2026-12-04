@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { MessageSquarePlus, UserCheck, Phone, Sparkles, Check, X, User, MapPin, SunMedium, Landmark, Layers, Megaphone, Plus, Edit2, Trash2, Settings2, AtSign } from 'lucide-react';
+import { MessageSquarePlus, UserCheck, Phone, Sparkles, Check, X, User, SunMedium, Landmark, Layers, Megaphone, Plus, Edit2, Trash2, Settings2, AtSign } from 'lucide-react';
 import { storage, OFFICIAL_CHANNELS, OFFICIAL_PROJECTS, CAMPAIGN_COLORS, getCampaignColorDef, getCampaignBadgeStyle, normalizeWhatsAppContact } from '../services/storage';
 
 export default function RegisterLeadModal({ 
@@ -34,7 +34,6 @@ export default function RegisterLeadModal({
   ]);
 
   const [selectedProject, setSelectedProject] = useState('JARDINES DEL SOL'); // 'JARDINES DEL SOL' | 'LOTEZASO' | 'AMBOS'
-  const [lotDetails, setLotDetails] = useState('');
   const [estimatedAmount, setEstimatedAmount] = useState('');
   const [advisorId, setAdvisorId] = useState(isAdmin ? (advisors[0]?.id || '') : currentUser?.id || '');
   const [initialNote, setInitialNote] = useState('');
@@ -170,8 +169,8 @@ export default function RegisterLeadModal({
     }
 
     const finalInterest = selectedProject === 'AMBOS'
-      ? `Jardines del Sol y Lotezaso${lotDetails.trim() ? ` • ${lotDetails.trim()}` : ''}`
-      : `${selectedProject}${lotDetails.trim() ? ` • ${lotDetails.trim()}` : ''}`;
+      ? 'Jardines del Sol y Lotezaso'
+      : selectedProject;
 
     onSave({
       clientName: clientName.trim().toUpperCase(),
@@ -190,7 +189,6 @@ export default function RegisterLeadModal({
     setPhone('');
     setSelectedCampaignId('');
     setSelectedProject('JARDINES DEL SOL');
-    setLotDetails('');
     setEstimatedAmount('');
     setInitialNote('');
     setIsCreatingCampaign(false);
@@ -911,7 +909,7 @@ export default function RegisterLeadModal({
               </div>
 
               {/* Option to select both projects */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
                   onClick={() => setSelectedProject(selectedProject === 'AMBOS' ? 'JARDINES DEL SOL' : 'AMBOS')}
@@ -942,19 +940,6 @@ export default function RegisterLeadModal({
                     </>
                   )}
                 </button>
-              </div>
-
-              {/* Specific lot / manzana input */}
-              <div style={{ position: 'relative' }}>
-                <input
-                  type="text"
-                  placeholder="Detalle del lote (Opcional): ej. Mz. B Lote 08 o 200m²"
-                  value={lotDetails}
-                  onChange={(e) => setLotDetails(e.target.value)}
-                  className="form-input"
-                  style={{ paddingLeft: '38px', borderRadius: '14px', fontSize: '0.85rem' }}
-                />
-                <MapPin size={16} color="var(--slate-400)" style={{ position: 'absolute', left: '12px', top: '12px' }} />
               </div>
             </div>
 

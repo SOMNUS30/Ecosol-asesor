@@ -573,7 +573,7 @@ export default function SalesView({
                               {lead.interest || 'Ecosol'}
                             </span>
                           )}
-                          {lead.mz && lead.lote ? (
+                          {lead.mz && lead.lote && (
                             <div style={{
                               fontSize: '0.78rem',
                               fontWeight: 700,
@@ -583,22 +583,6 @@ export default function SalesView({
                             }}>
                               Mz {lead.mz} - Lote {lead.lote}
                             </div>
-                          ) : (
-                            (() => {
-                              const rawInterest = (lead.interest || '').trim();
-                              const cleanDetail = rawInterest
-                                .replace(/jardines del sol/gi, '')
-                                .replace(/lotezaso/gi, '')
-                                .replace(/ambos proyectos/gi, '')
-                                .replace(/[•/&\-–]/g, '')
-                                .trim();
-                              if (!cleanDetail || /^(sin detalles?|ningun[oa]|ecosol|-)$/i.test(cleanDetail)) return null;
-                              return (
-                                <div style={{ fontSize: '0.73rem', color: 'var(--slate-500)', fontWeight: 600 }}>
-                                  {cleanDetail}
-                                </div>
-                              );
-                            })()
                           )}
                         </div>
                       </td>

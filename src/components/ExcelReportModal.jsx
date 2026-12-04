@@ -53,7 +53,7 @@ export default function ExcelReportModal({
     { key: 'phone', label: 'WhatsApp / Teléfono', default: true },
     { key: 'project', label: 'Proyecto Inmobiliario', default: true },
     { key: 'campaign', label: 'Campaña Publicitaria', default: true },
-    { key: 'interest', label: 'Lote / Detalle', default: true },
+    { key: 'lot', label: 'Lote Asignado', default: true },
     { key: 'origin', label: 'Canal de Origen', default: true },
     { key: 'statusText', label: 'Estado Comercial', default: true },
     { key: 'estimatedAmount', label: 'Precio Lote (S/.)', default: true },
@@ -192,7 +192,7 @@ export default function ExcelReportModal({
       if (selectedColumns.project) row['PROYECTO'] = lead.project || (lead.interest?.toUpperCase().includes('JARDINES') ? 'JARDINES DEL SOL' : (lead.interest?.toUpperCase().includes('LOTEZASO') ? 'LOTEZASO' : 'Ecosol Inmobiliaria'));
       if (selectedColumns.campaign) row['CAMPAÑA PUBLICITARIA'] = lead.campaign || 'Orgánico / General';
       if (selectedColumns.origin) row['CANAL ORIGEN'] = normalizeOriginChannel(lead.origin);
-      if (selectedColumns.interest) row['LOTE / PROYECTO'] = lead.interest || '';
+      if (selectedColumns.lot) row['LOTE ASIGNADO'] = (lead.mz && lead.lote) ? `Mz ${lead.mz} - Lote ${lead.lote}` : '-';
       if (selectedColumns.statusText) row['ESTADO COMERCIAL'] = getStatusLabel(lead.status);
       if (selectedColumns.estimatedAmount) row['PRECIO LOTE (S/.)'] = Number(lead.estimatedAmount) || 0;
       if (selectedColumns.depositAmount) row['SEPARACIÓN (S/.)'] = Number(lead.depositAmount) || 0;

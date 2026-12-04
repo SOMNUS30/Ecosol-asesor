@@ -526,30 +526,6 @@ export default function LeadDetailsDrawer({
                 return null;
               })()}
             </div>
-            {(() => {
-              const rawInterest = (lead.interest || '').trim();
-              const cleanDetail = rawInterest
-                .replace(/jardines del sol/gi, '')
-                .replace(/lotezaso/gi, '')
-                .replace(/[•/&\-–]/g, '')
-                .trim();
-              if (!cleanDetail) return null;
-              return (
-                <div style={{
-                  background: '#f8fafc',
-                  padding: '12px 16px',
-                  borderRadius: '12px',
-                  border: '1px solid var(--border-light)',
-                  fontSize: '0.88rem',
-                  color: 'var(--text-main)',
-                  lineHeight: 1.5,
-                  fontWeight: 600,
-                  marginTop: '8px'
-                }}>
-                  {cleanDetail}
-                </div>
-              );
-            })()}
           </div>
 
           {/* Timeline of activities */}

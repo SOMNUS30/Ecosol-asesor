@@ -491,7 +491,7 @@ function AdminDashboard({
                                 {lead.interest || 'Ecosol'}
                               </span>
                             )}
-                            {lead.mz && lead.lote ? (
+                            {lead.mz && lead.lote && (
                               <div style={{
                                 fontSize: '0.78rem',
                                 fontWeight: 700,
@@ -501,22 +501,6 @@ function AdminDashboard({
                               }}>
                                 Mz {lead.mz} - Lote {lead.lote}
                               </div>
-                            ) : (
-                              (() => {
-                                const rawInterest = (lead.interest || '').trim();
-                                const cleanDetail = rawInterest
-                                  .replace(/jardines del sol/gi, '')
-                                  .replace(/lotezaso/gi, '')
-                                  .replace(/ambos proyectos/gi, '')
-                                  .replace(/[•/&\-–]/g, '')
-                                  .trim();
-                                if (!cleanDetail || /^(sin detalles?|ningun[oa]|ecosol|-)$/i.test(cleanDetail)) return null;
-                                return (
-                                  <div style={{ fontSize: '0.73rem', color: 'var(--slate-500)', fontWeight: 600 }}>
-                                    {cleanDetail}
-                                  </div>
-                                );
-                              })()
                             )}
                           </div>
                         </td>
@@ -745,20 +729,11 @@ function AdminDashboard({
                     {renderCampaignBadge(lead)}
                   </div>
 
-                  {(() => {
-                    const rawInterest = (lead.interest || '').trim();
-                    const cleanDetail = rawInterest
-                      .replace(/jardines del sol/gi, '')
-                      .replace(/lotezaso/gi, '')
-                      .replace(/[•/&\-–]/g, '')
-                      .trim();
-                    if (!cleanDetail) return null;
-                    return (
-                      <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', fontWeight: 500, margin: '0 0 10px 0', lineHeight: 1.35 }}>
-                        {cleanDetail}
-                      </p>
-                    );
-                  })()}
+                  {lead.mz && lead.lote && (
+                    <p style={{ fontSize: '0.77rem', color: 'var(--slate-600)', fontWeight: 700, margin: '0 0 10px 0', lineHeight: 1.35 }}>
+                      Mz {lead.mz} - Lote {lead.lote}
+                    </p>
+                  )}
 
                   <div style={{
                     display: 'flex',
