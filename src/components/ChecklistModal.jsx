@@ -55,8 +55,17 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
     const totalInit = depAmt + initPay;
     const isContado = lead.saleType === 'contado';
 
-    const defaultMonths = isContado ? 'Al Contado' : (lead.installments ? `${lead.installments} meses` : '18 meses');
+    const defaultMonths = isContado ? 'Al Contado' : (lead.installments ? String(lead.installments) : '18');
     const monthsNum = isContado ? 0 : parseMonths(defaultMonths);
+
+    // Strip trailing "meses"/"mes" from legacy saved value so input only displays the number
+    const normalizedSaved = { ...saved };
+    if (typeof normalizedSaved.mesesFinanciado === 'string') {
+      const stripped = normalizedSaved.mesesFinanciado.replace(/\s*mes(?:es)?\s*$/i, '').trim();
+      if (/^\d+$/.test(stripped)) {
+        normalizedSaved.mesesFinanciado = stripped;
+      }
+    }
 
     // Price source for calculation: prioritize negotiated soldPrice when set
     const effectivePrice = soldPrice || listPrice;
@@ -100,16 +109,16 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
         : (totalInit > 0 ? formatSoles(totalInit) : (initPay > 0 ? formatSoles(initPay) : '')),
       mesesFinanciado: defaultMonths,
       montoCuota: computedQuota,
-      pagoContado: isContado ? formatSoles(listPrice || lead.estimatedAmount) : '',
+      pagoContado: isContado ? formatSoles(soldPrice || listPrice || lead.estimatedAmount) : '',
       separacionFecha: depAmt > 0 ? formatSoles(depAmt) : '',
       amortizacion: 'S/. 0.00',
 
-      // Cierre & Facturación
-      tipoDocumento: 'Boleta de Venta',
-      banco: 'BCP',
+      // Cierre & Facturación (en blanco por defecto para llenado manual)
+      tipoDocumento: '',
+      banco: '',
       asesor: lead.advisorName || currentUser?.name || '',
-      comentario: lead.notes || 'Operación comercial conforme a las condiciones acordadas.',
-      ...saved
+      comentario: '',
+      ...normalizedSaved
     };
   };
 
@@ -1039,7 +1048,7 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
                         type="text"
                         value={formData.mesesFinanciado}
                         onChange={(e) => handleFieldChange('mesesFinanciado', e.target.value)}
-                        placeholder="Ej. 18 meses"
+                        placeholder="Ej. 18"
                         style={{
                           width: '100%',
                           padding: '8px 12px',

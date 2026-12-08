@@ -74,17 +74,17 @@ function AdminDashboard({
     const styleDef = getCampaignBadgeStyle(lead.campaign);
     return (
       <span style={{
-        fontSize: '0.68rem',
+        fontSize: '0.65rem',
         fontWeight: 800,
         background: styleDef.bg,
         color: styleDef.text,
-        padding: '3px 10px',
+        padding: '2px 8px',
         borderRadius: '9999px',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        textAlign: 'center',
-        lineHeight: 1.25
+        whiteSpace: 'nowrap',
+        lineHeight: 1.2
       }}>
         {lead.campaign}
       </span>
@@ -93,80 +93,45 @@ function AdminDashboard({
 
   const renderProjectBadge = (lead) => {
     const project = (lead.project || lead.interest || '').toUpperCase();
+    const baseStyle = {
+      fontSize: '0.65rem',
+      fontWeight: 800,
+      color: '#ffffff',
+      padding: '2px 8px',
+      borderRadius: '9999px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      whiteSpace: 'nowrap',
+      lineHeight: 1.2
+    };
     if (project.includes('JARDINES DEL SOL') && project.includes('LOTEZASO')) {
-      return (
-        <span style={{
-          fontSize: '0.68rem',
-          fontWeight: 800,
-          background: '#7e22ce',
-          color: '#ffffff',
-          padding: '3px 10px',
-          borderRadius: '9999px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          lineHeight: 1.25
-        }}>
-          Ambos Proyectos
-        </span>
-      );
+      return <span style={{ ...baseStyle, background: '#7e22ce' }}>Ambos</span>;
     }
     if (project.includes('JARDINES DEL SOL')) {
-      return (
-        <span style={{
-          fontSize: '0.68rem',
-          fontWeight: 800,
-          background: '#047857',
-          color: '#ffffff',
-          padding: '3px 10px',
-          borderRadius: '9999px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          lineHeight: 1.25
-        }}>
-          Jardines del Sol
-        </span>
-      );
+      return <span style={{ ...baseStyle, background: '#047857' }}>Jardines del Sol</span>;
     }
     if (project.includes('LOTEZASO')) {
-      return (
-        <span style={{
-          fontSize: '0.68rem',
-          fontWeight: 800,
-          background: '#c2410c',
-          color: '#ffffff',
-          padding: '3px 10px',
-          borderRadius: '9999px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          lineHeight: 1.25
-        }}>
-          Lotezaso
-        </span>
-      );
+      return <span style={{ ...baseStyle, background: '#c2410c' }}>Lotezaso</span>;
     }
     return null;
   };
 
   const getStatusBadge = (status) => {
+    const compactStyle = { fontSize: '0.68rem', padding: '2px 8px', whiteSpace: 'nowrap', lineHeight: 1.2 };
     switch (status) {
       case 'nuevo':
-        return <span className="badge badge-nuevo">Nuevo</span>;
+        return <span className="badge badge-nuevo" style={compactStyle}>Nuevo</span>;
       case 'en_gestion':
-        return <span className="badge badge-en-gestion">En Gestión</span>;
+        return <span className="badge badge-en-gestion" style={compactStyle}>En Gestión</span>;
       case 'separado':
-        return <span className="badge badge-separado">Separado</span>;
+        return <span className="badge badge-separado" style={compactStyle}>Separado</span>;
       case 'cerrado':
-        return <span className="badge badge-cerrado">Cerrado</span>;
+        return <span className="badge badge-cerrado" style={compactStyle}>Cerrado</span>;
       case 'descartado':
-        return <span className="badge badge-descartado">Descartado</span>;
+        return <span className="badge badge-descartado" style={compactStyle}>Descartado</span>;
       default:
-        return <span className="badge">{status}</span>;
+        return <span className="badge" style={compactStyle}>{status}</span>;
     }
   };
 
@@ -423,26 +388,26 @@ function AdminDashboard({
           </div>
         </div>
 
-        {/* Minimalist Table */}
+        {/* Minimalist Compact Table */}
         <div className="clean-card" style={{ overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.78rem' }}>
               <thead>
-                <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                  <th style={{ padding: '12px 16px' }}>Cliente</th>
-                  <th style={{ padding: '12px 14px' }}>WhatsApp / Contacto</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'center' }}>Proyecto</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'center' }}>Campaña</th>
-                  <th style={{ padding: '12px 14px' }}>Asesor Asignado</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'center' }}>Estado</th>
-                  <th style={{ padding: '12px 14px' }}>Precio Lote / Separación</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'right' }}>Acciones</th>
+                <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.67rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  <th style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>Cliente</th>
+                  <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>WhatsApp</th>
+                  <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Proyecto</th>
+                  <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Campaña</th>
+                  <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Asesor</th>
+                  <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Estado</th>
+                  <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Precio / Sep.</th>
+                  <th style={{ padding: '8px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredLeads.length === 0 ? (
                   <tr>
-                    <td colSpan={8} style={{ padding: '40px', textAlign: 'center', color: 'var(--slate-400)' }}>
+                    <td colSpan={8} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-400)' }}>
                       No hay prospectos que coincidan con los criterios.
                     </td>
                   </tr>
@@ -456,27 +421,25 @@ function AdminDashboard({
                     return (
                       <tr
                         key={lead.id}
-                        style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.1s ease' }}
+                        style={{ borderBottom: '1px solid var(--border-light)', transition: 'background 0.1s ease' }}
                         onMouseEnter={(e) => e.currentTarget.style.background = 'var(--slate-50)'}
                         onMouseLeave={(e) => e.currentTarget.style.background = '#ffffff'}
                       >
                         {/* Name & Origin */}
-                        <td style={{ padding: '12px 16px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                        <td style={{ padding: '6px 12px', maxWidth: '190px' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.78rem', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={lead.clientName}>
                             {lead.clientName}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
-                            <span style={{ fontSize: '0.72rem', color: 'var(--slate-500)' }}>
-                              {lead.origin}
-                            </span>
+                          <div style={{ fontSize: '0.66rem', color: 'var(--slate-500)', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '1px' }}>
+                            {lead.origin}
                           </div>
                         </td>
 
                         {/* WhatsApp / Phone */}
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                           <div style={{
                             fontFamily: 'monospace',
-                            fontSize: '0.82rem',
+                            fontSize: '0.76rem',
                             color: isUsername ? '#047857' : 'var(--slate-700)',
                             fontWeight: isUsername ? 700 : 500
                           }}>
@@ -485,51 +448,52 @@ function AdminDashboard({
                         </td>
 
                         {/* Project */}
-                        <td style={{ padding: '12px 14px', maxWidth: '240px', textAlign: 'center' }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
+                        <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center' }}>
                             {renderProjectBadge(lead) || (
-                              <span style={{ fontSize: '0.8rem', color: 'var(--slate-700)', fontWeight: 600 }}>
+                              <span style={{ fontSize: '0.74rem', color: 'var(--slate-700)', fontWeight: 600 }}>
                                 {lead.interest || 'Ecosol'}
                               </span>
                             )}
                             {lead.mz && lead.lote && (
                               <div style={{
-                                fontSize: '0.78rem',
+                                fontSize: '0.68rem',
                                 fontWeight: 700,
                                 color: 'var(--slate-600)',
-                                marginTop: '3px',
+                                lineHeight: 1.1,
                                 whiteSpace: 'nowrap'
                               }}>
-                                Mz {lead.mz} - Lote {lead.lote}
+                                Mz {lead.mz} - Lt {lead.lote}
                               </div>
                             )}
                           </div>
                         </td>
 
                         {/* Campaign */}
-                        <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                           {renderCampaignBadge(lead) || (
-                            <span style={{ fontSize: '0.74rem', color: 'var(--slate-400)', fontStyle: 'italic' }}>
+                            <span style={{ fontSize: '0.68rem', color: 'var(--slate-400)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
                               Directo / Orgánico
                             </span>
                           )}
                         </td>
 
                         {/* Asesor Reassignment Dropdown */}
-                        <td style={{ padding: '12px 14px' }}>
+                        <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                           <select
                             value={lead.advisorId}
                             onChange={(e) => onReassignLead(lead.id, e.target.value)}
                             style={{
-                              fontSize: '0.8rem',
+                              fontSize: '0.74rem',
                               fontWeight: 600,
                               background: 'transparent',
                               border: '1px solid transparent',
                               borderRadius: '6px',
-                              padding: '3px 6px',
+                              padding: '2px 4px',
                               cursor: 'pointer',
                               outline: 'none',
-                              color: 'var(--slate-800)'
+                              color: 'var(--slate-800)',
+                              maxWidth: '150px'
                             }}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.border = '1px solid var(--border-color)';
@@ -550,30 +514,30 @@ function AdminDashboard({
                         </td>
 
                         {/* Status */}
-                        <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                           {getStatusBadge(lead.status)}
                         </td>
 
                         {/* Presupuesto */}
-                        <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.82rem' }}>
+                        <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.77rem', lineHeight: 1.15 }}>
                             S/ {(lead.estimatedAmount || 0).toLocaleString('es-PE')}
                           </div>
                           {lead.lotPrice > 0 && Number(lead.lotPrice) !== Number(lead.estimatedAmount) && (
-                            <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)', fontWeight: 600, textDecoration: 'line-through' }}>
+                            <div style={{ fontSize: '0.65rem', color: 'var(--slate-500)', fontWeight: 600, textDecoration: 'line-through', lineHeight: 1.1 }}>
                               Lista: S/ {Number(lead.lotPrice).toLocaleString('es-PE')}
                             </div>
                           )}
                           {lead.depositAmount > 0 && (
-                            <div style={{ fontSize: '0.72rem', color: '#7e22ce', fontWeight: 600 }}>
-                              Separación: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
+                            <div style={{ fontSize: '0.65rem', color: '#7e22ce', fontWeight: 600, lineHeight: 1.1 }}>
+                              Sep: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
                             </div>
                           )}
                         </td>
 
                         {/* Actions */}
-                        <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <td style={{ padding: '6px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                             <a
                               href={wspUrl}
                               target="_blank"
@@ -581,17 +545,17 @@ function AdminDashboard({
                               className="btn btn-secondary btn-sm"
                               title="Abrir WhatsApp"
                               style={{
-                                width: '32px',
-                                height: '32px',
+                                width: '27px',
+                                height: '27px',
                                 padding: 0,
-                                borderRadius: '10px',
+                                borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 textDecoration: 'none'
                               }}
                             >
-                              <MessageCircle size={15} color="#16a34a" />
+                              <MessageCircle size={13} color="#16a34a" />
                             </a>
 
                             <button
@@ -599,13 +563,13 @@ function AdminDashboard({
                               className="btn btn-secondary btn-sm"
                               title="Registrar nota o cambio de estado"
                               style={{
-                                height: '32px',
-                                padding: '0 10px',
-                                borderRadius: '10px',
+                                height: '27px',
+                                padding: '0 8px',
+                                borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '0.78rem',
+                                fontSize: '0.72rem',
                                 fontWeight: 700,
                                 whiteSpace: 'nowrap'
                               }}
@@ -618,16 +582,16 @@ function AdminDashboard({
                               className="btn btn-secondary btn-sm"
                               title="Ver ficha completa"
                               style={{
-                                width: '32px',
-                                height: '32px',
+                                width: '27px',
+                                height: '27px',
                                 padding: 0,
-                                borderRadius: '10px',
+                                borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center'
                               }}
                             >
-                              <Eye size={15} />
+                              <Eye size={13} />
                             </button>
 
                             <button
@@ -635,10 +599,10 @@ function AdminDashboard({
                               className="btn btn-secondary btn-sm"
                               title="Eliminar prospecto"
                               style={{
-                                width: '32px',
-                                height: '32px',
+                                width: '27px',
+                                height: '27px',
                                 padding: 0,
-                                borderRadius: '10px',
+                                borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -646,7 +610,7 @@ function AdminDashboard({
                                 borderColor: '#fca5a5'
                               }}
                             >
-                              <Trash2 size={15} />
+                              <Trash2 size={13} />
                             </button>
                           </div>
                         </td>

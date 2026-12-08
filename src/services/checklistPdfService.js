@@ -141,8 +141,14 @@ export async function generateOfficialChecklistPdf(data, templateType = null) {
   // 16. INICIAL
   draw(data.inicial, 248, 381, 9.5, true);
 
-  // 17. MESES FINANCIADO
-  draw(data.mesesFinanciado, 248, 353, 9.5, false);
+  // 17. MESES FINANCIADO (en el PDF agrega "meses" automáticamente si es numérico)
+  const rawMeses = data.mesesFinanciado !== undefined && data.mesesFinanciado !== null
+    ? String(data.mesesFinanciado).trim()
+    : '';
+  const pdfMeses = /^\d+$/.test(rawMeses)
+    ? `${rawMeses} ${Number(rawMeses) === 1 ? 'mes' : 'meses'}`
+    : rawMeses;
+  draw(pdfMeses, 248, 353, 9.5, false);
 
   // 18. MONTO DE CUOTA
   draw(data.montoCuota, 248, 324, 9.5, false);

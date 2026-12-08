@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import LoginView from './components/LoginView';
@@ -461,8 +461,53 @@ export default function App() {
       setSelectedLead(updatedLead);
     }
 
+    // Si se cerró una venta, marcar automáticamente el lote como VENDIDO en el inventario del Cotizador y Supabase
     if (activityData.newStatus === 'cerrado') {
-      showToast('Venta cerrada guardada');
+      const targetProj = String(activityData.project || updatedLead?.project || '').toUpperCase();
+      const targetMz = activityData.mz ?? updatedLead?.mz;
+      const targetLote = activityData.lote ?? updatedLead?.lote;
+      const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+
+      if (targetMz && targetLote !== undefined && targetLote !== null && String(targetLote).trim() !== '') {
+        const qMz = normMzKey(targetMz);
+        const qLote = String(targetLote).trim();
+        const isLotezaso = targetProj.includes('LOTEZASO');
+        const projectKey = isLotezaso ? 'LOTEZASO' : 'JARDINES DEL SOL';
+        const sourceList = isLotezaso ? lotezasoLots : jardinesLots;
+
+        let lotMatched = false;
+        const nextLots = sourceList.map((lot) => {
+          const sameLot =
+            (activityData.lotId && lot.id === activityData.lotId) ||
+            (normMzKey(lot.mz) === qMz && String(lot.lote).trim() === qLote);
+          if (sameLot) {
+            lotMatched = true;
+            return { ...lot, estado: 'VENDIDO' };
+          }
+          return lot;
+        });
+
+        if (lotMatched) {
+          const nowIso = new Date().toISOString();
+          if (isLotezaso) {
+            setLotezasoLots(nextLots);
+            localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(nextLots));
+          } else {
+            setJardinesLots(nextLots);
+            localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(nextLots));
+          }
+          setInventoryMeta(prev => ({
+            ...prev,
+            [projectKey]: { updatedAt: nowIso, updatedBy: currentUser?.name || 'Asesor' }
+          }));
+          if (CLOUD_ENABLED) {
+            supabaseService.saveLotInventory(projectKey, nextLots, currentUser?.name || 'Asesor').catch(err => {
+              console.error('Error actualizando estado VENDIDO del lote en Supabase:', err);
+            });
+          }
+        }
+      }
+      showToast('Venta cerrada guardada y lote marcado como VENDIDO en el inventario');
     } else if (activityData.newStatus === 'separado') {
       showToast('Separación guardada');
     } else {
@@ -671,6 +716,40 @@ export default function App() {
     }
   };
 
+  // Sincronizar en vivo cualquier venta cerrada en el CRM como VENDIDO en los catálogos del Cotizador y Planos
+  const { effectiveJardinesLots, effectiveLotezasoLots } = useMemo(() => {
+    const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+    const soldJardines = new Set();
+    const soldLotezaso = new Set();
+
+    leads.forEach((l) => {
+      if (l.status !== 'cerrado' || !l.mz || l.lote === undefined || l.lote === null || l.lote === '') return;
+      const key = `${normMzKey(l.mz)}|${String(l.lote).trim()}`;
+      const proj = String(l.project || l.interest || '').toUpperCase();
+      if (proj.includes('LOTEZASO')) soldLotezaso.add(key);
+      else soldJardines.add(key);
+    });
+
+    const applySold = (list, soldSet) => {
+      if (soldSet.size === 0) return list;
+      let changed = false;
+      const mapped = list.map((lot) => {
+        const key = `${normMzKey(lot.mz)}|${String(lot.lote).trim()}`;
+        if (soldSet.has(key) && String(lot.estado).toUpperCase() !== 'VENDIDO') {
+          changed = true;
+          return { ...lot, estado: 'VENDIDO' };
+        }
+        return lot;
+      });
+      return changed ? mapped : list;
+    };
+
+    return {
+      effectiveJardinesLots: applySold(jardinesLots, soldJardines),
+      effectiveLotezasoLots: applySold(lotezasoLots, soldLotezaso)
+    };
+  }, [jardinesLots, lotezasoLots, leads]);
+
   // If not logged in, render Login View
   if (!currentUser) {
     return (
@@ -838,8 +917,8 @@ export default function App() {
           {currentTab === 'quote' && (
             <QuoteView
               currentUser={currentUser}
-              jardinesLots={jardinesLots}
-              lotezasoLots={lotezasoLots}
+              jardinesLots={effectiveJardinesLots}
+              lotezasoLots={effectiveLotezasoLots}
               inventoryMeta={inventoryMeta}
               onUpdateLotInventory={handleUpdateLotInventory}
               preselectedLot={preselectedQuoteLot}
@@ -850,7 +929,7 @@ export default function App() {
           {/* 5b. Planos Interactivos */}
           {currentTab === 'plans' && (
             <PlansView
-              jardinesLots={jardinesLots}
+              jardinesLots={effectiveJardinesLots}
               leads={leads}
               currentUser={currentUser}
               onQuoteLot={handleQuoteLotFromPlan}
@@ -906,8 +985,8 @@ export default function App() {
         }}
         onSaveActivity={handleSaveActivity}
         currentUser={currentUser}
-        jardinesLots={jardinesLots}
-        lotezasoLots={lotezasoLots}
+        jardinesLots={effectiveJardinesLots}
+        lotezasoLots={effectiveLotezasoLots}
       />
 
       <LeadDetailsDrawer
