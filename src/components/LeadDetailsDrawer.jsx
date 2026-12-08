@@ -411,11 +411,13 @@ export default function LeadDetailsDrawer({
                 </div>
 
                 <div>
-                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Precio Estimado (S/.)</label>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>
+                    {lead.mz && lead.lote ? 'Precio Vendido / Pactado (S/.)' : 'Precio Estimado (S/.)'}
+                  </label>
                   <input
                     type="number"
                     min="0"
-                    step="1"
+                    step="any"
                     placeholder="0"
                     value={editEstimatedAmount}
                     onChange={(e) => setEditEstimatedAmount(e.target.value)}
@@ -731,7 +733,21 @@ export default function LeadDetailsDrawer({
               </div>
               <div style={{ fontSize: '0.84rem', color: '#475569', fontWeight: 600, display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                 {lead.lotMetraje && <span>Área: <strong style={{ color: '#0f172a' }}>{lead.lotMetraje} m²</strong></span>}
-                <span>Precio Oficial: <strong style={{ color: lead.project === 'LOTEZASO' ? '#c2410c' : '#047857' }}>S/. {Number(lead.lotPrice || lead.estimatedAmount || 0).toLocaleString('es-PE')}</strong></span>
+                <span>
+                  Precio de Lista:{' '}
+                  <strong style={{
+                    color: '#475569',
+                    textDecoration: (lead.lotPrice && lead.estimatedAmount && Number(lead.estimatedAmount) !== Number(lead.lotPrice)) ? 'line-through' : 'none'
+                  }}>
+                    S/. {Number(lead.lotPrice || lead.estimatedAmount || 0).toLocaleString('es-PE')}
+                  </strong>
+                </span>
+                <span>
+                  {lead.status === 'cerrado' ? 'Precio Vendido:' : 'Precio Pactado:'}{' '}
+                  <strong style={{ color: lead.project === 'LOTEZASO' ? '#c2410c' : '#047857' }}>
+                    S/. {Number(lead.estimatedAmount || lead.lotPrice || 0).toLocaleString('es-PE')}
+                  </strong>
+                </span>
               </div>
             </div>
           )}
@@ -798,21 +814,43 @@ export default function LeadDetailsDrawer({
               )}
             </div>
 
+            {lead.lotPrice > 0 && (
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Precio de Lista</div>
+                <div style={{
+                  fontSize: '0.95rem',
+                  fontWeight: 700,
+                  color: '#475569',
+                  marginTop: '2px',
+                  textDecoration: (lead.estimatedAmount && Number(lead.estimatedAmount) !== Number(lead.lotPrice)) ? 'line-through' : 'none'
+                }}>
+                  S/ {Number(lead.lotPrice).toLocaleString('es-PE')}
+                </div>
+              </div>
+            )}
+
             <div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                {lead.status === 'cerrado' && lead.saleType === 'contado' ? 'Precio de Venta al Contado' : 'Precio Total del Lote'}
+                {lead.status === 'cerrado'
+                  ? (lead.saleType === 'contado' ? 'Precio Vendido (Contado)' : 'Precio Vendido')
+                  : (lead.status === 'separado' ? 'Precio de Venta Pactado' : 'Precio Estimado')}
               </div>
               <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#047857', marginTop: '2px' }}>
-                S/ {Number(lead.lotPrice || lead.estimatedAmount || 0).toLocaleString('es-PE')}
+                S/ {Number(lead.estimatedAmount || lead.lotPrice || 0).toLocaleString('es-PE')}
               </div>
+              {lead.lotPrice > 0 && lead.estimatedAmount > 0 && Number(lead.estimatedAmount) < Number(lead.lotPrice) && (
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#047857', marginTop: '1px' }}>
+                  Desc: -S/ {(Number(lead.lotPrice) - Number(lead.estimatedAmount)).toLocaleString('es-PE')}
+                </div>
+              )}
             </div>
 
             {/* Cuota Inicial Pagada cuando se cerró venta financiada */}
-            {(lead.initialPayment > 0 || (lead.status === 'cerrado' && lead.saleType !== 'contado' && lead.lotPrice && lead.estimatedAmount < lead.lotPrice)) && (
+            {Number(lead.initialPayment) > 0 && lead.saleType !== 'contado' && (
               <div>
                 <div style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 700 }}>Cuota Inicial Pagada</div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#047857', marginTop: '2px' }}>
-                  S/ {Number(lead.initialPayment || (lead.lotPrice && lead.estimatedAmount < lead.lotPrice ? lead.estimatedAmount : 0)).toLocaleString('es-PE')}
+                  S/ {Number(lead.initialPayment).toLocaleString('es-PE')}
                 </div>
               </div>
             )}

@@ -56,7 +56,8 @@ export default function ExcelReportModal({
     { key: 'lot', label: 'Lote Asignado', default: true },
     { key: 'origin', label: 'Canal de Origen', default: true },
     { key: 'statusText', label: 'Estado Comercial', default: true },
-    { key: 'estimatedAmount', label: 'Precio Lote (S/.)', default: true },
+    { key: 'lotPrice', label: 'Precio Lista (S/.)', default: true },
+    { key: 'estimatedAmount', label: 'Precio Vendido (S/.)', default: true },
     { key: 'depositAmount', label: 'Separación (S/.)', default: true },
     { key: 'advisorName', label: 'Asesor Comercial', default: true },
     { key: 'createdAtFormatted', label: 'Fecha Registro', default: true },
@@ -194,7 +195,8 @@ export default function ExcelReportModal({
       if (selectedColumns.origin) row['CANAL ORIGEN'] = normalizeOriginChannel(lead.origin);
       if (selectedColumns.lot) row['LOTE ASIGNADO'] = (lead.mz && lead.lote) ? `Mz ${lead.mz} - Lote ${lead.lote}` : '-';
       if (selectedColumns.statusText) row['ESTADO COMERCIAL'] = getStatusLabel(lead.status);
-      if (selectedColumns.estimatedAmount) row['PRECIO LOTE (S/.)'] = Number(lead.estimatedAmount) || 0;
+      if (selectedColumns.lotPrice) row['PRECIO LISTA (S/.)'] = Number(lead.lotPrice || lead.estimatedAmount) || 0;
+      if (selectedColumns.estimatedAmount) row['PRECIO VENDIDO (S/.)'] = Number(lead.estimatedAmount) || 0;
       if (selectedColumns.depositAmount) row['SEPARACIÓN (S/.)'] = Number(lead.depositAmount) || 0;
       if (selectedColumns.advisorName) row['ASESOR'] = lead.advisorName || 'Sin Asignar';
       if (selectedColumns.createdAtFormatted) row['FECHA REGISTRO'] = lead.createdAt ? new Date(lead.createdAt).toLocaleDateString('es-PE') : '';

@@ -39,7 +39,8 @@ export default function LeadActivityModal({
   const [comment, setComment] = useState('');
   const [newStatus, setNewStatus] = useState('en_gestion');
   const [depositAmount, setDepositAmount] = useState('');
-  const [finalAmount, setFinalAmount] = useState('');
+  const [soldPrice, setSoldPrice] = useState('');
+  const [priceManuallyEdited, setPriceManuallyEdited] = useState(false);
 
   // Sale modality states (Financiado con Inicial vs Al Contado)
   const [saleType, setSaleType] = useState('financiado');
@@ -92,7 +93,9 @@ export default function LeadActivityModal({
       setDepositAmount(lead.depositAmount ? String(lead.depositAmount) : (status === 'separado' ? '500' : ''));
       setSaleType(lead.saleType === 'contado' ? 'contado' : 'financiado');
       setInitialPaymentAmount(lead.initialPayment ? String(lead.initialPayment) : '');
-      setFinalAmount(lead.estimatedAmount ? String(lead.estimatedAmount) : (found ? String(found.precio) : ''));
+      const hasExistingPrice = lead.estimatedAmount && Number(lead.estimatedAmount) > 0;
+      setSoldPrice(hasExistingPrice ? String(lead.estimatedAmount) : (found ? String(found.precio) : ''));
+      setPriceManuallyEdited(Boolean(hasExistingPrice && found && Number(lead.estimatedAmount) !== Number(found.precio)));
       setComment('');
     }
   }, [isOpen, lead, initialType, jardinesData, lotezasoData]);
@@ -132,10 +135,15 @@ export default function LeadActivityModal({
                String(lot.lote) === qLote
       );
       if (exact) {
-        setSelectedLot(exact);
-        if (newStatus === 'cerrado') {
-          setFinalAmount(String(exact.precio));
-        }
+        setSelectedLot(prev => {
+          const changedLot = !prev || prev.id !== exact.id;
+          if (changedLot && !priceManuallyEdited) {
+            setSoldPrice(String(exact.precio));
+          } else if (!soldPrice) {
+            setSoldPrice(String(exact.precio));
+          }
+          return exact;
+        });
         if (newStatus === 'separado' && !depositAmount) {
           setDepositAmount('500');
         }
@@ -150,6 +158,7 @@ export default function LeadActivityModal({
   const handleProjectChange = (proj) => {
     setSelectedProject(proj);
     setSelectedLot(null);
+    setPriceManuallyEdited(false);
     const targetLots = proj === 'LOTEZASO' ? lotezasoData : jardinesData;
     const qMz = mzSearch.trim().toUpperCase().replace(/['`´’]/g, "'");
     const qLote = loteSearch.trim();
@@ -160,9 +169,7 @@ export default function LeadActivityModal({
       );
       if (found) {
         setSelectedLot(found);
-        if (newStatus === 'cerrado') {
-          setFinalAmount(String(found.precio));
-        }
+        setSoldPrice(String(found.precio));
       }
     }
   };
@@ -171,9 +178,8 @@ export default function LeadActivityModal({
     setMzSearch(String(lot.mz));
     setLoteSearch(String(lot.lote));
     setSelectedLot(lot);
-    if (newStatus === 'cerrado') {
-      setFinalAmount(String(lot.precio));
-    }
+    setSoldPrice(String(lot.precio));
+    setPriceManuallyEdited(false);
     if (newStatus === 'separado' && !depositAmount) {
       setDepositAmount('500');
     }
@@ -187,10 +193,13 @@ export default function LeadActivityModal({
     if (type === 'separacion') {
       setNewStatus('separado');
       if (!depositAmount) setDepositAmount('500');
+      if (selectedLot && (!soldPrice || soldPrice === '0')) {
+        setSoldPrice(String(selectedLot.precio));
+      }
     } else if (type === 'cierre') {
       setNewStatus('cerrado');
-      if (selectedLot && (!finalAmount || finalAmount === '0')) {
-        setFinalAmount(String(selectedLot.precio));
+      if (selectedLot && (!soldPrice || soldPrice === '0')) {
+        setSoldPrice(String(selectedLot.precio));
       }
     } else if (type === 'descartar') {
       setNewStatus('descartado');
@@ -213,10 +222,13 @@ export default function LeadActivityModal({
     if (status === 'separado') {
       setActivityType('separacion');
       if (!depositAmount) setDepositAmount('500');
+      if (selectedLot && (!soldPrice || soldPrice === '0')) {
+        setSoldPrice(String(selectedLot.precio));
+      }
     } else if (status === 'cerrado') {
       setActivityType('cierre');
-      if (selectedLot && (!finalAmount || finalAmount === '0')) {
-        setFinalAmount(String(selectedLot.precio));
+      if (selectedLot && (!soldPrice || soldPrice === '0')) {
+        setSoldPrice(String(selectedLot.precio));
       }
     } else if (status === 'descartado') {
       setActivityType('descartar');
@@ -244,6 +256,10 @@ export default function LeadActivityModal({
         alert(`Por favor usa los buscadores para seleccionar un lote válido de ${selectedProject === 'JARDINES DEL SOL' ? 'Jardines del Sol' : 'Lotezaso'}.`);
         return;
       }
+      if (!soldPrice || Number(soldPrice) <= 0) {
+        alert('Por favor ingresa un Precio de Venta válido en Soles (S/.).');
+        return;
+      }
       if (!depositAmount || Number(depositAmount) <= 0) {
         alert('Por favor ingresa un monto válido de separación en Soles (S/.).');
         return;
@@ -255,12 +271,12 @@ export default function LeadActivityModal({
         alert(`Por favor usa los buscadores para seleccionar un lote válido de ${selectedProject === 'JARDINES DEL SOL' ? 'Jardines del Sol' : 'Lotezaso'}.`);
         return;
       }
-      if (saleType === 'financiado' && (!initialPaymentAmount || Number(initialPaymentAmount) <= 0)) {
-        alert('Por favor ingresa el monto de la cuota inicial entregada por el cliente.');
+      if (!soldPrice || Number(soldPrice) <= 0) {
+        alert('Por favor ingresa un Precio Vendido válido en Soles (S/.).');
         return;
       }
-      if (saleType === 'contado' && (!finalAmount || Number(finalAmount) <= 0)) {
-        alert('Por favor ingresa el monto total de venta al contado en Soles (S/.).');
+      if (saleType === 'financiado' && (!initialPaymentAmount || Number(initialPaymentAmount) <= 0)) {
+        alert('Por favor ingresa el monto de la cuota inicial entregada por el cliente.');
         return;
       }
     }
@@ -274,6 +290,8 @@ export default function LeadActivityModal({
     }
 
     const shouldUpdateLot = (isEnteringSeparation || isEnteringCierre) && selectedLot;
+    const parsedSoldPrice = Number(soldPrice) || (selectedLot ? Number(selectedLot.precio) : Number(lead.estimatedAmount || 0));
+
     const lotMeta = shouldUpdateLot ? {
       project: selectedProject,
       mz: selectedLot.mz,
@@ -282,14 +300,10 @@ export default function LeadActivityModal({
       interest: `${selectedProject} - Mz ${selectedLot.mz} Lote ${selectedLot.lote}`,
       lotId: selectedLot.id,
       lotMetraje: selectedLot.metraje,
-      lotPrice: selectedLot.precio
+      lotPrice: Number(selectedLot.precio)
     } : {};
 
-    const resolvedEstimatedAmount = isEnteringCierre 
-      ? (saleType === 'contado' 
-          ? Number(finalAmount) 
-          : (lotMeta.lotPrice || Number(lead.lotPrice) || Number(lead.estimatedAmount) || Number(initialPaymentAmount)))
-      : (lotMeta.lotPrice || lead.estimatedAmount);
+    const resolvedSoldPrice = shouldUpdateLot ? parsedSoldPrice : lead.estimatedAmount;
 
     onSaveActivity(lead.id, {
       type: activityType,
@@ -297,10 +311,10 @@ export default function LeadActivityModal({
       text: comment.trim(),
       newStatus,
       depositAmount: isEnteringSeparation ? Number(depositAmount) : lead.depositAmount,
-      finalAmount: resolvedEstimatedAmount,
+      finalAmount: resolvedSoldPrice,
       ...(isEnteringCierre ? {
         saleType,
-        initialPayment: saleType === 'financiado' ? Number(initialPaymentAmount) : Number(finalAmount)
+        initialPayment: saleType === 'financiado' ? Number(initialPaymentAmount) : parsedSoldPrice
       } : {}),
       ...lotMeta
     });
@@ -773,7 +787,7 @@ export default function LeadActivityModal({
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.84rem', color: '#475569', flexWrap: 'wrap' }}>
                       <span>Metraje: <strong style={{ color: '#0f172a' }}>{selectedLot.metraje} m²</strong></span>
-                      <span>Precio Oficial: <strong style={{ color: selectedProject === 'LOTEZASO' ? '#c2410c' : '#047857' }}>S/. {Number(selectedLot.precio).toLocaleString('es-PE')}</strong></span>
+                      <span>Precio de Lista: <strong style={{ color: '#334155' }}>S/. {Number(selectedLot.precio).toLocaleString('es-PE')}</strong></span>
                       {selectedLot.etapa && <span>Etapa: <strong style={{ color: '#0f172a' }}>{selectedLot.etapa}</strong></span>}
                     </div>
                     {String(selectedLot.estado).toUpperCase() === 'VENDIDO' && (
@@ -782,6 +796,108 @@ export default function LeadActivityModal({
                         <span>Advertencia: Este lote figura como vendido en el inventario.</span>
                       </div>
                     )}
+
+                    {/* Dual Price Box: Precio de Lista (read-only) vs Precio Vendido / Pactado (editable) */}
+                    <div
+                      className="responsive-grid-2"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: '10px',
+                        marginTop: '8px',
+                        paddingTop: '10px',
+                        borderTop: '1px solid #e2e8f0'
+                      }}
+                    >
+                      <div style={{
+                        background: '#f8fafc',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '10px 12px'
+                      }}>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>
+                          Precio de Lista
+                        </div>
+                        <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#334155', marginTop: '4px' }}>
+                          S/. {Number(selectedLot.precio).toLocaleString('es-PE')}
+                        </div>
+                        <div style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600, marginTop: '2px' }}>
+                          Precio oficial del inventario
+                        </div>
+                      </div>
+
+                      <div style={{
+                        background: '#ffffff',
+                        border: '1.5px solid #047857',
+                        borderRadius: '10px',
+                        padding: '8px 12px'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '0.7rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase' }}>
+                            {isEnteringCierre ? 'Precio Vendido (S/.) *' : 'Precio de Venta Pactado (S/.) *'}
+                          </label>
+                          {Number(soldPrice) !== Number(selectedLot.precio) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSoldPrice(String(selectedLot.precio));
+                                setPriceManuallyEdited(false);
+                              }}
+                              style={{
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                color: '#475569',
+                                textDecoration: 'underline',
+                                cursor: 'pointer',
+                                background: 'none',
+                                border: 'none',
+                                padding: 0
+                              }}
+                            >
+                              Usar lista
+                            </button>
+                          )}
+                        </div>
+                        <div style={{ position: 'relative' }}>
+                          <input
+                            type="number"
+                            required
+                            min="1"
+                            step="any"
+                            placeholder={String(selectedLot.precio)}
+                            value={soldPrice}
+                            onChange={(e) => {
+                              setSoldPrice(e.target.value);
+                              setPriceManuallyEdited(true);
+                            }}
+                            className="form-input"
+                            style={{
+                              paddingLeft: '36px',
+                              paddingTop: '6px',
+                              paddingBottom: '6px',
+                              borderRadius: '8px',
+                              fontWeight: 800,
+                              fontSize: '0.96rem',
+                              color: '#0f172a',
+                              border: '1px solid #cbd5e1'
+                            }}
+                          />
+                          <span style={{ position: 'absolute', left: '10px', top: '7px', fontSize: '0.84rem', fontWeight: 800, color: '#047857', userSelect: 'none' }}>S/.</span>
+                        </div>
+                        {Number(soldPrice) > 0 && Number(soldPrice) !== Number(selectedLot.precio) && (
+                          <div style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            marginTop: '4px',
+                            color: Number(soldPrice) < Number(selectedLot.precio) ? '#047857' : '#334155'
+                          }}>
+                            {Number(soldPrice) < Number(selectedLot.precio)
+                              ? `Descuento: -S/. ${(Number(selectedLot.precio) - Number(soldPrice)).toLocaleString('es-PE')} (${(((Number(selectedLot.precio) - Number(soldPrice)) / Number(selectedLot.precio)) * 100).toFixed(1)}%)`
+                              : `Ajuste sobre lista: +S/. ${(Number(soldPrice) - Number(selectedLot.precio)).toLocaleString('es-PE')}`}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div>
@@ -925,7 +1041,7 @@ export default function LeadActivityModal({
                       type="button"
                       onClick={() => {
                         setSaleType('contado');
-                        if (selectedLot) setFinalAmount(String(selectedLot.precio));
+                        if (selectedLot && (!soldPrice || soldPrice === '0')) setSoldPrice(String(selectedLot.precio));
                       }}
                       style={{
                         padding: '10px 12px',
@@ -963,11 +1079,11 @@ export default function LeadActivityModal({
                       />
                       <span style={{ position: 'absolute', left: '14px', top: '12px', fontSize: '0.9rem', fontWeight: 800, color: '#047857', userSelect: 'none' }}>S/.</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.74rem', color: '#64748b', marginTop: '6px', fontWeight: 600 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.74rem', color: '#64748b', marginTop: '6px', fontWeight: 600, flexWrap: 'wrap', gap: '6px' }}>
                       <span>Monto entregado como cuota inicial de la compra.</span>
-                      {selectedLot && (
+                      {Number(soldPrice) > 0 && (
                         <span style={{ color: '#0f172a', fontWeight: 800 }}>
-                          Precio total lote: S/. {Number(selectedLot.precio).toLocaleString('es-PE')}
+                          Precio vendido: S/. {Number(soldPrice).toLocaleString('es-PE')}
                         </span>
                       )}
                     </div>
@@ -982,16 +1098,25 @@ export default function LeadActivityModal({
                         type="number"
                         required
                         min="1"
+                        step="any"
                         placeholder="ej: 25780"
-                        value={finalAmount}
-                        onChange={(e) => setFinalAmount(e.target.value)}
+                        value={soldPrice}
+                        onChange={(e) => {
+                          setSoldPrice(e.target.value);
+                          setPriceManuallyEdited(true);
+                        }}
                         className="form-input"
                         style={{ paddingLeft: '44px', borderRadius: '12px', border: '2px solid #cbd5e1', fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}
                       />
                       <span style={{ position: 'absolute', left: '14px', top: '12px', fontSize: '0.9rem', fontWeight: 800, color: '#047857', userSelect: 'none' }}>S/.</span>
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '6px', fontWeight: 600 }}>
-                      Pago completo del valor del lote al contado.
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.74rem', color: '#64748b', marginTop: '6px', fontWeight: 600, flexWrap: 'wrap', gap: '6px' }}>
+                      <span>Pago completo del valor pactado al contado.</span>
+                      {selectedLot && (
+                        <span style={{ color: '#475569', fontWeight: 700 }}>
+                          Precio de lista: S/. {Number(selectedLot.precio).toLocaleString('es-PE')}
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}

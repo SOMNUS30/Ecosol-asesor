@@ -636,45 +636,69 @@ export default function SalesView({
 
                       {/* Monto Registrado (S/.) */}
                       <td style={{ padding: '14px 14px' }}>
-                        {isVenta ? (
-                          <div>
-                            {lead.saleType === 'contado' ? (
-                              <>
+                        {(() => {
+                          const listPrice = Number(lead.lotPrice || 0);
+                          const soldPrice = Number(lead.estimatedAmount || listPrice || 0);
+                          const hasDiffPrice = listPrice > 0 && soldPrice > 0 && listPrice !== soldPrice;
+
+                          if (isVenta) {
+                            return (
+                              <div>
                                 <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#047857' }}>
-                                  Contado: S/ {(lead.estimatedAmount || 0).toLocaleString('es-PE')}
+                                  Vendido: S/ {soldPrice.toLocaleString('es-PE')}
                                 </div>
-                                <div style={{ fontSize: '0.68rem', color: 'var(--slate-500)', fontWeight: 600 }}>
-                                  Pago total del lote
-                                </div>
-                              </>
-                            ) : (
-                              <>
-                                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#047857' }}>
-                                  Inicial: S/ {Number(lead.initialPayment || (lead.lotPrice && lead.estimatedAmount < lead.lotPrice ? lead.estimatedAmount : (lead.initialPayment || lead.estimatedAmount || 0))).toLocaleString('es-PE')}
-                                </div>
-                                <div style={{ fontSize: '0.68rem', color: 'var(--slate-500)', fontWeight: 600 }}>
-                                  Lote: S/ {Number(lead.lotPrice || lead.estimatedAmount || 0).toLocaleString('es-PE')}
-                                </div>
-                              </>
-                            )}
-                            {lead.depositAmount > 0 && (
-                              <div style={{ fontSize: '0.68rem', color: '#7e22ce', fontWeight: 600, marginTop: '1px' }}>
-                                Sep: S/ {lead.depositAmount.toLocaleString('es-PE')}
+                                {listPrice > 0 && (
+                                  <div style={{
+                                    fontSize: '0.68rem',
+                                    color: 'var(--slate-500)',
+                                    fontWeight: 600,
+                                    textDecoration: hasDiffPrice ? 'line-through' : 'none'
+                                  }}>
+                                    Lista: S/ {listPrice.toLocaleString('es-PE')}
+                                  </div>
+                                )}
+                                {lead.saleType !== 'contado' && Number(lead.initialPayment) > 0 && (
+                                  <div style={{ fontSize: '0.68rem', color: '#0f172a', fontWeight: 700, marginTop: '1px' }}>
+                                    Inicial: S/ {Number(lead.initialPayment).toLocaleString('es-PE')}
+                                  </div>
+                                )}
+                                {lead.saleType === 'contado' && (
+                                  <div style={{ fontSize: '0.68rem', color: '#0f766e', fontWeight: 700, marginTop: '1px' }}>
+                                    Pago al contado
+                                  </div>
+                                )}
+                                {lead.depositAmount > 0 && (
+                                  <div style={{ fontSize: '0.68rem', color: '#7e22ce', fontWeight: 600, marginTop: '1px' }}>
+                                    Sep: S/ {lead.depositAmount.toLocaleString('es-PE')}
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
-                        ) : (
-                          <div>
-                            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#7e22ce' }}>
-                              Separación: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
+                            );
+                          }
+
+                          return (
+                            <div>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#7e22ce' }}>
+                                Separación: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
+                              </div>
+                              {soldPrice > 0 && (
+                                <div style={{ fontSize: '0.7rem', color: '#047857', fontWeight: 700, marginTop: '1px' }}>
+                                  Pactado: S/ {soldPrice.toLocaleString('es-PE')}
+                                </div>
+                              )}
+                              {listPrice > 0 && (
+                                <div style={{
+                                  fontSize: '0.68rem',
+                                  color: 'var(--slate-500)',
+                                  fontWeight: 600,
+                                  textDecoration: hasDiffPrice ? 'line-through' : 'none'
+                                }}>
+                                  Lista: S/ {listPrice.toLocaleString('es-PE')}
+                                </div>
+                              )}
                             </div>
-                            {(lead.lotPrice || lead.estimatedAmount) > 0 && (
-                              <div style={{ fontSize: '0.68rem', color: 'var(--slate-500)', fontWeight: 600, marginTop: '1px' }}>
-                                Lote: S/ {Number(lead.lotPrice || lead.estimatedAmount).toLocaleString('es-PE')}
-                              </div>
-                            )}
-                          </div>
-                        )}
+                          );
+                        })()}
                       </td>
 
                       {/* Asesor Comercial (Admin only) */}

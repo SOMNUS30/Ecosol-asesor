@@ -49,18 +49,20 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
   const getInitialValues = (isLotezasoTpl) => {
     const saved = lead.checklistData || {};
     const listPrice = Number(lead.lotPrice || lead.estimatedAmount || 0);
+    const soldPrice = Number(lead.estimatedAmount || lead.lotPrice || 0);
     const depAmt = Number(lead.depositAmount || 0);
-    const initPay = Number(lead.initialPayment || (lead.saleType !== 'contado' && lead.estimatedAmount && lead.estimatedAmount < listPrice ? lead.estimatedAmount : 0));
+    const initPay = Number(lead.initialPayment || 0);
     const totalInit = depAmt + initPay;
     const isContado = lead.saleType === 'contado';
 
     const defaultMonths = isContado ? 'Al Contado' : (lead.installments ? `${lead.installments} meses` : '18 meses');
     const monthsNum = isContado ? 0 : parseMonths(defaultMonths);
 
-    // Price source for calculation
-    const effectivePrice = listPrice;
+    // Price source for calculation: prioritize negotiated soldPrice when set
+    const effectivePrice = soldPrice || listPrice;
     const balance = Math.max(0, effectivePrice - totalInit);
     const computedQuota = (monthsNum > 0 && balance > 0) ? formatSoles(balance / monthsNum) : (isContado ? 'S/. 0.00' : '');
+    const hasCustomSoldPrice = listPrice > 0 && soldPrice > 0 && soldPrice !== listPrice;
 
     return {
       // Titular
@@ -87,7 +89,9 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
       costoReal: isLotezasoTpl ? '' : (listPrice ? formatSoles(listPrice) : ''),
       ubicacion: 'Calle Principal',
       etapa: '1ra Etapa',
-      promocion: isLotezasoTpl ? (listPrice ? formatSoles(listPrice) : '') : 'Precio de Lista',
+      promocion: isLotezasoTpl
+        ? (soldPrice ? formatSoles(soldPrice) : '')
+        : (hasCustomSoldPrice ? formatSoles(soldPrice) : 'Precio de Lista'),
       metraje: lead.lotMetraje ? `${lead.lotMetraje} m²` : '100 m²',
 
       // Financiamiento
@@ -129,8 +133,8 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
   const computeQuotaForData = (currentForm, overrideField = null, overrideValue = null) => {
     const updated = { ...currentForm, ...(overrideField ? { [overrideField]: overrideValue } : {}) };
     
-    // In Lotezaso or Ecosol, price is either Costo Real (if user edited it) or Promoción (where list price is) or lead.lotPrice
-    const priceNum = parseMoney(updated.costoReal) || parseMoney(updated.promocion) || Number(lead.lotPrice || 0);
+    // Prioritize numeric Promoción (negotiated sold price), falling back to Costo Real (list price)
+    const priceNum = parseMoney(updated.promocion) || parseMoney(updated.costoReal) || Number(lead.estimatedAmount || lead.lotPrice || 0);
     const initNum = parseMoney(updated.inicial);
     const monthsNum = parseMonths(updated.mesesFinanciado);
 
@@ -199,13 +203,17 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
     setTemplateType(type);
     const isLotezaso = type === 'lotezaso';
     const listPrice = Number(lead.lotPrice || lead.estimatedAmount || 0);
+    const soldPrice = Number(lead.estimatedAmount || lead.lotPrice || 0);
+    const hasCustomSoldPrice = listPrice > 0 && soldPrice > 0 && soldPrice !== listPrice;
 
     setFormData(prev => {
       const updated = {
         ...prev,
         proyecto: isLotezaso ? 'Lotezaso' : 'Jardines del Sol',
         costoReal: isLotezaso ? '' : (listPrice ? formatSoles(listPrice) : prev.costoReal),
-        promocion: isLotezaso ? (listPrice ? formatSoles(listPrice) : '') : 'Precio de Lista'
+        promocion: isLotezaso
+          ? (soldPrice ? formatSoles(soldPrice) : '')
+          : (hasCustomSoldPrice ? formatSoles(soldPrice) : 'Precio de Lista')
       };
       const newQuota = computeQuotaForData(updated);
       if (newQuota) updated.montoCuota = newQuota;
@@ -276,7 +284,7 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
   };
 
   const isEcosol = templateType === 'ecosol';
-  const effectivePrice = parseMoney(formData.costoReal) || parseMoney(formData.promocion) || Number(lead.lotPrice || 0);
+  const effectivePrice = parseMoney(formData.promocion) || parseMoney(formData.costoReal) || Number(lead.estimatedAmount || lead.lotPrice || 0);
   const currentInit = parseMoney(formData.inicial);
   const currentMonths = parseMonths(formData.mesesFinanciado);
   const remainingBalance = Math.max(0, effectivePrice - currentInit);

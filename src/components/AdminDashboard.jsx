@@ -559,6 +559,11 @@ function AdminDashboard({
                           <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.82rem' }}>
                             S/ {(lead.estimatedAmount || 0).toLocaleString('es-PE')}
                           </div>
+                          {lead.lotPrice > 0 && Number(lead.lotPrice) !== Number(lead.estimatedAmount) && (
+                            <div style={{ fontSize: '0.7rem', color: 'var(--slate-500)', fontWeight: 600, textDecoration: 'line-through' }}>
+                              Lista: S/ {Number(lead.lotPrice).toLocaleString('es-PE')}
+                            </div>
+                          )}
                           {lead.depositAmount > 0 && (
                             <div style={{ fontSize: '0.72rem', color: '#7e22ce', fontWeight: 600 }}>
                               Separación: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
