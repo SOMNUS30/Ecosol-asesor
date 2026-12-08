@@ -358,50 +358,50 @@ export default function UsersManagement({
 
         {/* Card Header & Controls Toolbar */}
         <div style={{
-          padding: '16px 20px',
+          padding: '12px 16px',
           borderBottom: '1px solid var(--border-color)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '14px',
+          gap: '10px',
           background: '#ffffff'
         }}>
           <div>
-            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
+            <h3 style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
               Directorio de Usuarios y Asesores
             </h3>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '1px 0 0 0' }}>
               Administra fotos de perfil, credenciales, roles y permisos de acceso al CRM
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {/* Search */}
-            <div style={{ position: 'relative', width: '260px' }}>
+            <div style={{ position: 'relative', width: '230px' }}>
               <input
                 type="text"
                 placeholder="Buscar por nombre, correo..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="form-input"
-                style={{ paddingLeft: '32px', fontSize: '0.82rem', height: '36px' }}
+                style={{ paddingLeft: '30px', fontSize: '0.78rem', height: '33px' }}
               />
-              <Search size={14} color="var(--slate-400)" style={{ position: 'absolute', left: '10px', top: '11px' }} />
+              <Search size={13} color="var(--slate-400)" style={{ position: 'absolute', left: '10px', top: '10px' }} />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
                   style={{
                     position: 'absolute',
                     right: '8px',
-                    top: '9px',
+                    top: '8px',
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
                     color: 'var(--slate-400)'
                   }}
                 >
-                  <X size={14} />
+                  <X size={13} />
                 </button>
               )}
             </div>
@@ -411,7 +411,7 @@ export default function UsersManagement({
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               className="form-select"
-              style={{ width: 'auto', fontSize: '0.82rem', height: '36px', padding: '0 10px' }}
+              style={{ width: 'auto', fontSize: '0.78rem', height: '33px', padding: '0 10px' }}
             >
               <option value="all">Todos los Roles</option>
               <option value="asesor">Solo Asesores</option>
@@ -422,9 +422,9 @@ export default function UsersManagement({
             <button
               onClick={openNewModal}
               className="btn btn-primary"
-              style={{ height: '36px', padding: '0 14px', fontSize: '0.82rem', gap: '6px' }}
+              style={{ height: '33px', padding: '0 12px', fontSize: '0.78rem', gap: '6px', background: '#047857', borderColor: '#047857' }}
             >
-              <UserPlus size={15} />
+              <UserPlus size={14} />
               <span>Nuevo Usuario</span>
             </button>
           </div>
@@ -432,23 +432,23 @@ export default function UsersManagement({
 
         {/* Table View */}
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.78rem' }}>
             <thead>
-              <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                <th style={{ padding: '12px 18px' }}>Foto y Asesor</th>
-                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Rol</th>
-                <th style={{ padding: '12px 14px' }}>Contacto WhatsApp</th>
-                <th style={{ padding: '12px 14px', textAlign: 'center' }}>Acceso al CRM</th>
-                <th style={{ padding: '12px 14px' }}>Cartera Asignada</th>
-                <th style={{ padding: '12px 14px' }}>Ventas Cerradas</th>
-                <th style={{ padding: '12px 14px' }}>Facturación Lotes</th>
-                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Gestión de Acceso y Acciones</th>
+              <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.67rem', textTransform: 'uppercase', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
+                <th style={{ padding: '8px 12px' }}>Foto y Asesor</th>
+                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Rol</th>
+                <th style={{ padding: '8px 10px' }}>WhatsApp</th>
+                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Acceso al CRM</th>
+                <th style={{ padding: '8px 10px' }}>Cartera</th>
+                <th style={{ padding: '8px 10px' }}>Ventas</th>
+                <th style={{ padding: '8px 10px' }}>Facturación</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right' }}>Gestión de Acceso y Acciones</th>
               </tr>
             </thead>
             <tbody>
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--slate-400)' }}>
+                  <td colSpan={8} style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--slate-400)', fontSize: '0.8rem' }}>
                     No se encontraron usuarios que coincidan con la búsqueda.
                   </td>
                 </tr>
@@ -461,31 +461,29 @@ export default function UsersManagement({
                     <tr
                       key={user.id}
                       style={{
-                        borderBottom: '1px solid var(--border-color)',
-                        transition: 'background 0.12s ease',
-                        background: user.active ? '#ffffff' : '#fafafa',
-                        opacity: user.active ? 1 : 0.72
+                        borderBottom: '1px solid var(--border-light)',
+                        transition: 'background 0.1s ease',
+                        background: user.active ? '#ffffff' : '#f8fafc'
                       }}
                       onMouseEnter={(e) => e.currentTarget.style.background = 'var(--slate-50)'}
-                      onMouseLeave={(e) => e.currentTarget.style.background = user.active ? '#ffffff' : '#fafafa'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = user.active ? '#ffffff' : '#f8fafc'}
                     >
                       {/* User Name & Avatar Photo */}
-                      <td style={{ padding: '14px 18px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <td style={{ padding: '6px 12px', maxWidth: '220px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
                           <div style={{
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '10px',
-                            background: user.avatarColor || 'var(--primary)',
+                            width: '30px',
+                            height: '30px',
+                            borderRadius: '8px',
+                            background: user.avatarColor || '#0f766e',
                             color: '#ffffff',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontWeight: 700,
-                            fontSize: '0.85rem',
+                            fontSize: '0.76rem',
                             overflow: 'hidden',
                             flexShrink: 0,
-                            boxShadow: 'var(--shadow-xs)',
                             border: '1px solid var(--border-color)'
                           }}>
                             {user.photo ? (
@@ -498,16 +496,16 @@ export default function UsersManagement({
                               user.name.charAt(0)
                             )}
                           </div>
-                          <div>
-                            <div style={{ fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span>{user.name}</span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.78rem', lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={user.name}>
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</span>
                               {!user.active && (
-                                <span style={{ fontSize: '0.68rem', color: '#dc2626', fontWeight: 600 }}>
+                                <span style={{ fontSize: '0.64rem', color: '#b91c1c', fontWeight: 700, flexShrink: 0 }}>
                                   (Sin acceso)
                                 </span>
                               )}
                             </div>
-                            <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)' }}>
+                            <div style={{ fontSize: '0.66rem', color: 'var(--slate-400)', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '1px' }}>
                               {user.email}
                             </div>
                           </div>
@@ -515,125 +513,149 @@ export default function UsersManagement({
                       </td>
 
                       {/* Role */}
-                      <td style={{ padding: '14px 14px', textAlign: 'center' }}>
-                        <span className={`badge ${user.role === 'admin' ? 'badge-admin' : 'badge-asesor'}`}>
+                      <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <span
+                          style={{
+                            fontSize: '0.66rem',
+                            fontWeight: 800,
+                            background: user.role === 'admin' ? '#0f172a' : '#0f766e',
+                            color: '#ffffff',
+                            padding: '2px 9px',
+                            borderRadius: '9999px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            whiteSpace: 'nowrap',
+                            lineHeight: 1.25
+                          }}
+                        >
                           {user.role === 'admin' ? 'Administrador' : 'Asesor de Ventas'}
                         </span>
                       </td>
 
                       {/* Contact */}
-                      <td style={{ padding: '14px 14px' }}>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--slate-700)', fontFamily: 'monospace' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--slate-700)', fontFamily: 'monospace' }}>
                           {user.phone || 'Sin teléfono'}
                         </div>
                       </td>
 
-                      {/* Access Status Indicator */}
-                      <td style={{ padding: '14px 14px', textAlign: 'center' }}>
+                      {/* Access Status Indicator (Solid Corporate Colors) */}
+                      <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {user.active ? (
                           <span style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '5px',
-                            fontSize: '0.74rem',
-                            color: '#059669',
-                            fontWeight: 700,
-                            background: '#ecfdf5',
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                            border: '1px solid #a7f3d0'
+                            gap: '4px',
+                            fontSize: '0.67rem',
+                            color: '#ffffff',
+                            fontWeight: 800,
+                            background: '#047857',
+                            padding: '2px 9px',
+                            borderRadius: '9999px',
+                            whiteSpace: 'nowrap',
+                            lineHeight: 1.25
                           }}>
-                            <CheckCircle2 size={12} strokeWidth={2.4} />
+                            <CheckCircle2 size={11} strokeWidth={2.5} />
                             <span>Habilitado</span>
                           </span>
                         ) : (
                           <span style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '5px',
-                            fontSize: '0.74rem',
-                            color: '#dc2626',
-                            fontWeight: 700,
-                            background: '#fef2f2',
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                            border: '1px solid #fecaca'
+                            gap: '4px',
+                            fontSize: '0.67rem',
+                            color: '#ffffff',
+                            fontWeight: 800,
+                            background: '#b91c1c',
+                            padding: '2px 9px',
+                            borderRadius: '9999px',
+                            whiteSpace: 'nowrap',
+                            lineHeight: 1.25
                           }}>
-                            <ShieldOff size={12} strokeWidth={2.4} />
+                            <ShieldOff size={11} strokeWidth={2.5} />
                             <span>Acceso Revocado</span>
                           </span>
                         )}
                       </td>
 
                       {/* Leads Count */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                         {isAdvisor ? (
                           <div>
-                            <span style={{ fontWeight: 700, color: 'var(--slate-800)' }}>{stats.total}</span>
-                            <span style={{ fontSize: '0.72rem', color: 'var(--slate-400)', marginLeft: '4px' }}>
+                            <span style={{ fontWeight: 700, color: 'var(--slate-800)', fontSize: '0.76rem' }}>{stats.total}</span>
+                            <span style={{ fontSize: '0.67rem', color: 'var(--slate-400)', marginLeft: '4px' }}>
                               ({stats.enGestion} activos)
                             </span>
                           </div>
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>Gestor general</span>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--slate-400)' }}>Gestor general</span>
                         )}
                       </td>
 
                       {/* Closed Sales */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                         {isAdvisor ? (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontWeight: 700, color: stats.cerrados > 0 ? '#166534' : 'var(--slate-600)' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <span style={{ fontWeight: 700, fontSize: '0.76rem', color: stats.cerrados > 0 ? '#047857' : 'var(--slate-600)' }}>
                               {stats.cerrados} lotes
                             </span>
                             {stats.separados > 0 && (
-                              <span style={{ fontSize: '0.7rem', color: '#7e22ce', background: '#faf5ff', padding: '1px 5px', borderRadius: '4px' }}>
+                              <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#ffffff', background: '#7e22ce', padding: '1px 6px', borderRadius: '9999px' }}>
                                 +{stats.separados} sep.
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>-</span>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--slate-400)' }}>-</span>
                         )}
                       </td>
 
                       {/* Total Billed */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                         {isAdvisor ? (
-                          <span style={{ fontWeight: 700, color: stats.totalFacturado > 0 ? 'var(--primary)' : 'var(--slate-400)' }}>
+                          <span style={{ fontWeight: 700, fontSize: '0.76rem', color: stats.totalFacturado > 0 ? '#047857' : 'var(--slate-400)' }}>
                             S/. {stats.totalFacturado.toLocaleString()}
                           </span>
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>-</span>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--slate-400)' }}>-</span>
                         )}
                       </td>
 
                       {/* Actions */}
-                      <td style={{ padding: '14px 18px', textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <td style={{ padding: '6px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
 
-                          {/* Toggle Access Button (Advisors only) */}
+                          {/* Toggle Access Button (Advisors only - Solid Colors) */}
                           {user.id !== 'usr-1' && (
                             <button
                               onClick={() => handleToggleAccess(user)}
-                              className={`btn btn-sm ${user.active ? 'btn-secondary' : 'btn-primary'}`}
+                              className="btn btn-sm"
                               title={user.active ? 'Suspender credenciales de ingreso' : 'Restaurar acceso al CRM'}
                               style={{
-                                padding: '4px 10px',
-                                fontSize: '0.74rem',
-                                color: user.active ? '#dc2626' : '#ffffff',
-                                borderColor: user.active ? '#fca5a5' : undefined,
-                                background: user.active ? '#ffffff' : '#16a34a'
+                                height: '27px',
+                                padding: '0 9px',
+                                borderRadius: '8px',
+                                fontSize: '0.71rem',
+                                fontWeight: 700,
+                                color: '#ffffff',
+                                border: 'none',
+                                background: user.active ? '#b91c1c' : '#047857',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer'
                               }}
                             >
                               {user.active ? (
                                 <>
-                                  <Lock size={12} />
+                                  <Lock size={11} />
                                   <span>Quitar Acceso</span>
                                 </>
                               ) : (
                                 <>
-                                  <Unlock size={12} />
+                                  <Unlock size={11} />
                                   <span>Restaurar Acceso</span>
                                 </>
                               )}
@@ -645,7 +667,15 @@ export default function UsersManagement({
                             onClick={() => openEditModal(user)}
                             className="btn btn-secondary btn-sm"
                             title="Editar datos y foto de usuario"
-                            style={{ padding: '5px 8px' }}
+                            style={{
+                              width: '27px',
+                              height: '27px',
+                              padding: 0,
+                              borderRadius: '8px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
                           >
                             <Edit2 size={13} />
                           </button>
@@ -658,7 +688,17 @@ export default function UsersManagement({
                               }}
                               className="btn btn-secondary btn-sm"
                               title="Eliminar usuario definitivamente"
-                              style={{ padding: '5px 8px', color: '#b91c1c' }}
+                              style={{
+                                width: '27px',
+                                height: '27px',
+                                padding: 0,
+                                borderRadius: '8px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: '#b91c1c',
+                                borderColor: '#fca5a5'
+                              }}
                             >
                               <Trash2 size={13} />
                             </button>
