@@ -27,6 +27,8 @@ function TopHeader({
         return isAdmin ? 'Control de Ventas y Separaciones' : 'Mis Ventas y Separaciones';
       case 'quote':
         return 'Cotizador de Lotes Inmobiliarios';
+      case 'plans':
+        return 'Planos Interactivos';
       case 'users':
         return 'Gestión de Usuarios y Asesores';
       case 'settings':
@@ -56,6 +58,8 @@ function TopHeader({
           : 'Registro de mis lotes vendidos y montos de separación confirmados en Soles (S/)';
       case 'quote':
         return 'Consulta precios, aplica descuentos y simula planes de pago en cuotas para Jardines del Sol y Lotezaso';
+      case 'plans':
+        return 'Visor interactivo tipo mapa con medidas exactas, disponibilidad en vivo y cotización directa por lote';
       case 'users':
         return 'Administración del equipo comercial de asesores inmobiliarios';
       case 'settings':

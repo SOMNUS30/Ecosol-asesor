@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { 
   Calculator, 
   Search, 
@@ -37,7 +37,9 @@ export default function QuoteView({
   jardinesLots = JARDINES_DEL_SOL_LOTS,
   lotezasoLots = LOTEZASO_LOTS,
   inventoryMeta = {},
-  onUpdateLotInventory
+  onUpdateLotInventory,
+  preselectedLot = null,
+  onClearPreselectedLot
 }) {
   const isAdmin = currentUser?.role === 'admin';
   const jardinesData = Array.isArray(jardinesLots) && jardinesLots.length > 0 ? jardinesLots : JARDINES_DEL_SOL_LOTS;
@@ -64,6 +66,31 @@ export default function QuoteView({
 
   // Selected Lot for Quotation Simulator
   const [selectedLot, setSelectedLot] = useState(null);
+
+  // Sync lot sent directly from the interactive Plans viewer
+  useEffect(() => {
+    if (!preselectedLot) return;
+    setActiveProjectTab('jardines');
+    const norm = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+    const targetMz = norm(preselectedLot.mz);
+    const targetLote = Number(preselectedLot.lote);
+    const found =
+      jardinesData.find((l) => l.id === preselectedLot.id) ||
+      jardinesData.find((l) => norm(l.mz) === targetMz && Number(l.lote) === targetLote) ||
+      preselectedLot.invLot ||
+      null;
+    if (found) {
+      setSelectedLot(found);
+      setMzSearch(String(found.mz));
+      setLoteSearch(String(found.lote));
+      setEtapaFilter('all');
+      setEstadoFilter('all');
+      setReferenciaFilter('all');
+      setCurrentPage(1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (onClearPreselectedLot) onClearPreselectedLot();
+  }, [preselectedLot, jardinesData, onClearPreselectedLot]);
 
   // Quotation Financial Parameters
   const [discountType, setDiscountType] = useState('amount'); // 'amount' (S/.) or 'percent' (%)
@@ -99,6 +126,11 @@ export default function QuoteView({
   const uniqueManzanas = useMemo(() => {
     const set = new Set(jardinesData.map(l => l.mz));
     return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }, [jardinesData]);
+
+  const uniqueEtapas = useMemo(() => {
+    const set = new Set(jardinesData.map(l => String(l.etapa)).filter(Boolean));
+    return Array.from(set).sort((a, b) => Number(a) - Number(b));
   }, [jardinesData]);
 
   const uniqueReferencias = useMemo(() => {
@@ -1316,8 +1348,9 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                   style={{ height: '38px', borderRadius: '12px', fontSize: '0.82rem', fontWeight: 600 }}
                 >
                   <option value="all">Etapa: Todas</option>
-                  <option value="1">Etapa 1</option>
-                  <option value="2">Etapa 2</option>
+                  {uniqueEtapas.map((et) => (
+                    <option key={et} value={et}>Etapa {et}</option>
+                  ))}
                 </select>
               </div>
 

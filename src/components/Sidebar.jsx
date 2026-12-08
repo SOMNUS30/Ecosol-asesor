@@ -14,6 +14,7 @@ import {
   Building2,
   Handshake,
   Calculator,
+  Map as MapIcon,
   X
 } from 'lucide-react';
 
@@ -392,6 +393,36 @@ function Sidebar({
               >
                 <Calculator size={19} strokeWidth={2.2} />
                 <span className="crm-nav-pip" style={{ background: '#0284c7' }} />
+              </button>
+            )}
+
+            {/* 7. Planos Interactivos */}
+            {!isCollapsed ? (
+              <button
+                onClick={() => setCurrentTab('plans')}
+                className={`crm-nav-item nav-plans ${currentTab === 'plans' ? 'active' : ''}`}
+                title="Planos Interactivos"
+              >
+                <div className="crm-nav-icon-box">
+                  <MapIcon size={17} strokeWidth={2.2} />
+                </div>
+                <span className="crm-nav-label">Planos</span>
+                <span className="crm-nav-pill-badge" style={{
+                  background: '#0f766e',
+                  color: '#ffffff',
+                  boxShadow: '0 2px 6px rgba(15, 118, 110, 0.3)'
+                }}>
+                  Mapa
+                </span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setCurrentTab('plans')}
+                className={`crm-nav-item-collapsed nav-plans ${currentTab === 'plans' ? 'active' : ''}`}
+                title="Planos Interactivos"
+              >
+                <MapIcon size={19} strokeWidth={2.2} />
+                <span className="crm-nav-pip" style={{ background: '#0f766e' }} />
               </button>
             )}
           </div>

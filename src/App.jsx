@@ -10,6 +10,7 @@ import UsersManagement from './components/UsersManagement';
 import CompanySettings from './components/CompanySettings';
 import SalesView from './components/SalesView';
 import QuoteView from './components/QuoteView';
+import PlansView from './components/PlansView';
 import RegisterLeadModal from './components/RegisterLeadModal';
 import LeadActivityModal from './components/LeadActivityModal';
 import LeadDetailsDrawer from './components/LeadDetailsDrawer';
@@ -22,7 +23,7 @@ import { JARDINES_DEL_SOL_LOTS } from './data/jardinesDelSolLots';
 import { LOTEZASO_LOTS } from './data/lotezasoLots';
 
 const CLOUD_ENABLED = isSupabaseConfigured();
-const INV_JARDINES_KEY = 'ecosol_inventory_jardines_v2';
+const INV_JARDINES_KEY = 'ecosol_inventory_jardines_v3';
 const INV_LOTEZASO_KEY = 'ecosol_inventory_lotezaso_v2';
 
 const readCachedLots = (key, fallback) => {
@@ -87,7 +88,14 @@ export default function App() {
   const [selectedLead, setSelectedLead] = useState(null);
   const [deleteTargetLead, setDeleteTargetLead] = useState(null);
   const [checklistLead, setChecklistLead] = useState(null);
+  const [preselectedQuoteLot, setPreselectedQuoteLot] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+
+  const handleQuoteLotFromPlan = useCallback((lot) => {
+    setPreselectedQuoteLot(lot);
+    setCurrentTab('quote');
+    setIsMobileMenuOpen(false);
+  }, []);
 
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
@@ -834,6 +842,19 @@ export default function App() {
               lotezasoLots={lotezasoLots}
               inventoryMeta={inventoryMeta}
               onUpdateLotInventory={handleUpdateLotInventory}
+              preselectedLot={preselectedQuoteLot}
+              onClearPreselectedLot={() => setPreselectedQuoteLot(null)}
+            />
+          )}
+
+          {/* 5b. Planos Interactivos */}
+          {currentTab === 'plans' && (
+            <PlansView
+              jardinesLots={jardinesLots}
+              leads={leads}
+              currentUser={currentUser}
+              onQuoteLot={handleQuoteLotFromPlan}
+              onSelectLead={(lead) => setSelectedLead(lead)}
             />
           )}
 

@@ -1,7 +1,8 @@
 /**
  * Inventario Oficial de Lotes - Jardines del Sol (Ecosol Inmobiliaria)
- * Total de lotes: 806 (666 disponibles, 140 vendidos)
- * Actualizado desde Excel oficial
+ * Total de lotes: 690 (552 disponibles, 0 reservados, 138 vendidos)
+ * Etapas: 1
+ * Actualizado desde Excel oficial real
  */
 
 export const JARDINES_DEL_SOL_LOTS = [
@@ -13,8 +14,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 120,
     "referencia": "FRENTE A PARQUE",
-    "precio": 29800,
-    "precioM2": 248.33,
+    "precio": 38240,
+    "precioM2": 318.67,
     "estado": "VENDIDO"
   },
   {
@@ -25,8 +26,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -37,8 +38,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -61,8 +62,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -85,8 +86,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 7,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -97,8 +98,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 8,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -109,8 +110,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 9,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -121,8 +122,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 10,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -133,8 +134,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 11,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -145,8 +146,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 12,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -157,8 +158,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 13,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -205,8 +206,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 17,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -241,8 +242,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 20,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 29320,
-    "precioM2": 244.33,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
@@ -289,8 +290,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 24,
     "metraje": 170,
     "referencia": "ESQUINA",
-    "precio": 41800,
-    "precioM2": 245.88,
+    "precio": 48800,
+    "precioM2": 287.06,
     "estado": "VENDIDO"
   },
   {
@@ -385,7 +386,7 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 8,
     "metraje": 114.54,
     "referencia": "ESQUINA",
-    "precio": 35489.6,
+    "precio": 35489.60000000001,
     "precioM2": 309.84,
     "estado": "DISPONIBLE"
   },
@@ -397,7 +398,7 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 9,
     "metraje": 114.54,
     "referencia": "ESQUINA",
-    "precio": 35489.6,
+    "precio": 35489.60000000001,
     "precioM2": 309.84,
     "estado": "DISPONIBLE"
   },
@@ -469,8 +470,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 96.66,
     "referencia": "ESTANDAR",
-    "precio": 23811.76,
-    "precioM2": 246.35,
+    "precio": 30811.76,
+    "precioM2": 318.76,
     "estado": "VENDIDO"
   },
   {
@@ -505,8 +506,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -517,8 +518,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -529,8 +530,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 4,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -565,8 +566,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 7,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -577,8 +578,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 8,
     "metraje": 106.64,
     "referencia": "ESQUINA",
-    "precio": 26593.6,
-    "precioM2": 249.38,
+    "precio": 33593.6,
+    "precioM2": 315.02,
     "estado": "VENDIDO"
   },
   {
@@ -601,8 +602,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 10,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -613,8 +614,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 11,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -625,8 +626,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 12,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -637,8 +638,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 13,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -649,8 +650,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 14,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -661,8 +662,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -697,8 +698,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -709,8 +710,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -721,8 +722,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 4,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -733,8 +734,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -745,8 +746,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 6,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -793,8 +794,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 10,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -817,8 +818,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 12,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -853,8 +854,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 95.76,
     "referencia": "ESTANDAR",
-    "precio": 23599.36,
-    "precioM2": 246.44,
+    "precio": 30599.36,
+    "precioM2": 319.54,
     "estado": "VENDIDO"
   },
   {
@@ -913,8 +914,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 4,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -1009,8 +1010,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 12,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1021,8 +1022,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 13,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1045,8 +1046,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 156.98,
     "referencia": "ESQUINA AVENIDA",
-    "precio": 42599.7,
-    "precioM2": 271.37,
+    "precio": 49599.7,
+    "precioM2": 315.96,
     "estado": "VENDIDO"
   },
   {
@@ -1057,8 +1058,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 16,
     "metraje": 90,
     "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
+    "precio": 30950,
+    "precioM2": 343.89,
     "estado": "VENDIDO"
   },
   {
@@ -1069,8 +1070,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 17,
     "metraje": 90,
     "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
+    "precio": 30950,
+    "precioM2": 343.89,
     "estado": "VENDIDO"
   },
   {
@@ -1177,21 +1178,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 26,
     "metraje": 90,
     "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
+    "precio": 30950,
+    "precioM2": 343.89,
     "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-1-F-27",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "F",
-    "lote": 27,
-    "metraje": 90,
-    "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
-    "estado": "DISPONIBLE"
   },
   {
     "id": "jds-1-F-28",
@@ -1201,8 +1190,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 28,
     "metraje": 90,
     "referencia": "ESQUINA AVENIDA",
-    "precio": 24850,
-    "precioM2": 276.11,
+    "precio": 31850,
+    "precioM2": 353.89,
     "estado": "VENDIDO"
   },
   {
@@ -1213,8 +1202,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 90,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 24400,
-    "precioM2": 271.11,
+    "precio": 31400,
+    "precioM2": 348.89,
     "estado": "VENDIDO"
   },
   {
@@ -1225,8 +1214,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -1237,8 +1226,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 104.5,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27334,
-    "precioM2": 261.57,
+    "precio": 34334,
+    "precioM2": 328.56,
     "estado": "VENDIDO"
   },
   {
@@ -1249,8 +1238,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 4,
     "metraje": 109.28,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 28538.56,
-    "precioM2": 261.15,
+    "precio": 35538.56,
+    "precioM2": 325.21,
     "estado": "VENDIDO"
   },
   {
@@ -1261,8 +1250,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 151.37,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 40356.2,
-    "precioM2": 266.61,
+    "precio": 47356.2,
+    "precioM2": 312.85,
     "estado": "VENDIDO"
   },
   {
@@ -1297,8 +1286,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -1321,7 +1310,7 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 104.96,
     "referencia": "ESQUINA",
-    "precio": 33190.4,
+    "precio": 33190.39999999999,
     "precioM2": 316.22,
     "estado": "DISPONIBLE"
   },
@@ -1345,8 +1334,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 7,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "VENDIDO"
   },
   {
@@ -1357,8 +1346,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 8,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "VENDIDO"
   },
   {
@@ -1369,8 +1358,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 9,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -1381,8 +1370,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 10,
     "metraje": 120.9,
     "referencia": "ESQUINA",
-    "precio": 30016,
-    "precioM2": 248.27,
+    "precio": 37016,
+    "precioM2": 306.17,
     "estado": "VENDIDO"
   },
   {
@@ -1393,8 +1382,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 105,
     "referencia": "ESQUINA",
-    "precio": 26200,
-    "precioM2": 249.52,
+    "precio": 33200,
+    "precioM2": 316.19,
     "estado": "VENDIDO"
   },
   {
@@ -1405,8 +1394,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -1549,8 +1538,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 14,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -1561,8 +1550,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -1573,8 +1562,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 16,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "VENDIDO"
   },
   {
@@ -1585,8 +1574,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 17,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "VENDIDO"
   },
   {
@@ -1597,8 +1586,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 18,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "VENDIDO"
   },
   {
@@ -1609,8 +1598,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 19,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "VENDIDO"
   },
   {
@@ -1621,8 +1610,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 20,
     "metraje": 105,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 28300,
-    "precioM2": 269.52,
+    "precio": 35300,
+    "precioM2": 336.19,
     "estado": "VENDIDO"
   },
   {
@@ -1801,8 +1790,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1813,8 +1802,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 16,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1825,8 +1814,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 17,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1837,8 +1826,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 18,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1849,8 +1838,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 19,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1861,7 +1850,7 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 20,
     "metraje": 192.95,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 56623.4,
+    "precio": 56623.39999999999,
     "precioM2": 293.46,
     "estado": "DISPONIBLE"
   },
@@ -1926,18 +1915,6 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-K-26",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "K",
-    "lote": 26,
-    "metraje": 137.31,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 36700.6,
-    "precioM2": 267.28,
-    "estado": "DISPONIBLE"
-  },
-  {
     "id": "jds-1-J-1",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
@@ -1957,8 +1934,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1969,8 +1946,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -1993,8 +1970,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2005,8 +1982,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 6,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2017,8 +1994,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 7,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2041,8 +2018,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 9,
     "metraje": 149.55,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 39883,
-    "precioM2": 266.69,
+    "precio": 46883,
+    "precioM2": 313.49,
     "estado": "VENDIDO"
   },
   {
@@ -2053,8 +2030,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 10,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2065,8 +2042,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 11,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2077,8 +2054,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 12,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2089,8 +2066,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 13,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2101,8 +2078,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 14,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2113,8 +2090,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 15,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2197,8 +2174,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 6,
     "metraje": 105,
     "referencia": "AVENIDA FRENTE A CLUB HOUSE",
-    "precio": 31450,
-    "precioM2": 299.52,
+    "precio": 38450,
+    "precioM2": 366.19,
     "estado": "VENDIDO"
   },
   {
@@ -2221,8 +2198,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 8,
     "metraje": 90,
     "referencia": "AVENIDA FRENTE A CLUB HOUSE",
-    "precio": 27100,
-    "precioM2": 301.11,
+    "precio": 34100,
+    "precioM2": 378.89,
     "estado": "VENDIDO"
   },
   {
@@ -2233,8 +2210,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 9,
     "metraje": 90,
     "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
+    "precio": 30950,
+    "precioM2": 343.89,
     "estado": "VENDIDO"
   },
   {
@@ -2245,8 +2222,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 10,
     "metraje": 90,
     "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
+    "precio": 30950,
+    "precioM2": 343.89,
     "estado": "VENDIDO"
   },
   {
@@ -2329,8 +2306,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 17,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "VENDIDO"
   },
   {
@@ -2341,8 +2318,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 18,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2353,8 +2330,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 19,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2377,8 +2354,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 21,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2389,8 +2366,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 22,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2401,8 +2378,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 23,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2413,8 +2390,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 24,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 23680,
-    "precioM2": 263.11,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
@@ -2437,8 +2414,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 26,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2449,8 +2426,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 27,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2461,8 +2438,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 28,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2473,8 +2450,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 29,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2485,8 +2462,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 30,
     "metraje": 108.75,
     "referencia": "ESQUINA AVENIDA",
-    "precio": 29818.75,
-    "precioM2": 274.2,
+    "precio": 36818.75,
+    "precioM2": 338.56,
     "estado": "VENDIDO"
   },
   {
@@ -2694,39 +2671,39 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-L1-18",
+    "id": "jds-1-L'-18",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "L1",
+    "mz": "L'",
     "lote": 18,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-L1-19",
+    "id": "jds-1-L'-19",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "L1",
+    "mz": "L'",
     "lote": 19,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-L1-20",
+    "id": "jds-1-L'-20",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "L1",
+    "mz": "L'",
     "lote": 20,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -2814,18 +2791,6 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-L'-28",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "L'",
-    "lote": 28,
-    "metraje": 137.31,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 36700.6,
-    "precioM2": 267.28,
-    "estado": "DISPONIBLE"
-  },
-  {
     "id": "jds-1-M'-1",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
@@ -2833,8 +2798,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 400,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 27910,
-    "precioM2": 69.78,
+    "precio": 112000,
+    "precioM2": 280,
     "estado": "VENDIDO"
   },
   {
@@ -2845,8 +2810,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 2,
     "metraje": 400,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 68.65,
+    "precio": 108800,
+    "precioM2": 272,
     "estado": "VENDIDO"
   },
   {
@@ -2857,8 +2822,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 400,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 68.65,
+    "precio": 108800,
+    "precioM2": 272,
     "estado": "VENDIDO"
   },
   {
@@ -2869,153 +2834,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 4,
     "metraje": 474.08,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 27460,
-    "precioM2": 57.92,
+    "precio": 131260.8,
+    "precioM2": 276.87,
     "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-1-M'-5",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 5,
-    "metraje": 105,
-    "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-6",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "FRENTE AL PARQUE",
-    "precio": 27460,
-    "precioM2": 261.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 8,
-    "metraje": 118.5,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 31810,
-    "precioM2": 268.44,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 9,
-    "metraje": 118.5,
-    "referencia": "ESQUINA",
-    "precio": 29440,
-    "precioM2": 248.44,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 10,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 11,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-M'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "M'",
-    "lote": 16,
-    "metraje": 103.5,
-    "referencia": "ESQUINA",
-    "precio": 25840,
-    "precioM2": 249.66,
-    "estado": "DISPONIBLE"
   },
   {
     "id": "jds-1-N'-1",
@@ -3025,8 +2846,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 400,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 28300,
-    "precioM2": 70.75,
+    "precio": 112000,
+    "precioM2": 280,
     "estado": "VENDIDO"
   },
   {
@@ -3073,165 +2894,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 581.84,
     "referencia": "ESQUINA",
-    "precio": 27460,
-    "precioM2": 47.2,
+    "precio": 145314.24,
+    "precioM2": 249.75,
     "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-1-N'-6",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 9,
-    "metraje": 145.95,
-    "referencia": "ESQUINA",
-    "precio": 36028,
-    "precioM2": 246.85,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 10,
-    "metraje": 145.95,
-    "referencia": "ESQUINA",
-    "precio": 36028,
-    "precioM2": 246.85,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 11,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 16,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-17",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 17,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-N'-18",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "N'",
-    "lote": 18,
-    "metraje": 105,
-    "referencia": "ESQUINA",
-    "precio": 26200,
-    "precioM2": 249.52,
-    "estado": "DISPONIBLE"
   },
   {
     "id": "jds-1-O'-1",
@@ -3241,8 +2906,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 400,
     "referencia": "ESQUINA",
-    "precio": 26200,
-    "precioM2": 65.5,
+    "precio": 104000,
+    "precioM2": 260,
     "estado": "VENDIDO"
   },
   {
@@ -3255,7 +2920,7 @@ export const JARDINES_DEL_SOL_LOTS = [
     "referencia": "ESTANDAR",
     "precio": 102400,
     "precioM2": 256,
-    "estado": "VENDIDO"
+    "estado": "DISPONIBLE"
   },
   {
     "id": "jds-1-O'-3",
@@ -3289,165 +2954,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 581.84,
     "referencia": "ESQUINA",
-    "precio": 25780,
-    "precioM2": 44.31,
+    "precio": 147641.6,
+    "precioM2": 253.75,
     "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-1-O'-6",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 9,
-    "metraje": 145.95,
-    "referencia": "ESQUINA",
-    "precio": 36028,
-    "precioM2": 246.85,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 10,
-    "metraje": 145.95,
-    "referencia": "ESQUINA",
-    "precio": 36028,
-    "precioM2": 246.85,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 11,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 16,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-17",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 17,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-O'-18",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "O'",
-    "lote": 18,
-    "metraje": 105,
-    "referencia": "ESQUINA",
-    "precio": 26200,
-    "precioM2": 249.52,
-    "estado": "DISPONIBLE"
   },
   {
     "id": "jds-1-P'-1",
@@ -3457,8 +2966,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 400,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 28300,
-    "precioM2": 70.75,
+    "precio": 112000,
+    "precioM2": 280,
     "estado": "VENDIDO"
   },
   {
@@ -3505,165 +3014,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 581.84,
     "referencia": "ESQUINA",
-    "precio": 25780,
-    "precioM2": 44.31,
+    "precio": 147641.6,
+    "precioM2": 253.75,
     "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-1-P'-6",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 9,
-    "metraje": 145.95,
-    "referencia": "ESQUINA",
-    "precio": 36028,
-    "precioM2": 246.85,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 10,
-    "metraje": 145.95,
-    "referencia": "ESQUINA",
-    "precio": 36028,
-    "precioM2": 246.85,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 11,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 16,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-17",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 17,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 25780,
-    "precioM2": 245.52,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-1-P'-18",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "P'",
-    "lote": 18,
-    "metraje": 105,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 28300,
-    "precioM2": 269.52,
-    "estado": "DISPONIBLE"
   },
   {
     "id": "jds-1-Q'-1",
@@ -3673,44 +3026,44 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 107.66,
     "referencia": "ESQUINA",
-    "precio": 33838.4,
+    "precio": 33838.39999999999,
     "precioM2": 314.31,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-Q1-2",
+    "id": "jds-1-Q'-2",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "Q1",
+    "mz": "Q'",
     "lote": 2,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-Q1-3",
+    "id": "jds-1-Q'-3",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "Q1",
+    "mz": "Q'",
     "lote": 3,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-Q1-4",
+    "id": "jds-1-Q'-4",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "Q1",
+    "mz": "Q'",
     "lote": 4,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -3774,15 +3127,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-Q1-10",
+    "id": "jds-1-Q'-10",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "Q1",
+    "mz": "Q'",
     "lote": 10,
     "metraje": 91.14,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 24696.4,
-    "precioM2": 270.97,
+    "precio": 31696.4,
+    "precioM2": 347.78,
     "estado": "VENDIDO"
   },
   {
@@ -3822,27 +3175,27 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-R1-4",
+    "id": "jds-1-R'-4",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "R1",
+    "mz": "R'",
     "lote": 4,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-R1-5",
+    "id": "jds-1-R'-5",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "R1",
+    "mz": "R'",
     "lote": 5,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -3894,15 +3247,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-R1-10",
+    "id": "jds-1-R'-10",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "R1",
+    "mz": "R'",
     "lote": 10,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -3930,15 +3283,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-S1-1",
+    "id": "jds-1-S'-1",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "S1",
+    "mz": "S'",
     "lote": 1,
     "metraje": 90,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 24400,
-    "precioM2": 271.11,
+    "precio": 31400,
+    "precioM2": 348.89,
     "estado": "VENDIDO"
   },
   {
@@ -3973,8 +3326,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 4,
     "metraje": 109.28,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 28538.56,
-    "precioM2": 261.15,
+    "precio": 35538.56,
+    "precioM2": 325.21,
     "estado": "VENDIDO"
   },
   {
@@ -3985,8 +3338,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 5,
     "metraje": 151.37,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 40356.2,
-    "precioM2": 266.61,
+    "precio": 47356.2,
+    "precioM2": 312.85,
     "estado": "VENDIDO"
   },
   {
@@ -3997,8 +3350,8 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 1,
     "metraje": 123.7,
     "referencia": "ESQUINA AVENIDA CASA CLUB",
-    "precio": 37491.5,
-    "precioM2": 303.08,
+    "precio": 44491.5,
+    "precioM2": 359.67,
     "estado": "VENDIDO"
   },
   {
@@ -4098,15 +3451,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-T1-10",
+    "id": "jds-1-T'-10",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "T1",
+    "mz": "T'",
     "lote": 10,
     "metraje": 90,
     "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
+    "precio": 30950,
+    "precioM2": 343.89,
     "estado": "VENDIDO"
   },
   {
@@ -4170,15 +3523,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-T1-16",
+    "id": "jds-1-T'-16",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "T1",
+    "mz": "T'",
     "lote": 16,
     "metraje": 123.7,
     "referencia": "ESQUINA",
-    "precio": 30688,
-    "precioM2": 248.08,
+    "precio": 37688,
+    "precioM2": 304.67,
     "estado": "VENDIDO"
   },
   {
@@ -4278,27 +3631,27 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-T1-25",
+    "id": "jds-1-T'-25",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "T1",
+    "mz": "T'",
     "lote": 25,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-T1-26",
+    "id": "jds-1-T'-26",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "T1",
+    "mz": "T'",
     "lote": 26,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -4314,27 +3667,27 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-T1-28",
+    "id": "jds-1-T'-28",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "T1",
+    "mz": "T'",
     "lote": 28,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-1-T1-29",
+    "id": "jds-1-T'-29",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "T1",
+    "mz": "T'",
     "lote": 29,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 22240,
-    "precioM2": 247.11,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "VENDIDO"
   },
   {
@@ -4350,15 +3703,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-U1-1",
+    "id": "jds-1-U'-1",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
-    "mz": "U1",
+    "mz": "U'",
     "lote": 1,
     "metraje": 90,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 24400,
-    "precioM2": 271.11,
+    "precio": 31400,
+    "precioM2": 348.89,
     "estado": "VENDIDO"
   },
   {
@@ -4734,57 +4087,45 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-1-U1-34",
-    "project": "JARDINES DEL SOL",
-    "etapa": 1,
-    "mz": "U1",
-    "lote": 34,
-    "metraje": 90,
-    "referencia": "AVENIDA",
-    "precio": 23950,
-    "precioM2": 266.11,
-    "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-1-U'-35",
+    "id": "jds-1-U'-34",
     "project": "JARDINES DEL SOL",
     "etapa": 1,
     "mz": "U'",
-    "lote": 35,
+    "lote": 34,
     "metraje": 90,
-    "referencia": "ESQUINA AVENIDA",
-    "precio": 24850,
-    "precioM2": 276.11,
-    "estado": "DISPONIBLE"
+    "referencia": "AVENIDA",
+    "precio": 30950,
+    "precioM2": 343.89,
+    "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-B-1",
+    "id": "jds-1-B-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 1,
     "metraje": 120,
     "referencia": "ESQUINA",
-    "precio": 30800,
-    "precioM2": 256.67,
+    "precio": 36800,
+    "precioM2": 306.67,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-B-2",
+    "id": "jds-1-B-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 2,
     "metraje": 120,
     "referencia": "ESTANDAR",
-    "precio": 27320,
-    "precioM2": 227.67,
+    "precio": 36320,
+    "precioM2": 302.67,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-B-3",
+    "id": "jds-1-B-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 3,
     "metraje": 120,
@@ -4794,9 +4135,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-4",
+    "id": "jds-1-B-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 4,
     "metraje": 120,
@@ -4806,9 +4147,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-5",
+    "id": "jds-1-B-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 5,
     "metraje": 120,
@@ -4818,9 +4159,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-6",
+    "id": "jds-1-B-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 6,
     "metraje": 120,
@@ -4830,9 +4171,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-7",
+    "id": "jds-1-B-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 7,
     "metraje": 120,
@@ -4842,9 +4183,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-8",
+    "id": "jds-1-B-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 8,
     "metraje": 120,
@@ -4854,9 +4195,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-9",
+    "id": "jds-1-B-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 9,
     "metraje": 120,
@@ -4866,9 +4207,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-10",
+    "id": "jds-1-B-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 10,
     "metraje": 120,
@@ -4878,9 +4219,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-11",
+    "id": "jds-1-B-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 11,
     "metraje": 120,
@@ -4890,9 +4231,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-12",
+    "id": "jds-1-B-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 12,
     "metraje": 120,
@@ -4902,9 +4243,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-13",
+    "id": "jds-1-B-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 13,
     "metraje": 120,
@@ -4914,9 +4255,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-14",
+    "id": "jds-1-B-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 14,
     "metraje": 120,
@@ -4926,9 +4267,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-15",
+    "id": "jds-1-B-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 15,
     "metraje": 120,
@@ -4938,9 +4279,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-16",
+    "id": "jds-1-B-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 16,
     "metraje": 120,
@@ -4950,9 +4291,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-17",
+    "id": "jds-1-B-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 17,
     "metraje": 120,
@@ -4962,9 +4303,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-18",
+    "id": "jds-1-B-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 18,
     "metraje": 120,
@@ -4974,9 +4315,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-19",
+    "id": "jds-1-B-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 19,
     "metraje": 120,
@@ -4986,9 +4327,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-20",
+    "id": "jds-1-B-20",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 20,
     "metraje": 120,
@@ -4998,9 +4339,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-21",
+    "id": "jds-1-B-21",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 21,
     "metraje": 120,
@@ -5010,9 +4351,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-22",
+    "id": "jds-1-B-22",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 22,
     "metraje": 120,
@@ -5022,9 +4363,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-23",
+    "id": "jds-1-B-23",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 23,
     "metraje": 120,
@@ -5034,9 +4375,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-24",
+    "id": "jds-1-B-24",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 24,
     "metraje": 120,
@@ -5046,9 +4387,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-25",
+    "id": "jds-1-B-25",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 25,
     "metraje": 120,
@@ -5058,9 +4399,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-26",
+    "id": "jds-1-B-26",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 26,
     "metraje": 120,
@@ -5070,9 +4411,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-27",
+    "id": "jds-1-B-27",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 27,
     "metraje": 120,
@@ -5082,9 +4423,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-28",
+    "id": "jds-1-B-28",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 28,
     "metraje": 120,
@@ -5094,9 +4435,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-29",
+    "id": "jds-1-B-29",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 29,
     "metraje": 120,
@@ -5106,9 +4447,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-30",
+    "id": "jds-1-B-30",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 30,
     "metraje": 120,
@@ -5118,9 +4459,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-31",
+    "id": "jds-1-B-31",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 31,
     "metraje": 120,
@@ -5130,9 +4471,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-32",
+    "id": "jds-1-B-32",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 32,
     "metraje": 120,
@@ -5142,9 +4483,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-33",
+    "id": "jds-1-B-33",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 33,
     "metraje": 120,
@@ -5154,21 +4495,21 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B-34",
+    "id": "jds-1-B-34",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B",
     "lote": 34,
     "metraje": 200,
     "referencia": "ESQUINA",
-    "precio": 52000,
-    "precioM2": 260,
+    "precio": 56000,
+    "precioM2": 280,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-M-1",
+    "id": "jds-1-M-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 1,
     "metraje": 126.27,
@@ -5178,9 +4519,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-2",
+    "id": "jds-1-M-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 2,
     "metraje": 90,
@@ -5190,9 +4531,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-3",
+    "id": "jds-1-M-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 3,
     "metraje": 90,
@@ -5202,9 +4543,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-4",
+    "id": "jds-1-M-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 4,
     "metraje": 106,
@@ -5214,621 +4555,609 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-5",
+    "id": "jds-1-M-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 5,
     "metraje": 195.84,
     "referencia": "AVENIDA",
-    "precio": 48939.2,
-    "precioM2": 249.89,
+    "precio": 57939.2,
+    "precioM2": 295.85,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-6",
+    "id": "jds-1-M-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 6,
     "metraje": 105,
     "referencia": "AVENIDA",
-    "precio": 25775,
-    "precioM2": 245.48,
+    "precio": 34775,
+    "precioM2": 331.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-7",
+    "id": "jds-1-M-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 7,
     "metraje": 105,
     "referencia": "AVENIDA",
-    "precio": 25775,
-    "precioM2": 245.48,
+    "precio": 34775,
+    "precioM2": 331.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-8",
+    "id": "jds-1-M-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 8,
     "metraje": 105,
     "referencia": "AVENIDA",
-    "precio": 25775,
-    "precioM2": 245.48,
+    "precio": 34775,
+    "precioM2": 331.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-9",
+    "id": "jds-1-M-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 9,
     "metraje": 127.7,
     "referencia": "AVENIDA",
-    "precio": 31563.5,
-    "precioM2": 247.17,
+    "precio": 40563.5,
+    "precioM2": 317.65,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-10",
+    "id": "jds-1-M-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 10,
     "metraje": 137.31,
     "referencia": "ESQUINA AVENIDA",
-    "precio": 35387.15,
-    "precioM2": 257.72,
+    "precio": 44387.15,
+    "precioM2": 323.26,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-11",
+    "id": "jds-1-M-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 11,
     "metraje": 137.31,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 34700.6,
-    "precioM2": 252.72,
+    "precio": 43700.6,
+    "precioM2": 318.26,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-12",
+    "id": "jds-1-M-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 12,
     "metraje": 102.56,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 24845.12,
-    "precioM2": 242.25,
+    "precio": 33845.12,
+    "precioM2": 330,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-13",
+    "id": "jds-1-M-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 13,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-14",
+    "id": "jds-1-M-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 14,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-15",
+    "id": "jds-1-M-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 15,
     "metraje": 200.28,
     "referencia": "ESTANDAR",
-    "precio": 46266.08,
-    "precioM2": 231.01,
+    "precio": 55266.08,
+    "precioM2": 275.94,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-16",
+    "id": "jds-1-M-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 16,
     "metraje": 95.34,
     "referencia": "ESTANDAR",
-    "precio": 21500.24,
-    "precioM2": 225.51,
+    "precio": 30500.24,
+    "precioM2": 319.91,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-17",
+    "id": "jds-1-M-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 17,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-18",
+    "id": "jds-1-M-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 18,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-19",
+    "id": "jds-1-M-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "M",
     "lote": 19,
     "metraje": 126.27,
     "referencia": "ESQUINA",
-    "precio": 32461.55,
-    "precioM2": 257.08,
+    "precio": 38304.8,
+    "precioM2": 303.36,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-M-20",
+    "id": "jds-1-N-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "M",
-    "lote": 20,
-    "metraje": 126.27,
-    "referencia": "ESQUINA",
-    "precio": 32461.55,
-    "precioM2": 257.08,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-N-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 1,
     "metraje": 104.46,
     "referencia": "ESQUINA",
-    "precio": 26681.9,
-    "precioM2": 255.43,
+    "precio": 33070.39999999999,
+    "precioM2": 316.58,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-2",
+    "id": "jds-1-N-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 2,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-3",
+    "id": "jds-1-N-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 3,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-4",
+    "id": "jds-1-N-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 4,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-5",
+    "id": "jds-1-N-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 5,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-6",
+    "id": "jds-1-N-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 6,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-7",
+    "id": "jds-1-N-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 7,
     "metraje": 105,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
+    "precio": 32780,
+    "precioM2": 312.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-8",
+    "id": "jds-1-N-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 8,
     "metraje": 105,
     "referencia": "ESQUINA",
-    "precio": 26825,
-    "precioM2": 255.48,
+    "precio": 33200,
+    "precioM2": 316.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-9",
+    "id": "jds-1-N-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 9,
     "metraje": 103.63,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 25943.8,
-    "precioM2": 250.35,
+    "precio": 34943.8,
+    "precioM2": 337.2,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-10",
+    "id": "jds-1-N-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 10,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-11",
+    "id": "jds-1-N-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 11,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-12",
+    "id": "jds-1-N-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 12,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-13",
+    "id": "jds-1-N-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 13,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-14",
+    "id": "jds-1-N-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 14,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-15",
+    "id": "jds-1-N-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 15,
     "metraje": 105,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
+    "precio": 34460,
+    "precioM2": 328.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-N-16",
+    "id": "jds-1-N-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "N",
     "lote": 16,
     "metraje": 105,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 26300,
-    "precioM2": 250.48,
+    "precio": 35300,
+    "precioM2": 336.19,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-1",
+    "id": "jds-1-O-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 1,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 29101.35,
-    "precioM2": 256.2,
+    "precio": 35261.60000000001,
+    "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-2",
+    "id": "jds-1-O-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 2,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-3",
+    "id": "jds-1-O-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 3,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-4",
+    "id": "jds-1-O-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 4,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-5",
+    "id": "jds-1-O-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 5,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-6",
+    "id": "jds-1-O-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 6,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 21680,
-    "precioM2": 240.89,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-7",
+    "id": "jds-1-O-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 7,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 21680,
-    "precioM2": 240.89,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-8",
+    "id": "jds-1-O-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 8,
     "metraje": 113.59,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 28533.4,
-    "precioM2": 251.2,
+    "precio": 37533.4,
+    "precioM2": 330.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-9",
+    "id": "jds-1-O-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 9,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 29101.35,
-    "precioM2": 256.2,
+    "precio": 35261.60000000001,
+    "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-10",
+    "id": "jds-1-O-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 10,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-11",
+    "id": "jds-1-O-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 11,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-12",
+    "id": "jds-1-O-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 12,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-13",
+    "id": "jds-1-O-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 13,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-14",
+    "id": "jds-1-O-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 14,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-15",
+    "id": "jds-1-O-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 15,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-O-16",
+    "id": "jds-1-O-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "O",
     "lote": 16,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 29101.35,
-    "precioM2": 256.2,
+    "precio": 35261.60000000001,
+    "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-1",
+    "id": "jds-1-P-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 1,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 29101.35,
-    "precioM2": 256.2,
+    "precio": 35261.60000000001,
+    "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-2",
+    "id": "jds-1-P-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 2,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-3",
+    "id": "jds-1-P-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 3,
     "metraje": 90,
     "referencia": "ESTANDAR",
-    "precio": 20240,
-    "precioM2": 224.89,
+    "precio": 29240,
+    "precioM2": 324.89,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-4",
+    "id": "jds-1-P-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 4,
     "metraje": 90,
@@ -5838,9 +5167,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-5",
+    "id": "jds-1-P-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 5,
     "metraje": 90,
@@ -5850,9 +5179,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-6",
+    "id": "jds-1-P-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 6,
     "metraje": 90,
@@ -5862,9 +5191,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-7",
+    "id": "jds-1-P-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 7,
     "metraje": 90,
@@ -5874,33 +5203,33 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-8",
+    "id": "jds-1-P-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 8,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 35261.6,
+    "precio": 35261.60000000001,
     "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-9",
+    "id": "jds-1-P-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 9,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 35261.6,
+    "precio": 35261.60000000001,
     "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-10",
+    "id": "jds-1-P-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 10,
     "metraje": 90,
@@ -5910,9 +5239,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-11",
+    "id": "jds-1-P-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 11,
     "metraje": 90,
@@ -5922,9 +5251,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-12",
+    "id": "jds-1-P-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 12,
     "metraje": 90,
@@ -5934,9 +5263,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-13",
+    "id": "jds-1-P-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 13,
     "metraje": 90,
@@ -5946,9 +5275,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-14",
+    "id": "jds-1-P-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 14,
     "metraje": 90,
@@ -5958,9 +5287,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-15",
+    "id": "jds-1-P-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 15,
     "metraje": 90,
@@ -5970,33 +5299,33 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-P-16",
+    "id": "jds-1-P-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "P",
     "lote": 16,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 35261.6,
+    "precio": 35261.60000000001,
     "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-1",
+    "id": "jds-1-Q-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 1,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 35261.6,
+    "precio": 35261.60000000001,
     "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-2",
+    "id": "jds-1-Q-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 2,
     "metraje": 90,
@@ -6006,9 +5335,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-3",
+    "id": "jds-1-Q-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 3,
     "metraje": 90,
@@ -6018,9 +5347,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-4",
+    "id": "jds-1-Q-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 4,
     "metraje": 90,
@@ -6030,9 +5359,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-5",
+    "id": "jds-1-Q-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 5,
     "metraje": 90,
@@ -6042,9 +5371,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-6",
+    "id": "jds-1-Q-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 6,
     "metraje": 90,
@@ -6054,9 +5383,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-7",
+    "id": "jds-1-Q-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 7,
     "metraje": 90,
@@ -6066,9 +5395,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-8",
+    "id": "jds-1-Q-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 8,
     "metraje": 113.59,
@@ -6078,9 +5407,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-9",
+    "id": "jds-1-Q-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 9,
     "metraje": 113.59,
@@ -6090,9 +5419,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-10",
+    "id": "jds-1-Q-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 10,
     "metraje": 90,
@@ -6102,9 +5431,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-11",
+    "id": "jds-1-Q-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 11,
     "metraje": 90,
@@ -6114,9 +5443,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-12",
+    "id": "jds-1-Q-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 12,
     "metraje": 90,
@@ -6126,9 +5455,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-13",
+    "id": "jds-1-Q-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 13,
     "metraje": 90,
@@ -6138,9 +5467,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-14",
+    "id": "jds-1-Q-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 14,
     "metraje": 90,
@@ -6150,9 +5479,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-15",
+    "id": "jds-1-Q-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 15,
     "metraje": 90,
@@ -6162,21 +5491,21 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-Q-16",
+    "id": "jds-1-Q-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "Q",
     "lote": 16,
     "metraje": 113.59,
     "referencia": "ESQUINA",
-    "precio": 35261.6,
+    "precio": 35261.60000000001,
     "precioM2": 310.43,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-1",
+    "id": "jds-1-R-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 1,
     "metraje": 90,
@@ -6186,9 +5515,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-2",
+    "id": "jds-1-R-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 2,
     "metraje": 90,
@@ -6198,9 +5527,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-3",
+    "id": "jds-1-R-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 3,
     "metraje": 90,
@@ -6210,9 +5539,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-4",
+    "id": "jds-1-R-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 4,
     "metraje": 90,
@@ -6222,9 +5551,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-5",
+    "id": "jds-1-R-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 5,
     "metraje": 107.94,
@@ -6234,9 +5563,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-6",
+    "id": "jds-1-R-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 6,
     "metraje": 91.36,
@@ -6246,9 +5575,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-7",
+    "id": "jds-1-R-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 7,
     "metraje": 90,
@@ -6258,9 +5587,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-8",
+    "id": "jds-1-R-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 8,
     "metraje": 90,
@@ -6270,9 +5599,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-9",
+    "id": "jds-1-R-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 9,
     "metraje": 90,
@@ -6282,9 +5611,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-R-10",
+    "id": "jds-1-R-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "R",
     "lote": 10,
     "metraje": 90,
@@ -6294,9 +5623,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-1",
+    "id": "jds-1-S-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 1,
     "metraje": 90,
@@ -6306,9 +5635,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-2",
+    "id": "jds-1-S-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 2,
     "metraje": 90,
@@ -6318,9 +5647,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-3",
+    "id": "jds-1-S-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 3,
     "metraje": 90,
@@ -6330,9 +5659,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-4",
+    "id": "jds-1-S-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 4,
     "metraje": 90,
@@ -6342,9 +5671,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-5",
+    "id": "jds-1-S-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 5,
     "metraje": 90,
@@ -6354,9 +5683,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-6",
+    "id": "jds-1-S-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 6,
     "metraje": 173.83,
@@ -6366,9 +5695,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-7",
+    "id": "jds-1-S-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 7,
     "metraje": 90.93,
@@ -6378,9 +5707,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-8",
+    "id": "jds-1-S-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 8,
     "metraje": 90,
@@ -6390,9 +5719,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-9",
+    "id": "jds-1-S-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 9,
     "metraje": 90,
@@ -6402,9 +5731,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-10",
+    "id": "jds-1-S-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 10,
     "metraje": 90,
@@ -6414,9 +5743,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-11",
+    "id": "jds-1-S-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 11,
     "metraje": 90,
@@ -6426,9 +5755,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-S-12",
+    "id": "jds-1-S-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "S",
     "lote": 12,
     "metraje": 90,
@@ -6438,9 +5767,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-T-1",
+    "id": "jds-1-T-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "T",
     "lote": 1,
     "metraje": 90,
@@ -6450,21 +5779,21 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-T-2",
+    "id": "jds-1-T-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "T",
     "lote": 2,
     "metraje": 90,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 21680,
-    "precioM2": 240.89,
+    "precio": 30680,
+    "precioM2": 340.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-T-3",
+    "id": "jds-1-T-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "T",
     "lote": 3,
     "metraje": 104.5,
@@ -6474,9 +5803,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-T-4",
+    "id": "jds-1-T-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "T",
     "lote": 4,
     "metraje": 109.28,
@@ -6486,9 +5815,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-T-5",
+    "id": "jds-1-T-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "T",
     "lote": 5,
     "metraje": 151.37,
@@ -6498,9 +5827,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-1",
+    "id": "jds-1-U-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 1,
     "metraje": 123.7,
@@ -6510,9 +5839,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-2",
+    "id": "jds-1-U-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 2,
     "metraje": 90,
@@ -6522,9 +5851,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-3",
+    "id": "jds-1-U-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 3,
     "metraje": 90,
@@ -6534,9 +5863,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-4",
+    "id": "jds-1-U-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 4,
     "metraje": 90,
@@ -6546,9 +5875,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-5",
+    "id": "jds-1-U-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 5,
     "metraje": 90,
@@ -6558,9 +5887,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-6",
+    "id": "jds-1-U-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 6,
     "metraje": 90,
@@ -6570,9 +5899,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-7",
+    "id": "jds-1-U-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 7,
     "metraje": 90,
@@ -6582,9 +5911,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-8",
+    "id": "jds-1-U-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 8,
     "metraje": 90,
@@ -6594,21 +5923,21 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-9",
+    "id": "jds-1-U-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 9,
     "metraje": 90,
     "referencia": "AVENIDA FRENTE A CLUB HOUSE",
-    "precio": 25100,
-    "precioM2": 278.89,
+    "precio": 34100,
+    "precioM2": 378.89,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-U-10",
+    "id": "jds-1-U-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 10,
     "metraje": 90,
@@ -6618,9 +5947,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-11",
+    "id": "jds-1-U-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 11,
     "metraje": 90,
@@ -6630,9 +5959,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-12",
+    "id": "jds-1-U-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 12,
     "metraje": 90,
@@ -6642,9 +5971,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-13",
+    "id": "jds-1-U-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 13,
     "metraje": 90,
@@ -6654,9 +5983,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-14",
+    "id": "jds-1-U-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 14,
     "metraje": 90,
@@ -6666,9 +5995,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-15",
+    "id": "jds-1-U-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 15,
     "metraje": 123.7,
@@ -6678,9 +6007,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-16",
+    "id": "jds-1-U-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 16,
     "metraje": 123.7,
@@ -6690,9 +6019,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-17",
+    "id": "jds-1-U-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 17,
     "metraje": 90,
@@ -6702,9 +6031,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-18",
+    "id": "jds-1-U-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 18,
     "metraje": 90,
@@ -6714,9 +6043,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-19",
+    "id": "jds-1-U-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 19,
     "metraje": 90,
@@ -6726,9 +6055,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-20",
+    "id": "jds-1-U-20",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 20,
     "metraje": 90,
@@ -6738,9 +6067,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-21",
+    "id": "jds-1-U-21",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 21,
     "metraje": 90,
@@ -6750,9 +6079,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-22",
+    "id": "jds-1-U-22",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 22,
     "metraje": 90,
@@ -6762,9 +6091,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-23",
+    "id": "jds-1-U-23",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 23,
     "metraje": 90,
@@ -6774,9 +6103,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-24",
+    "id": "jds-1-U-24",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 24,
     "metraje": 90,
@@ -6786,9 +6115,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-25",
+    "id": "jds-1-U-25",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 25,
     "metraje": 90,
@@ -6798,9 +6127,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-26",
+    "id": "jds-1-U-26",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 26,
     "metraje": 90,
@@ -6810,9 +6139,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-27",
+    "id": "jds-1-U-27",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 27,
     "metraje": 90,
@@ -6822,9 +6151,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-28",
+    "id": "jds-1-U-28",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 28,
     "metraje": 90,
@@ -6834,9 +6163,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-29",
+    "id": "jds-1-U-29",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 29,
     "metraje": 90,
@@ -6846,9 +6175,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-U-30",
+    "id": "jds-1-U-30",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "U",
     "lote": 30,
     "metraje": 123.7,
@@ -6858,9 +6187,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-1",
+    "id": "jds-1-V-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 1,
     "metraje": 90,
@@ -6870,9 +6199,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-2",
+    "id": "jds-1-V-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 2,
     "metraje": 90,
@@ -6882,33 +6211,33 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-3",
+    "id": "jds-1-V-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 3,
     "metraje": 131.95,
     "referencia": "FRENTE AL PARQUE",
-    "precio": 41251.4,
+    "precio": 41251.39999999999,
     "precioM2": 312.63,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-4",
+    "id": "jds-1-V-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 4,
     "metraje": 154.14,
     "referencia": "ESTANDAR",
-    "precio": 44377.04,
+    "precio": 44377.03999999999,
     "precioM2": 287.9,
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-5",
+    "id": "jds-1-V-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 5,
     "metraje": 105,
@@ -6918,9 +6247,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-6",
+    "id": "jds-1-V-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 6,
     "metraje": 105,
@@ -6930,9 +6259,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-7",
+    "id": "jds-1-V-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 7,
     "metraje": 105,
@@ -6942,9 +6271,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-8",
+    "id": "jds-1-V-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 8,
     "metraje": 105,
@@ -6954,9 +6283,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-9",
+    "id": "jds-1-V-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 9,
     "metraje": 105,
@@ -6966,9 +6295,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-10",
+    "id": "jds-1-V-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 10,
     "metraje": 105,
@@ -6978,9 +6307,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-11",
+    "id": "jds-1-V-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 11,
     "metraje": 105,
@@ -6990,9 +6319,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-12",
+    "id": "jds-1-V-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 12,
     "metraje": 90,
@@ -7002,9 +6331,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-13",
+    "id": "jds-1-V-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 13,
     "metraje": 90,
@@ -7014,9 +6343,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-14",
+    "id": "jds-1-V-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 14,
     "metraje": 90,
@@ -7026,9 +6355,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-15",
+    "id": "jds-1-V-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 15,
     "metraje": 90,
@@ -7038,9 +6367,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-16",
+    "id": "jds-1-V-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 16,
     "metraje": 90,
@@ -7050,9 +6379,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-17",
+    "id": "jds-1-V-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 17,
     "metraje": 167.92,
@@ -7062,9 +6391,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-18",
+    "id": "jds-1-V-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 18,
     "metraje": 167.92,
@@ -7074,9 +6403,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-19",
+    "id": "jds-1-V-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 19,
     "metraje": 90,
@@ -7086,9 +6415,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-20",
+    "id": "jds-1-V-20",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 20,
     "metraje": 90,
@@ -7098,9 +6427,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-21",
+    "id": "jds-1-V-21",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 21,
     "metraje": 90,
@@ -7110,9 +6439,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-22",
+    "id": "jds-1-V-22",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 22,
     "metraje": 90,
@@ -7122,9 +6451,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-23",
+    "id": "jds-1-V-23",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 23,
     "metraje": 90,
@@ -7134,9 +6463,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-24",
+    "id": "jds-1-V-24",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 24,
     "metraje": 105,
@@ -7146,9 +6475,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-25",
+    "id": "jds-1-V-25",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 25,
     "metraje": 105,
@@ -7158,9 +6487,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-26",
+    "id": "jds-1-V-26",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 26,
     "metraje": 105,
@@ -7170,9 +6499,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-27",
+    "id": "jds-1-V-27",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 27,
     "metraje": 105,
@@ -7182,9 +6511,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-28",
+    "id": "jds-1-V-28",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 28,
     "metraje": 105,
@@ -7194,9 +6523,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-29",
+    "id": "jds-1-V-29",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 29,
     "metraje": 105,
@@ -7206,9 +6535,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-30",
+    "id": "jds-1-V-30",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 30,
     "metraje": 154.36,
@@ -7218,9 +6547,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-31",
+    "id": "jds-1-V-31",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 31,
     "metraje": 118.9,
@@ -7230,9 +6559,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-32",
+    "id": "jds-1-V-32",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 32,
     "metraje": 90,
@@ -7242,9 +6571,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-33",
+    "id": "jds-1-V-33",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "V",
     "lote": 33,
     "metraje": 90,
@@ -7254,21 +6583,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-V-34",
+    "id": "jds-1-A'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "V",
-    "lote": 34,
-    "metraje": 90,
-    "referencia": "ESQUINA AVENIDA",
-    "precio": 22850,
-    "precioM2": 253.89,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-A'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 1,
     "metraje": 137.31,
@@ -7278,9 +6595,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-2",
+    "id": "jds-1-A'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 2,
     "metraje": 127.7,
@@ -7290,9 +6607,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-3",
+    "id": "jds-1-A'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 3,
     "metraje": 195.84,
@@ -7302,9 +6619,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-4",
+    "id": "jds-1-A'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 4,
     "metraje": 105,
@@ -7314,9 +6631,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-5",
+    "id": "jds-1-A'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 5,
     "metraje": 105,
@@ -7326,9 +6643,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-6",
+    "id": "jds-1-A'-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 6,
     "metraje": 105,
@@ -7338,9 +6655,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-7",
+    "id": "jds-1-A'-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 7,
     "metraje": 106,
@@ -7350,9 +6667,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-8",
+    "id": "jds-1-A'-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 8,
     "metraje": 90,
@@ -7362,9 +6679,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-9",
+    "id": "jds-1-A'-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 9,
     "metraje": 90,
@@ -7374,9 +6691,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-10",
+    "id": "jds-1-A'-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 10,
     "metraje": 90,
@@ -7386,9 +6703,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-11",
+    "id": "jds-1-A'-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 11,
     "metraje": 90,
@@ -7398,9 +6715,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-12",
+    "id": "jds-1-A'-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 12,
     "metraje": 90,
@@ -7410,9 +6727,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-13",
+    "id": "jds-1-A'-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 13,
     "metraje": 137.21,
@@ -7422,9 +6739,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-14",
+    "id": "jds-1-A'-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 14,
     "metraje": 137.21,
@@ -7434,9 +6751,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-15",
+    "id": "jds-1-A'-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 15,
     "metraje": 90,
@@ -7446,9 +6763,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-16",
+    "id": "jds-1-A'-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 16,
     "metraje": 90,
@@ -7458,9 +6775,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-17",
+    "id": "jds-1-A'-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 17,
     "metraje": 90,
@@ -7470,9 +6787,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-18",
+    "id": "jds-1-A'-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 18,
     "metraje": 90,
@@ -7482,9 +6799,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-19",
+    "id": "jds-1-A'-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 19,
     "metraje": 90,
@@ -7494,9 +6811,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-20",
+    "id": "jds-1-A'-20",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 20,
     "metraje": 95.34,
@@ -7506,9 +6823,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-21",
+    "id": "jds-1-A'-21",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 21,
     "metraje": 105,
@@ -7518,9 +6835,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-22",
+    "id": "jds-1-A'-22",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 22,
     "metraje": 105,
@@ -7530,9 +6847,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-23",
+    "id": "jds-1-A'-23",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 23,
     "metraje": 200.28,
@@ -7542,9 +6859,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-24",
+    "id": "jds-1-A'-24",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 24,
     "metraje": 102.58,
@@ -7554,9 +6871,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-25",
+    "id": "jds-1-A'-25",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "A'",
     "lote": 25,
     "metraje": 137.31,
@@ -7566,21 +6883,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-A'-26",
+    "id": "jds-1-B'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "A'",
-    "lote": 26,
-    "metraje": 137.31,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 34700.6,
-    "precioM2": 252.72,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-B'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 1,
     "metraje": 149.7,
@@ -7590,9 +6895,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-2",
+    "id": "jds-1-B'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 2,
     "metraje": 90,
@@ -7602,9 +6907,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-3",
+    "id": "jds-1-B'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 3,
     "metraje": 90,
@@ -7614,9 +6919,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-4",
+    "id": "jds-1-B'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 4,
     "metraje": 90,
@@ -7626,9 +6931,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-5",
+    "id": "jds-1-B'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 5,
     "metraje": 90,
@@ -7638,9 +6943,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-6",
+    "id": "jds-1-B'-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 6,
     "metraje": 90,
@@ -7650,9 +6955,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-7",
+    "id": "jds-1-B'-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 7,
     "metraje": 90,
@@ -7662,9 +6967,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-8",
+    "id": "jds-1-B'-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 8,
     "metraje": 90,
@@ -7674,9 +6979,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-9",
+    "id": "jds-1-B'-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 9,
     "metraje": 102.45,
@@ -7686,9 +6991,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-10",
+    "id": "jds-1-B'-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 10,
     "metraje": 102.45,
@@ -7698,9 +7003,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-11",
+    "id": "jds-1-B'-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 11,
     "metraje": 90,
@@ -7710,9 +7015,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-12",
+    "id": "jds-1-B'-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 12,
     "metraje": 90,
@@ -7722,9 +7027,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-13",
+    "id": "jds-1-B'-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 13,
     "metraje": 90,
@@ -7734,9 +7039,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-14",
+    "id": "jds-1-B'-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 14,
     "metraje": 90,
@@ -7746,9 +7051,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-15",
+    "id": "jds-1-B'-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 15,
     "metraje": 90,
@@ -7758,9 +7063,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-16",
+    "id": "jds-1-B'-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 16,
     "metraje": 90,
@@ -7770,9 +7075,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-17",
+    "id": "jds-1-B'-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 17,
     "metraje": 90,
@@ -7782,9 +7087,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-B'-18",
+    "id": "jds-1-B'-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "B'",
     "lote": 18,
     "metraje": 149.7,
@@ -7794,9 +7099,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-1",
+    "id": "jds-1-C'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 1,
     "metraje": 145.81,
@@ -7806,9 +7111,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-2",
+    "id": "jds-1-C'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 2,
     "metraje": 90,
@@ -7818,9 +7123,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-3",
+    "id": "jds-1-C'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 3,
     "metraje": 90,
@@ -7830,9 +7135,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-4",
+    "id": "jds-1-C'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 4,
     "metraje": 90,
@@ -7842,9 +7147,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-5",
+    "id": "jds-1-C'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 5,
     "metraje": 90,
@@ -7854,9 +7159,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-6",
+    "id": "jds-1-C'-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 6,
     "metraje": 90,
@@ -7866,9 +7171,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-7",
+    "id": "jds-1-C'-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 7,
     "metraje": 90,
@@ -7878,9 +7183,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-8",
+    "id": "jds-1-C'-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 8,
     "metraje": 90,
@@ -7890,9 +7195,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-C'-9",
+    "id": "jds-1-C'-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "C'",
     "lote": 9,
     "metraje": 102.45,
@@ -7902,9 +7207,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-D'-1",
+    "id": "jds-1-D'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "D'",
     "lote": 1,
     "metraje": 400,
@@ -7914,9 +7219,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-D'-2",
+    "id": "jds-1-D'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "D'",
     "lote": 2,
     "metraje": 400,
@@ -7926,9 +7231,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-D'-3",
+    "id": "jds-1-D'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "D'",
     "lote": 3,
     "metraje": 400,
@@ -7938,9 +7243,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-D'-4",
+    "id": "jds-1-D'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "D'",
     "lote": 4,
     "metraje": 400,
@@ -7950,9 +7255,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-D'-5",
+    "id": "jds-1-D'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "D'",
     "lote": 5,
     "metraje": 496.27,
@@ -7962,189 +7267,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-D'-6",
+    "id": "jds-1-E'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 9,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 10,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 11,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 16,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-17",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 17,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-18",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 18,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-19",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 19,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-D'-20",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "D'",
-    "lote": 20,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "E'",
     "lote": 1,
     "metraje": 400,
@@ -8154,9 +7279,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-E'-2",
+    "id": "jds-1-E'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "E'",
     "lote": 2,
     "metraje": 400,
@@ -8166,9 +7291,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-E'-3",
+    "id": "jds-1-E'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "E'",
     "lote": 3,
     "metraje": 400,
@@ -8178,9 +7303,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-E'-4",
+    "id": "jds-1-E'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "E'",
     "lote": 4,
     "metraje": 400,
@@ -8190,9 +7315,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-E'-5",
+    "id": "jds-1-E'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "E'",
     "lote": 5,
     "metraje": 496.27,
@@ -8202,207 +7327,27 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-E'-6",
+    "id": "jds-1-F'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 9,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 10,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 11,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 16,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-17",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 17,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-18",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 18,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-19",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 19,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-E'-20",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "E'",
-    "lote": 20,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "F'",
     "lote": 1,
     "metraje": 400,
     "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 26040,
-    "precioM2": 65.1,
+    "precio": 112000,
+    "precioM2": 280,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-F'-2",
+    "id": "jds-1-F'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "F'",
     "lote": 2,
     "metraje": 400,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 59.45,
+    "precio": 102400,
+    "precioM2": 256,
     "estado": "VENDIDO"
   },
   {
@@ -8413,314 +7358,62 @@ export const JARDINES_DEL_SOL_LOTS = [
     "lote": 3,
     "metraje": 400,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 59.45,
+    "precio": 102400,
+    "precioM2": 256,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-F'-4",
+    "id": "jds-1-F'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "F'",
     "lote": 4,
     "metraje": 400,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 59.45,
+    "precio": 102400,
+    "precioM2": 256,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-F'-5",
+    "id": "jds-1-F'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "F'",
     "lote": 5,
     "metraje": 496.7,
     "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 47.88,
+    "precio": 125221.2,
+    "precioM2": 252.11,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-F'-6",
+    "id": "jds-1-G'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 9,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-10",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 10,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-11",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 11,
-    "metraje": 104,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 26040,
-    "precioM2": 250.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-12",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 12,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-13",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 13,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-14",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 14,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-15",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 15,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-16",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 16,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-17",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 17,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-18",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 18,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-19",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 19,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-F'-20",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "F'",
-    "lote": 20,
-    "metraje": 104,
-    "referencia": "ESQUINA",
-    "precio": 26560,
-    "precioM2": 255.38,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-G'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "G'",
     "lote": 1,
     "metraje": 513.38,
     "referencia": "ESQUINA",
-    "precio": 34218.5,
-    "precioM2": 66.65,
+    "precio": 131211.2,
+    "precioM2": 255.58,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-G'-2",
+    "id": "jds-1-G'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "G'",
     "lote": 2,
     "metraje": 400,
     "referencia": "ESQUINA",
-    "precio": 23780,
-    "precioM2": 59.45,
+    "precio": 104000,
+    "precioM2": 260,
     "estado": "VENDIDO"
   },
   {
-    "id": "jds-2-G'-3",
+    "id": "jds-1-H'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "G'",
-    "lote": 3,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-G'-4",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "G'",
-    "lote": 4,
-    "metraje": 120,
-    "referencia": "ESQUINA",
-    "precio": 30800,
-    "precioM2": 256.67,
-    "estado": "VENDIDO"
-  },
-  {
-    "id": "jds-2-G'-5",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "G'",
-    "lote": 5,
-    "metraje": 120,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 30200,
-    "precioM2": 251.67,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-G'-6",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "G'",
-    "lote": 6,
-    "metraje": 105,
-    "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-G'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "G'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "FRENTE AL PARQUE",
-    "precio": 25460,
-    "precioM2": 242.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-G'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "G'",
-    "lote": 8,
-    "metraje": 120.48,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 30324.8,
-    "precioM2": 251.7,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-H'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "H'",
     "lote": 1,
     "metraje": 334.65,
@@ -8730,9 +7423,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-H'-2",
+    "id": "jds-1-H'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "H'",
     "lote": 2,
     "metraje": 400,
@@ -8742,9 +7435,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-H'-3",
+    "id": "jds-1-H'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "H'",
     "lote": 3,
     "metraje": 400,
@@ -8754,81 +7447,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-H'-4",
+    "id": "jds-1-I'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "H'",
-    "lote": 4,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-H'-5",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "H'",
-    "lote": 5,
-    "metraje": 120,
-    "referencia": "ESQUINA",
-    "precio": 30800,
-    "precioM2": 256.67,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-H'-6",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "H'",
-    "lote": 6,
-    "metraje": 120,
-    "referencia": "ESQUINA",
-    "precio": 30800,
-    "precioM2": 256.67,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-H'-7",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "H'",
-    "lote": 7,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-H'-8",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "H'",
-    "lote": 8,
-    "metraje": 105,
-    "referencia": "ESTANDAR",
-    "precio": 23780,
-    "precioM2": 226.48,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-H'-9",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "H'",
-    "lote": 9,
-    "metraje": 198.73,
-    "referencia": "ESQUINA FRENTE A PARQUE",
-    "precio": 50669.8,
-    "precioM2": 254.97,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-I'-1",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "I'",
     "lote": 1,
     "metraje": 155.28,
@@ -8838,9 +7459,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-I'-2",
+    "id": "jds-1-I'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "I'",
     "lote": 2,
     "metraje": 109.28,
@@ -8850,9 +7471,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-I'-3",
+    "id": "jds-1-I'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "I'",
     "lote": 3,
     "metraje": 100.58,
@@ -8862,9 +7483,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-I'-4",
+    "id": "jds-1-I'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "I'",
     "lote": 4,
     "metraje": 90,
@@ -8874,9 +7495,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-I'-5",
+    "id": "jds-1-I'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "I'",
     "lote": 5,
     "metraje": 131.85,
@@ -8886,9 +7507,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-1",
+    "id": "jds-1-J'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 1,
     "metraje": 123.7,
@@ -8898,9 +7519,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-2",
+    "id": "jds-1-J'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 2,
     "metraje": 90,
@@ -8910,9 +7531,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-3",
+    "id": "jds-1-J'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 3,
     "metraje": 90,
@@ -8922,9 +7543,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-4",
+    "id": "jds-1-J'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 4,
     "metraje": 90,
@@ -8934,9 +7555,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-5",
+    "id": "jds-1-J'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 5,
     "metraje": 90,
@@ -8946,9 +7567,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-6",
+    "id": "jds-1-J'-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 6,
     "metraje": 90,
@@ -8958,9 +7579,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-7",
+    "id": "jds-1-J'-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 7,
     "metraje": 90,
@@ -8970,9 +7591,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-8",
+    "id": "jds-1-J'-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 8,
     "metraje": 90,
@@ -8982,9 +7603,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-9",
+    "id": "jds-1-J'-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 9,
     "metraje": 90,
@@ -8994,9 +7615,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-10",
+    "id": "jds-1-J'-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 10,
     "metraje": 90,
@@ -9006,9 +7627,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-11",
+    "id": "jds-1-J'-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 11,
     "metraje": 90,
@@ -9018,9 +7639,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-12",
+    "id": "jds-1-J'-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 12,
     "metraje": 90,
@@ -9030,9 +7651,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-13",
+    "id": "jds-1-J'-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 13,
     "metraje": 90,
@@ -9042,9 +7663,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-14",
+    "id": "jds-1-J'-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 14,
     "metraje": 90,
@@ -9054,9 +7675,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-15",
+    "id": "jds-1-J'-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 15,
     "metraje": 123.7,
@@ -9066,9 +7687,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-16",
+    "id": "jds-1-J'-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 16,
     "metraje": 123.7,
@@ -9078,9 +7699,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-17",
+    "id": "jds-1-J'-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 17,
     "metraje": 90,
@@ -9090,9 +7711,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-18",
+    "id": "jds-1-J'-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 18,
     "metraje": 90,
@@ -9102,9 +7723,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-19",
+    "id": "jds-1-J'-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 19,
     "metraje": 90,
@@ -9114,9 +7735,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-20",
+    "id": "jds-1-J'-20",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 20,
     "metraje": 90,
@@ -9126,9 +7747,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-21",
+    "id": "jds-1-J'-21",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 21,
     "metraje": 90,
@@ -9138,9 +7759,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-22",
+    "id": "jds-1-J'-22",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 22,
     "metraje": 90,
@@ -9150,9 +7771,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-23",
+    "id": "jds-1-J'-23",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 23,
     "metraje": 90,
@@ -9162,9 +7783,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-24",
+    "id": "jds-1-J'-24",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 24,
     "metraje": 90,
@@ -9174,9 +7795,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-25",
+    "id": "jds-1-J'-25",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 25,
     "metraje": 90,
@@ -9186,9 +7807,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-26",
+    "id": "jds-1-J'-26",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 26,
     "metraje": 90,
@@ -9198,9 +7819,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-27",
+    "id": "jds-1-J'-27",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 27,
     "metraje": 90,
@@ -9210,9 +7831,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-28",
+    "id": "jds-1-J'-28",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 28,
     "metraje": 90,
@@ -9222,9 +7843,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-29",
+    "id": "jds-1-J'-29",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 29,
     "metraje": 90,
@@ -9234,9 +7855,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-J'-30",
+    "id": "jds-1-J'-30",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "J'",
     "lote": 30,
     "metraje": 123.7,
@@ -9246,9 +7867,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-1",
+    "id": "jds-1-K'-1",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 1,
     "metraje": 90,
@@ -9258,9 +7879,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-2",
+    "id": "jds-1-K'-2",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 2,
     "metraje": 90,
@@ -9270,9 +7891,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-3",
+    "id": "jds-1-K'-3",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 3,
     "metraje": 181.1,
@@ -9282,9 +7903,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-4",
+    "id": "jds-1-K'-4",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 4,
     "metraje": 105,
@@ -9294,9 +7915,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-5",
+    "id": "jds-1-K'-5",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 5,
     "metraje": 105,
@@ -9306,9 +7927,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-6",
+    "id": "jds-1-K'-6",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 6,
     "metraje": 105,
@@ -9318,9 +7939,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-7",
+    "id": "jds-1-K'-7",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 7,
     "metraje": 105,
@@ -9330,9 +7951,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-8",
+    "id": "jds-1-K'-8",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 8,
     "metraje": 105,
@@ -9342,9 +7963,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-9",
+    "id": "jds-1-K'-9",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 9,
     "metraje": 105,
@@ -9354,9 +7975,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-10",
+    "id": "jds-1-K'-10",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 10,
     "metraje": 105,
@@ -9366,9 +7987,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-11",
+    "id": "jds-1-K'-11",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 11,
     "metraje": 105,
@@ -9378,9 +7999,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-12",
+    "id": "jds-1-K'-12",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 12,
     "metraje": 90,
@@ -9390,9 +8011,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-13",
+    "id": "jds-1-K'-13",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 13,
     "metraje": 90,
@@ -9402,9 +8023,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-14",
+    "id": "jds-1-K'-14",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 14,
     "metraje": 90,
@@ -9414,9 +8035,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-15",
+    "id": "jds-1-K'-15",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 15,
     "metraje": 90,
@@ -9426,9 +8047,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-16",
+    "id": "jds-1-K'-16",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 16,
     "metraje": 90,
@@ -9438,9 +8059,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-17",
+    "id": "jds-1-K'-17",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 17,
     "metraje": 90,
@@ -9450,9 +8071,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-18",
+    "id": "jds-1-K'-18",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 18,
     "metraje": 120,
@@ -9462,9 +8083,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-19",
+    "id": "jds-1-K'-19",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 19,
     "metraje": 120,
@@ -9474,9 +8095,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-20",
+    "id": "jds-1-K'-20",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 20,
     "metraje": 90,
@@ -9486,9 +8107,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-21",
+    "id": "jds-1-K'-21",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 21,
     "metraje": 90,
@@ -9498,9 +8119,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-22",
+    "id": "jds-1-K'-22",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 22,
     "metraje": 90,
@@ -9510,9 +8131,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-23",
+    "id": "jds-1-K'-23",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 23,
     "metraje": 90,
@@ -9522,9 +8143,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-24",
+    "id": "jds-1-K'-24",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 24,
     "metraje": 90,
@@ -9534,9 +8155,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-25",
+    "id": "jds-1-K'-25",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 25,
     "metraje": 90,
@@ -9546,9 +8167,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-26",
+    "id": "jds-1-K'-26",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 26,
     "metraje": 105,
@@ -9558,9 +8179,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-27",
+    "id": "jds-1-K'-27",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 27,
     "metraje": 105,
@@ -9570,9 +8191,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-28",
+    "id": "jds-1-K'-28",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 28,
     "metraje": 105,
@@ -9582,9 +8203,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-29",
+    "id": "jds-1-K'-29",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 29,
     "metraje": 105,
@@ -9594,9 +8215,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-30",
+    "id": "jds-1-K'-30",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 30,
     "metraje": 105,
@@ -9606,9 +8227,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-31",
+    "id": "jds-1-K'-31",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 31,
     "metraje": 105,
@@ -9618,9 +8239,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-32",
+    "id": "jds-1-K'-32",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 32,
     "metraje": 105,
@@ -9630,9 +8251,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-33",
+    "id": "jds-1-K'-33",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 33,
     "metraje": 168.29,
@@ -9642,9 +8263,9 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-34",
+    "id": "jds-1-K'-34",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 34,
     "metraje": 90,
@@ -9654,27 +8275,15 @@ export const JARDINES_DEL_SOL_LOTS = [
     "estado": "DISPONIBLE"
   },
   {
-    "id": "jds-2-K'-35",
+    "id": "jds-1-K'-35",
     "project": "JARDINES DEL SOL",
-    "etapa": 2,
+    "etapa": 1,
     "mz": "K'",
     "lote": 35,
     "metraje": 90,
     "referencia": "ESQUINA AVENIDA",
     "precio": 31850,
     "precioM2": 353.89,
-    "estado": "DISPONIBLE"
-  },
-  {
-    "id": "jds-2-K'-36",
-    "project": "JARDINES DEL SOL",
-    "etapa": 2,
-    "mz": "K'",
-    "lote": 36,
-    "metraje": 90,
-    "referencia": "ESQUINA AVENIDA",
-    "precio": 22850,
-    "precioM2": 253.89,
     "estado": "DISPONIBLE"
   }
 ];
