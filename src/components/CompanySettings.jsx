@@ -531,7 +531,7 @@ export default function CompanySettings({
             </div>
 
             {/* Inputs Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">Nombre Comercial *</label>
                 <input
@@ -608,7 +608,7 @@ export default function CompanySettings({
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">Dirección de Oficina / Sede Central</label>
                 <div style={{ position: 'relative' }}>
@@ -695,7 +695,7 @@ export default function CompanySettings({
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">Moneda Principal de Cotización</label>
                 <select

@@ -13,7 +13,8 @@ import {
   PanelLeftOpen,
   Building2,
   Handshake,
-  Calculator
+  Calculator,
+  X
 } from 'lucide-react';
 
 function Sidebar({ 
@@ -24,13 +25,16 @@ function Sidebar({
   users, 
   messages,
   companyInfo,
-  isCollapsed,
+  isCollapsed: isCollapsedProp,
   onToggleCollapse,
+  isMobileOpen = false,
+  onCloseMobile,
   onLogout, 
   onSwitchUser, 
   onResetData,
   isCloudConnected = false
 }) {
+  const isCollapsed = isCollapsedProp && !isMobileOpen;
   const isAdmin = currentUser?.role === 'admin';
 
   // Badges
@@ -48,7 +52,15 @@ function Sidebar({
     : leads.filter(l => l.advisorId === currentUser?.id && (l.status === 'cerrado' || l.status === 'separado')).length;
 
   return (
-    <aside className={`crm-sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+    <>
+      {isMobileOpen && (
+        <div
+          className="crm-sidebar-backdrop"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+      <aside className={`crm-sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobileOpen ? 'mobile-open' : ''}`}>
       {/* Brand & Collapse Header (70px height matches crm-topbar) */}
       {!isCollapsed ? (
         <div style={{
@@ -123,7 +135,7 @@ function Sidebar({
           <button
             onClick={onToggleCollapse}
             title="Contraer barra lateral"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm crm-sidebar-desktop-collapse"
             style={{ 
               width: '32px', 
               height: '32px', 
@@ -138,6 +150,28 @@ function Sidebar({
           >
             <PanelLeftClose size={16} />
           </button>
+
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              title="Cerrar menú"
+              aria-label="Cerrar menú"
+              className="btn btn-secondary btn-sm crm-sidebar-mobile-close"
+              style={{
+                width: '32px',
+                height: '32px',
+                padding: 0,
+                borderRadius: '10px',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                color: 'var(--slate-600)'
+              }}
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
       ) : (
         <div style={{
@@ -642,7 +676,8 @@ function Sidebar({
           </button>
         </div>
       )}
-    </aside>
+      </aside>
+    </>
   );
 }
 

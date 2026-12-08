@@ -55,6 +55,29 @@ export default function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return localStorage.getItem('ecosol_sidebar_collapsed') === 'true';
   });
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleSelectTab = useCallback((tab) => {
+    setCurrentTab(tab);
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   // Modals & Drawers state
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -689,17 +712,19 @@ export default function App() {
         </div>
       )}
 
-      {/* Left CRM Sidebar (Collapsible to icon-only) */}
+      {/* Left CRM Sidebar (Collapsible to icon-only on desktop, slide-over drawer on mobile/tablet) */}
       <Sidebar
         currentUser={currentUser}
         currentTab={currentTab}
-        setCurrentTab={setCurrentTab}
+        setCurrentTab={handleSelectTab}
         leads={leads}
         users={users}
         messages={messages}
         companyInfo={companyInfo}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={toggleSidebarCollapse}
+        isMobileOpen={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
         onLogout={handleLogout}
         onSwitchUser={handleSwitchUser}
         onResetData={handleResetData}
@@ -711,8 +736,9 @@ export default function App() {
         {/* Top Header */}
         <TopHeader
           currentTab={currentTab}
-          setCurrentTab={setCurrentTab}
+          setCurrentTab={handleSelectTab}
           currentUser={currentUser}
+          onToggleMobileMenu={() => setIsMobileMenuOpen(prev => !prev)}
           onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
           onOpenExportModal={() => setIsExportModalOpen(true)}
           leadsCount={relevantLeadsCount}

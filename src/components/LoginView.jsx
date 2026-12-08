@@ -76,9 +76,9 @@ export default function LoginView({ users, onLoginSuccess, companyInfo, isCloudC
   };
 
   return (
-    <div style={{
+    <div className="login-wrapper" style={{
       position: 'relative',
-      minHeight: '100vh',
+      minHeight: '100dvh',
       width: '100%',
       overflow: 'hidden',
       backgroundColor: 'var(--bg-app)',
@@ -154,7 +154,7 @@ export default function LoginView({ users, onLoginSuccess, companyInfo, isCloudC
       />
 
       {/* Tarjeta de Inicio de Sesión */}
-      <div className="clean-card" style={{
+      <div className="clean-card login-card" style={{
         position: 'relative',
         zIndex: 2,
         width: '100%',

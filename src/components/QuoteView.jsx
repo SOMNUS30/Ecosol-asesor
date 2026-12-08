@@ -853,7 +853,7 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
               {/* Panel de Entradas de Cotización (Descuento, Inicial, Cuotas) */}
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
                 gap: '18px',
                 alignItems: 'start'
               }}>
@@ -1703,7 +1703,7 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
             {/* Panel de Parámetros Financieros (Descuento, Inicial, Cuotas) */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
               gap: '18px',
               alignItems: 'start'
             }}>

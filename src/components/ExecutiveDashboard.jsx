@@ -601,7 +601,7 @@ function ExecutiveDashboard({
       </div>
 
       {/* Primary Section: 2 Main Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: '20px' }}>
         
         {/* CARD 1: Evolución de Leads & Lotes Vendidos (Con datos del Asesor para Asesor, o Admin para Admin) */}
         <div className="clean-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column' }}>
@@ -919,7 +919,7 @@ function ExecutiveDashboard({
       </div>
 
       {/* Secondary Charts Section: Canales & Embudo Inmobiliario */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '20px' }}>
         {/* CHART 3: Canales de Captación */}
         <div className="clean-card" style={{ padding: '22px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>

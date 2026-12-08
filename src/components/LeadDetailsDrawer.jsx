@@ -188,7 +188,7 @@ export default function LeadDetailsDrawer({
 
   return (
     <div className="modal-overlay" style={{ justifyContent: 'flex-end', padding: 0 }}>
-      <div style={{
+      <div className="crm-lead-drawer" style={{
         background: '#ffffff',
         width: '100%',
         maxWidth: '560px',
@@ -389,7 +389,7 @@ export default function LeadDetailsDrawer({
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="responsive-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.76rem' }}>WhatsApp (Número o @usuario) *</label>
                   <div style={{ position: 'relative' }}>
@@ -425,7 +425,7 @@ export default function LeadDetailsDrawer({
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="responsive-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.76rem' }}>Canal de Origen</label>
                   <select

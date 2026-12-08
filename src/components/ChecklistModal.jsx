@@ -110,7 +110,7 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
   };
 
   const [formData, setFormData] = useState(() => getInitialValues(initialTemplate === 'lotezaso'));
-  const [activeTab, setActiveTab] = useState('both'); // 'form', 'preview', 'both'
+  const [activeTab, setActiveTab] = useState(() => (typeof window !== 'undefined' && window.innerWidth <= 960 ? 'form' : 'both')); // 'form', 'preview', 'both'
   const [previewUrl, setPreviewUrl] = useState('');
   const [isUpdatingPreview, setIsUpdatingPreview] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -526,7 +526,7 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
         </div>
 
         {/* Workspace Layout */}
-        <div style={{
+        <div className="checklist-split-grid" style={{
           flex: 1,
           display: 'grid',
           gridTemplateColumns: activeTab === 'both' ? '470px 1fr' : '1fr',

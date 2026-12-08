@@ -1,10 +1,11 @@
 import React from 'react';
-import { Plus, Bell, FileSpreadsheet } from 'lucide-react';
+import { Plus, Bell, FileSpreadsheet, Menu } from 'lucide-react';
 
 function TopHeader({ 
   currentTab, 
   setCurrentTab,
   currentUser, 
+  onToggleMobileMenu,
   onOpenRegisterModal,
   onOpenExportModal,
   leadsCount,
@@ -66,26 +67,39 @@ function TopHeader({
 
   return (
     <header className="crm-topbar">
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <h1 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
-            {getTitle()}
-          </h1>
-          {leadsCount !== undefined && (currentTab === 'leads' || currentTab === 'kanban') && (
-            <span className="badge badge-admin" style={{ fontSize: '0.72rem', padding: '3px 10px' }}>
-              <span className="badge-dot" style={{ background: '#0f766e' }}></span>
-              {leadsCount} prospectos
-            </span>
-          )}
+      <div className="crm-topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+        {onToggleMobileMenu && (
+          <button
+            type="button"
+            onClick={onToggleMobileMenu}
+            className="btn btn-secondary btn-sm crm-mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            title="Menú"
+          >
+            <Menu size={18} strokeWidth={2.3} />
+          </button>
+        )}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <h1 className="crm-topbar-title" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
+              {getTitle()}
+            </h1>
+            {leadsCount !== undefined && (currentTab === 'leads' || currentTab === 'kanban') && (
+              <span className="badge badge-admin crm-topbar-count" style={{ fontSize: '0.72rem', padding: '3px 10px', whiteSpace: 'nowrap' }}>
+                <span className="badge-dot" style={{ background: '#0f766e' }}></span>
+                {leadsCount} prospectos
+              </span>
+            )}
+          </div>
+          <p className="crm-topbar-subtitle" style={{ fontSize: '0.79rem', color: 'var(--text-muted)', fontWeight: 500, margin: '2px 0 0 0' }}>
+            {getSubtitle()}
+          </p>
         </div>
-        <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', fontWeight: 500, margin: '2px 0 0 0' }}>
-          {getSubtitle()}
-        </p>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="crm-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
         {/* WhatsApp connected pill (rounded-full capsule badge) */}
-        <div className="badge badge-nuevo" style={{ padding: '6px 14px', fontSize: '0.75rem', fontWeight: 700 }}>
+        <div className="badge badge-nuevo topbar-status-pill" style={{ padding: '6px 14px', fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
           <span className="badge-dot" style={{ width: '7px', height: '7px' }}></span>
           <span>WhatsApp Ecosol Activo</span>
         </div>
@@ -132,7 +146,7 @@ function TopHeader({
         {/* Excel Report Generator Button */}
         <button
           onClick={onOpenExportModal}
-          className="btn btn-secondary btn-sm"
+          className="btn btn-secondary btn-sm topbar-excel-btn"
           style={{
             padding: '8px 14px',
             borderRadius: '14px',
@@ -143,22 +157,23 @@ function TopHeader({
             color: '#15803d',
             background: '#f0fdf4',
             borderColor: '#bbf7d0',
-            fontWeight: 700
+            fontWeight: 700,
+            whiteSpace: 'nowrap'
           }}
           title="Generar y Exportar Reporte Excel Personalizado (.xlsx)"
         >
           <FileSpreadsheet size={16} color="#16a34a" strokeWidth={2.4} />
-          <span>Reporte Excel</span>
+          <span className="topbar-excel-label">Reporte Excel</span>
         </button>
 
         {/* Primary Action Button (Modern SaaS elevated) */}
         <button
           onClick={onOpenRegisterModal}
-          className="btn btn-primary"
-          style={{ padding: '9px 18px', borderRadius: '14px', fontSize: '0.85rem' }}
+          className="btn btn-primary topbar-primary-btn"
+          style={{ padding: '9px 18px', borderRadius: '14px', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
         >
           <Plus size={16} strokeWidth={2.8} />
-          <span>{isAdmin ? 'Registrar Lead' : '+ Lead Propio'}</span>
+          <span>{isAdmin ? 'Registrar Lead' : 'Lead Propio'}</span>
         </button>
       </div>
     </header>
