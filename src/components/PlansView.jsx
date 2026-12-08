@@ -21,9 +21,13 @@ import {
   Bookmark,
   Lock,
   User,
-  Crosshair
+  Crosshair,
+  FileText,
+  ChevronDown,
+  Loader2
 } from 'lucide-react';
 import { JARDINES_PLAN_LOTS, PLAN_VIEWBOX } from '../data/jardinesDelSolPlanData';
+import { exportPlanToPdf } from '../services/planPdfService';
 
 const COLORS_STORAGE_KEY = 'ecosol_plan_status_colors_v1';
 
@@ -186,6 +190,11 @@ export default function PlansView({
   const [selectedLotId, setSelectedLotId] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // PDF Export menu & loading state
+  const [showPdfMenu, setShowPdfMenu] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const pdfMenuRef = useRef(null);
+
   // Base plan HiDPI GPU canvas rasterization state
   const [planReady, setPlanReady] = useState(false);
   const [planError, setPlanError] = useState(false);
@@ -213,6 +222,17 @@ export default function PlansView({
       localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(statusColors));
     } catch { /* ignore */ }
   }, [statusColors]);
+
+  useEffect(() => {
+    if (!showPdfMenu) return;
+    const handleClickOutside = (e) => {
+      if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target)) {
+        setShowPdfMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showPdfMenu]);
 
   // Pre-rasterize the vector SVG ONCE into a single HiDPI GPU canvas texture for 60 FPS on low-end PCs
   useEffect(() => {
@@ -701,6 +721,30 @@ export default function PlansView({
     fitToViewport(true);
   };
 
+  const handleExportPdf = async (modeOverride = null) => {
+    if (isExportingPdf) return;
+    const mode = modeOverride || statusFilter || 'TODOS';
+    setShowPdfMenu(false);
+    setIsExportingPdf(true);
+    try {
+      await exportPlanToPdf({
+        baseCanvas: canvasRef.current,
+        lots: mergedLots,
+        filterMode: mode,
+        etapaFilter,
+        activeMzFilter,
+        statusColors,
+        fillOpacity,
+        stats
+      });
+    } catch (err) {
+      console.error('Error exportando plano a PDF:', err);
+      alert('No se pudo generar el PDF del plano. Intenta nuevamente.');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
   return (
     <div
       style={{
@@ -910,6 +954,158 @@ export default function PlansView({
               {showOverlayColors ? <Eye size={14} /> : <EyeOff size={14} />}
               <span>{showOverlayColors ? 'Ver limpio' : 'Ver estados'}</span>
             </button>
+
+            {/* Exportar PDF respetando colores y filtro */}
+            <div ref={pdfMenuRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                disabled={isExportingPdf}
+                onClick={() => setShowPdfMenu((v) => !v)}
+                className="btn btn-sm"
+                style={{
+                  borderRadius: '10px',
+                  padding: '7px 11px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  background: '#0f172a',
+                  color: '#ffffff',
+                  border: '1px solid #0f172a',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: isExportingPdf ? 'wait' : 'pointer',
+                  opacity: isExportingPdf ? 0.75 : 1,
+                  whiteSpace: 'nowrap'
+                }}
+                title="Exportar plano en PDF respetando colores del filtro"
+              >
+                {isExportingPdf ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <FileText size={14} />
+                )}
+                <span>{isExportingPdf ? 'Generando PDF...' : 'Exportar PDF'}</span>
+                {!isExportingPdf && <ChevronDown size={13} />}
+              </button>
+
+              {showPdfMenu && !isExportingPdf && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 6px)',
+                    right: 0,
+                    width: '245px',
+                    background: '#ffffff',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '14px',
+                    boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                    padding: '6px',
+                    zIndex: 60,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '3px'
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleExportPdf(statusFilter)}
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '8px 10px',
+                      borderRadius: '10px',
+                      border: 'none',
+                      background: '#ecfdf5',
+                      color: '#065f46',
+                      fontSize: '0.76rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px'
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Download size={13} />
+                      <span>
+                        Filtro actual ({
+                          statusFilter === 'TODOS'
+                            ? 'Todo el plano'
+                            : statusFilter === 'DISPONIBLE'
+                              ? 'Disponibles'
+                              : statusFilter === 'RESERVADO'
+                                ? 'Reservados'
+                                : 'Vendidos'
+                        })
+                      </span>
+                    </span>
+                  </button>
+
+                  <div
+                    style={{
+                      fontSize: '0.66rem',
+                      fontWeight: 700,
+                      color: '#64748b',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      padding: '6px 10px 2px'
+                    }}
+                  >
+                    Exportar por estado
+                  </div>
+
+                  {[
+                    { id: 'TODOS', label: 'Todo el plano', count: stats.total, color: '#0f172a' },
+                    { id: 'DISPONIBLE', label: 'Solo Disponibles', count: stats.disponible, color: statusColors.DISPONIBLE },
+                    { id: 'RESERVADO', label: 'Solo Reservados', count: stats.reservado, color: statusColors.RESERVADO },
+                    { id: 'VENDIDO', label: 'Solo Vendidos', count: stats.vendido, color: statusColors.VENDIDO }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleExportPdf(opt.id)}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        padding: '7px 10px',
+                        borderRadius: '9px',
+                        border: 'none',
+                        background: statusFilter === opt.id ? '#f1f5f9' : 'transparent',
+                        color: '#0f172a',
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px'
+                      }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = '#f1f5f9'; }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = statusFilter === opt.id ? '#f1f5f9' : 'transparent';
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                        <span
+                          style={{
+                            width: '9px',
+                            height: '9px',
+                            borderRadius: '50%',
+                            background: opt.color,
+                            flexShrink: 0
+                          }}
+                        />
+                        <span>{opt.label}</span>
+                      </span>
+                      <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700 }}>
+                        {opt.count}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <a
               href="/planos/jardines-del-sol.svg"

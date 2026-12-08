@@ -114,62 +114,26 @@ export default function SalesView({
   // Render project badge
   const renderProjectBadge = (lead) => {
     const project = (lead.project || lead.interest || '').toUpperCase();
+    const baseStyle = {
+      fontSize: '0.65rem',
+      fontWeight: 800,
+      color: '#ffffff',
+      padding: '2px 8px',
+      borderRadius: '9999px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      whiteSpace: 'nowrap',
+      lineHeight: 1.2
+    };
     if (project.includes('JARDINES DEL SOL') && project.includes('LOTEZASO')) {
-      return (
-        <span style={{
-          fontSize: '0.68rem',
-          fontWeight: 800,
-          background: '#7e22ce',
-          color: '#ffffff',
-          padding: '3px 10px',
-          borderRadius: '9999px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          lineHeight: 1.25
-        }}>
-          Ambos Proyectos
-        </span>
-      );
+      return <span style={{ ...baseStyle, background: '#7e22ce' }}>Ambos</span>;
     }
     if (project.includes('JARDINES DEL SOL')) {
-      return (
-        <span style={{
-          fontSize: '0.68rem',
-          fontWeight: 800,
-          background: '#047857',
-          color: '#ffffff',
-          padding: '3px 10px',
-          borderRadius: '9999px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          lineHeight: 1.25
-        }}>
-          Jardines del Sol
-        </span>
-      );
+      return <span style={{ ...baseStyle, background: '#047857' }}>Jardines del Sol</span>;
     }
     if (project.includes('LOTEZASO')) {
-      return (
-        <span style={{
-          fontSize: '0.68rem',
-          fontWeight: 800,
-          background: '#c2410c',
-          color: '#ffffff',
-          padding: '3px 10px',
-          borderRadius: '9999px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          lineHeight: 1.25
-        }}>
-          Lotezaso
-        </span>
-      );
+      return <span style={{ ...baseStyle, background: '#c2410c' }}>Lotezaso</span>;
     }
     return null;
   };
@@ -180,17 +144,17 @@ export default function SalesView({
     const styleDef = getCampaignBadgeStyle(lead.campaign);
     return (
       <span style={{
-        fontSize: '0.68rem',
+        fontSize: '0.65rem',
         fontWeight: 800,
         background: styleDef.bg,
         color: styleDef.text,
-        padding: '3px 10px',
+        padding: '2px 8px',
         borderRadius: '9999px',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        textAlign: 'center',
-        lineHeight: 1.25
+        whiteSpace: 'nowrap',
+        lineHeight: 1.2
       }}>
         {lead.campaign}
       </span>
@@ -486,20 +450,20 @@ export default function SalesView({
       </div>
 
       {/* 4. Tabla de Ventas y Separaciones */}
-      <div className="clean-card" style={{ overflow: 'hidden', borderRadius: '20px' }}>
+      <div className="clean-card" style={{ overflow: 'hidden', borderRadius: '18px' }}>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.78rem' }}>
             <thead>
-              <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                <th style={{ padding: '14px 16px' }}>Cliente</th>
-                <th style={{ padding: '14px 14px' }}>WhatsApp / Contacto</th>
-                <th style={{ padding: '14px 14px', textAlign: 'center' }}>Proyecto</th>
-                <th style={{ padding: '14px 14px', textAlign: 'center' }}>Campaña</th>
-                <th style={{ padding: '14px 14px', textAlign: 'center' }}>Tipo de Operación</th>
-                <th style={{ padding: '14px 14px' }}>Monto Registrado (S/.)</th>
-                {isAdmin && <th style={{ padding: '14px 14px' }}>Asesor Comercial</th>}
-                <th style={{ padding: '14px 14px' }}>Fecha</th>
-                <th style={{ padding: '14px 16px', textAlign: 'right' }}>Acciones</th>
+              <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.67rem', textTransform: 'uppercase', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
+                <th style={{ padding: '8px 12px' }}>Cliente</th>
+                <th style={{ padding: '8px 10px' }}>WhatsApp / Contacto</th>
+                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Proyecto</th>
+                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Campaña</th>
+                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Operación</th>
+                <th style={{ padding: '8px 10px' }}>Monto (S/.)</th>
+                {isAdmin && <th style={{ padding: '8px 10px' }}>Asesor</th>}
+                <th style={{ padding: '8px 10px' }}>Fecha</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right' }}>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -540,102 +504,102 @@ export default function SalesView({
                   return (
                     <tr
                       key={lead.id}
-                      style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.1s ease' }}
+                      style={{ borderBottom: '1px solid var(--border-light)', transition: 'background 0.1s ease' }}
                       onMouseEnter={(e) => e.currentTarget.style.background = 'var(--slate-50)'}
                       onMouseLeave={(e) => e.currentTarget.style.background = '#ffffff'}
                     >
                       {/* Cliente */}
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '0.88rem' }}>
+                      <td style={{ padding: '6px 12px', maxWidth: '185px' }}>
+                        <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.78rem', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={lead.clientName}>
                           {lead.clientName}
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--slate-500)', marginTop: '2px' }}>
+                        <div style={{ fontSize: '0.66rem', color: 'var(--slate-500)', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '1px' }}>
                           {lead.origin}
                         </div>
                       </td>
 
                       {/* WhatsApp / Contacto */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                         <div style={{
                           fontFamily: 'monospace',
-                          fontSize: '0.82rem',
+                          fontSize: '0.76rem',
                           color: isUsername ? '#047857' : 'var(--slate-700)',
-                          fontWeight: isUsername ? 700 : 600
+                          fontWeight: isUsername ? 700 : 500
                         }}>
                           {contactDisplay}
                         </div>
                       </td>
 
                       {/* Proyecto */}
-                      <td style={{ padding: '14px 14px', maxWidth: '240px', textAlign: 'center' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'center' }}>
+                      <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center' }}>
                           {renderProjectBadge(lead) || (
-                            <span style={{ fontSize: '0.8rem', color: 'var(--slate-700)', fontWeight: 600 }}>
+                            <span style={{ fontSize: '0.74rem', color: 'var(--slate-700)', fontWeight: 600 }}>
                               {lead.interest || 'Ecosol'}
                             </span>
                           )}
                           {lead.mz && lead.lote && (
                             <div style={{
-                              fontSize: '0.78rem',
+                              fontSize: '0.68rem',
                               fontWeight: 700,
                               color: 'var(--slate-600)',
-                              marginTop: '3px',
+                              lineHeight: 1.1,
                               whiteSpace: 'nowrap'
                             }}>
-                              Mz {lead.mz} - Lote {lead.lote}
+                              Mz {lead.mz} - Lt {lead.lote}
                             </div>
                           )}
                         </div>
                       </td>
 
                       {/* Campaña */}
-                      <td style={{ padding: '14px 14px', textAlign: 'center' }}>
+                      <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {renderCampaignBadge(lead) || (
-                          <span style={{ fontSize: '0.74rem', color: 'var(--slate-400)', fontStyle: 'italic' }}>
+                          <span style={{ fontSize: '0.68rem', color: 'var(--slate-400)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
                             Directo / Orgánico
                           </span>
                         )}
                       </td>
 
                       {/* Tipo de Operación */}
-                      <td style={{ padding: '14px 14px', textAlign: 'center' }}>
+                      <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {isVenta ? (
                           <span style={{
-                            fontSize: '0.72rem',
+                            fontSize: '0.68rem',
                             fontWeight: 800,
                             background: '#047857',
                             color: '#ffffff',
-                            padding: '4px 12px',
+                            padding: '2px 8px',
                             borderRadius: '9999px',
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            textAlign: 'center',
-                            lineHeight: 1.25
+                            whiteSpace: 'nowrap',
+                            lineHeight: 1.2
                           }}>
                             Venta Cerrada
                           </span>
                         ) : (
                           <span style={{
-                            fontSize: '0.72rem',
+                            fontSize: '0.68rem',
                             fontWeight: 800,
                             background: '#7e22ce',
                             color: '#ffffff',
-                            padding: '4px 12px',
+                            padding: '2px 8px',
                             borderRadius: '9999px',
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            textAlign: 'center',
-                            lineHeight: 1.25
+                            whiteSpace: 'nowrap',
+                            lineHeight: 1.2
                           }}>
-                            Lote Separado
+                            Separado
                           </span>
                         )}
                       </td>
 
                       {/* Monto Registrado (S/.) */}
-                      <td style={{ padding: '14px 14px' }}>
+                      <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                         {(() => {
                           const listPrice = Number(lead.lotPrice || 0);
                           const soldPrice = Number(lead.estimatedAmount || listPrice || 0);
@@ -644,31 +608,32 @@ export default function SalesView({
                           if (isVenta) {
                             return (
                               <div>
-                                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#047857' }}>
-                                  Vendido: S/ {soldPrice.toLocaleString('es-PE')}
+                                <div style={{ fontSize: '0.77rem', fontWeight: 800, color: '#047857', lineHeight: 1.15 }}>
+                                  S/ {soldPrice.toLocaleString('es-PE')}
                                 </div>
                                 {listPrice > 0 && (
                                   <div style={{
-                                    fontSize: '0.68rem',
+                                    fontSize: '0.64rem',
                                     color: 'var(--slate-500)',
                                     fontWeight: 600,
-                                    textDecoration: hasDiffPrice ? 'line-through' : 'none'
+                                    textDecoration: hasDiffPrice ? 'line-through' : 'none',
+                                    lineHeight: 1.1
                                   }}>
                                     Lista: S/ {listPrice.toLocaleString('es-PE')}
                                   </div>
                                 )}
                                 {lead.saleType !== 'contado' && Number(lead.initialPayment) > 0 && (
-                                  <div style={{ fontSize: '0.68rem', color: '#0f172a', fontWeight: 700, marginTop: '1px' }}>
+                                  <div style={{ fontSize: '0.64rem', color: '#0f172a', fontWeight: 700, lineHeight: 1.1 }}>
                                     Inicial: S/ {Number(lead.initialPayment).toLocaleString('es-PE')}
                                   </div>
                                 )}
                                 {lead.saleType === 'contado' && (
-                                  <div style={{ fontSize: '0.68rem', color: '#0f766e', fontWeight: 700, marginTop: '1px' }}>
-                                    Pago al contado
+                                  <div style={{ fontSize: '0.64rem', color: '#0f766e', fontWeight: 700, lineHeight: 1.1 }}>
+                                    Al contado
                                   </div>
                                 )}
                                 {lead.depositAmount > 0 && (
-                                  <div style={{ fontSize: '0.68rem', color: '#7e22ce', fontWeight: 600, marginTop: '1px' }}>
+                                  <div style={{ fontSize: '0.64rem', color: '#7e22ce', fontWeight: 600, lineHeight: 1.1 }}>
                                     Sep: S/ {lead.depositAmount.toLocaleString('es-PE')}
                                   </div>
                                 )}
@@ -678,20 +643,21 @@ export default function SalesView({
 
                           return (
                             <div>
-                              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#7e22ce' }}>
-                                Separación: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
+                              <div style={{ fontSize: '0.77rem', fontWeight: 800, color: '#7e22ce', lineHeight: 1.15 }}>
+                                Sep: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
                               </div>
                               {soldPrice > 0 && (
-                                <div style={{ fontSize: '0.7rem', color: '#047857', fontWeight: 700, marginTop: '1px' }}>
+                                <div style={{ fontSize: '0.65rem', color: '#047857', fontWeight: 700, lineHeight: 1.1 }}>
                                   Pactado: S/ {soldPrice.toLocaleString('es-PE')}
                                 </div>
                               )}
                               {listPrice > 0 && (
                                 <div style={{
-                                  fontSize: '0.68rem',
+                                  fontSize: '0.64rem',
                                   color: 'var(--slate-500)',
                                   fontWeight: 600,
-                                  textDecoration: hasDiffPrice ? 'line-through' : 'none'
+                                  textDecoration: hasDiffPrice ? 'line-through' : 'none',
+                                  lineHeight: 1.1
                                 }}>
                                   Lista: S/ {listPrice.toLocaleString('es-PE')}
                                 </div>
@@ -703,17 +669,17 @@ export default function SalesView({
 
                       {/* Asesor Comercial (Admin only) */}
                       {isAdmin && (
-                        <td style={{ padding: '14px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--slate-800)', fontSize: '0.82rem' }}>
+                        <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--slate-800)', fontSize: '0.74rem' }}>
                             {lead.advisorName || 'Sin Asignar'}
                           </div>
                         </td>
                       )}
 
                       {/* Fecha */}
-                      <td style={{ padding: '14px 14px', color: 'var(--slate-500)', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '6px 10px', color: 'var(--slate-500)', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Clock size={12} color="var(--slate-400)" />
+                          <Clock size={11} color="var(--slate-400)" />
                           <span>
                             {new Date(lead.updatedAt || lead.createdAt).toLocaleDateString('es-PE', {
                               day: '2-digit',
@@ -725,8 +691,8 @@ export default function SalesView({
                       </td>
 
                       {/* Acciones */}
-                      <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <td style={{ padding: '6px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <a
                             href={wspUrl}
                             target="_blank"
@@ -734,17 +700,17 @@ export default function SalesView({
                             className="btn btn-secondary btn-sm"
                             title="Abrir WhatsApp"
                             style={{
-                              width: '32px',
-                              height: '32px',
+                              width: '27px',
+                              height: '27px',
                               padding: 0,
-                              borderRadius: '10px',
+                              borderRadius: '8px',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               textDecoration: 'none'
                             }}
                           >
-                            <MessageCircle size={15} color="#16a34a" />
+                            <MessageCircle size={13} color="#16a34a" />
                           </a>
 
                           {isVenta && onOpenChecklistModal && (
@@ -754,13 +720,13 @@ export default function SalesView({
                               className="btn btn-secondary btn-sm"
                               title="Generar Check List Oficial (PDF)"
                               style={{
-                                height: '32px',
-                                padding: '0 10px',
-                                borderRadius: '10px',
+                                height: '27px',
+                                padding: '0 8px',
+                                borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '5px',
-                                fontSize: '0.78rem',
+                                gap: '4px',
+                                fontSize: '0.72rem',
                                 fontWeight: 700,
                                 background: '#c2410c',
                                 color: '#ffffff',
@@ -769,7 +735,7 @@ export default function SalesView({
                                 cursor: 'pointer'
                               }}
                             >
-                              <FileText size={14} />
+                              <FileText size={12} />
                               <span>Check List</span>
                             </button>
                           )}
@@ -779,13 +745,13 @@ export default function SalesView({
                             className="btn btn-secondary btn-sm"
                             title="Registrar nota o gestión"
                             style={{
-                              height: '32px',
-                              padding: '0 10px',
-                              borderRadius: '10px',
+                              height: '27px',
+                              padding: '0 8px',
+                              borderRadius: '8px',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              fontSize: '0.78rem',
+                              fontSize: '0.72rem',
                               fontWeight: 700,
                               whiteSpace: 'nowrap'
                             }}
@@ -798,16 +764,16 @@ export default function SalesView({
                             className="btn btn-secondary btn-sm"
                             title="Ver ficha completa de venta"
                             style={{
-                              width: '32px',
-                              height: '32px',
+                              width: '27px',
+                              height: '27px',
                               padding: 0,
-                              borderRadius: '10px',
+                              borderRadius: '8px',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center'
                             }}
                           >
-                            <Eye size={15} />
+                            <Eye size={13} />
                           </button>
                         </div>
                       </td>
