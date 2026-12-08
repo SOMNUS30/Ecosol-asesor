@@ -276,7 +276,7 @@ export default function PlansView({
     img.onerror = () => {
       if (!cancelled) setPlanError(true);
     };
-    img.src = '/planos/jardines-del-sol.svg';
+    img.src = '/planos/jardines-del-sol.svg?v=2';
     return () => {
       cancelled = true;
     };
@@ -1108,7 +1108,7 @@ export default function PlansView({
             </div>
 
             <a
-              href="/planos/jardines-del-sol.svg"
+              href="/planos/jardines-del-sol.svg?v=2"
               download="Plano_Jardines_del_Sol_ECOSOL.svg"
               className="btn btn-secondary btn-sm"
               style={{
@@ -1389,7 +1389,7 @@ export default function PlansView({
               />
             ) : (
               <img
-                src="/planos/jardines-del-sol.svg"
+                src="/planos/jardines-del-sol.svg?v=2"
                 alt="Plano Oficial Jardines del Sol - ECOSOL Inmobiliaria"
                 draggable={false}
                 style={{
@@ -1503,7 +1503,7 @@ export default function PlansView({
                 zIndex: 28
               }}
             >
-              No se pudo cargar /planos/jardines-del-sol.svg. Recarga la página.
+              No se pudo cargar /planos/jardines-del-sol.svg?v=2. Recarga la página.
             </div>
           )}
 
