@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Calendar, ChevronDown, X } from 'lucide-react';
 
 /**
@@ -70,20 +71,56 @@ export default function DateFilterPopover({
   align = 'right'
 }) {
   const [open, setOpen] = useState(false);
-  const containerRef = useRef(null);
+  const [coords, setCoords] = useState({ top: 0, left: 0 });
+  const buttonRef = useRef(null);
+  const popoverRef = useRef(null);
 
   const isActive = Boolean(value?.month || value?.from || value?.to);
 
+  const updatePosition = useCallback(() => {
+    const btn = buttonRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const popW = Math.min(288, window.innerWidth - 24);
+    const popH = 290;
+
+    let left = align === 'left' ? rect.left : rect.right - popW;
+    left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+
+    let top = rect.bottom + 6;
+    if (top + popH > window.innerHeight - 12 && rect.top - popH - 6 > 12) {
+      top = rect.top - popH - 6;
+    }
+
+    setCoords({ top, left, width: popW });
+  }, [align]);
+
   useEffect(() => {
     if (!open) return;
+    updatePosition();
+
     const onOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      const inBtn = buttonRef.current && buttonRef.current.contains(e.target);
+      const inPop = popoverRef.current && popoverRef.current.contains(e.target);
+      if (!inBtn && !inPop) {
         setOpen(false);
       }
     };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
-  }, [open]);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open, updatePosition]);
 
   const applyPreset = (preset) => {
     const now = new Date();
@@ -110,66 +147,21 @@ export default function DateFilterPopover({
     onChange({ month: '', from: '', to: '' });
   };
 
-  return (
-    <div ref={containerRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '7px',
-          padding: '7px 12px',
-          borderRadius: '14px',
-          border: `1px solid ${isActive ? '#0f172a' : 'var(--border-color)'}`,
-          background: isActive ? '#0f172a' : '#ffffff',
-          color: isActive ? '#ffffff' : 'var(--slate-700)',
-          fontSize: '0.8rem',
-          fontWeight: 700,
-          cursor: 'pointer',
-          whiteSpace: 'nowrap',
-          transition: 'all 0.12s ease'
-        }}
-        title={title}
-      >
-        <Calendar size={14} />
-        <span>{formatDateFilterLabel(value, placeholder)}</span>
-        {isActive ? (
-          <span
-            onClick={handleClear}
-            title="Quitar filtro de fecha"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '16px',
-              height: '16px',
-              borderRadius: '50%',
-              background: 'rgba(255,255,255,0.2)',
-              marginLeft: '2px'
-            }}
-          >
-            <X size={11} />
-          </span>
-        ) : (
-          <ChevronDown size={13} />
-        )}
-      </button>
-
-      {open && (
+  const popoverNode = open && typeof document !== 'undefined'
+    ? createPortal(
         <div
+          ref={popoverRef}
           style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            [align === 'left' ? 'left' : 'right']: 0,
-            width: '285px',
-            maxWidth: 'calc(100vw - 24px)',
+            position: 'fixed',
+            top: `${coords.top}px`,
+            left: `${coords.left}px`,
+            width: `${coords.width || 288}px`,
             background: '#ffffff',
             border: '1px solid var(--border-color)',
             borderRadius: '16px',
-            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+            boxShadow: '0 20px 48px rgba(15, 23, 42, 0.22)',
             padding: '14px',
-            zIndex: 80,
+            zIndex: 99999,
             display: 'flex',
             flexDirection: 'column',
             gap: '12px'
@@ -275,8 +267,62 @@ export default function DateFilterPopover({
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body
+      )
+    : null;
+
+  return (
+    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => {
+          if (!open) updatePosition();
+          setOpen((v) => !v);
+        }}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '7px',
+          padding: '7px 12px',
+          borderRadius: '14px',
+          border: `1px solid ${isActive ? '#0f172a' : 'var(--border-color)'}`,
+          background: isActive ? '#0f172a' : '#ffffff',
+          color: isActive ? '#ffffff' : 'var(--slate-700)',
+          fontSize: '0.8rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          whiteSpace: 'nowrap',
+          transition: 'all 0.12s ease'
+        }}
+        title={title}
+      >
+        <Calendar size={14} />
+        <span>{formatDateFilterLabel(value, placeholder)}</span>
+        {isActive ? (
+          <span
+            onClick={handleClear}
+            title="Quitar filtro de fecha"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '16px',
+              height: '16px',
+              borderRadius: '50%',
+              background: 'rgba(255,255,255,0.2)',
+              marginLeft: '2px'
+            }}
+          >
+            <X size={11} />
+          </span>
+        ) : (
+          <ChevronDown size={13} />
+        )}
+      </button>
+
+      {popoverNode}
     </div>
   );
 }
