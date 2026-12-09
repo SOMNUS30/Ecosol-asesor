@@ -24,6 +24,15 @@ import {
   getWhatsAppUrl,
   matchesContactSearch
 } from '../services/storage';
+import DateFilterPopover, { matchesDateFilter, formatDateFilterLabel } from './DateFilterPopover';
+
+const getOperationDate = (lead) => {
+  const targetStatus = lead.status;
+  const targetType = targetStatus === 'cerrado' ? 'cierre' : 'separacion';
+  const acts = Array.isArray(lead.activities) ? lead.activities : [];
+  const match = acts.find(a => a.type === targetType || a.newStatus === targetStatus);
+  return match?.date || lead.updatedAt || lead.createdAt;
+};
 
 export default function SalesView({
   leads = [],
@@ -41,6 +50,8 @@ export default function SalesView({
   const [projectFilter, setProjectFilter] = useState('all');
   const [advisorFilter, setAdvisorFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [dateFilter, setDateFilter] = useState({ month: '', from: '', to: '' });
+  const hasDateFilter = Boolean(dateFilter.month || dateFilter.from || dateFilter.to);
 
   // Active advisors for filtering
   const activeAdvisors = useMemo(() => {
@@ -57,9 +68,14 @@ export default function SalesView({
     });
   }, [leads, isAdmin, currentUser]);
 
+  // Operations scoped by selected date / month (powers KPIs and sub-tab counts)
+  const dateScopedOperations = useMemo(() => {
+    return baseOperations.filter(lead => matchesDateFilter(getOperationDate(lead), dateFilter));
+  }, [baseOperations, dateFilter]);
+
   // Filtered operations
   const filteredOperations = useMemo(() => {
-    return baseOperations.filter(lead => {
+    return dateScopedOperations.filter(lead => {
       // Type filter
       if (typeFilter !== 'all' && lead.status !== typeFilter) return false;
 
@@ -91,12 +107,12 @@ export default function SalesView({
 
       return true;
     });
-  }, [baseOperations, typeFilter, projectFilter, advisorFilter, searchTerm, isAdmin]);
+  }, [dateScopedOperations, typeFilter, projectFilter, advisorFilter, searchTerm, isAdmin]);
 
-  // Aggregated KPIs
+  // Aggregated KPIs (reflect selected month/date range dynamically)
   const metrics = useMemo(() => {
-    const ventas = baseOperations.filter(l => l.status === 'cerrado');
-    const separaciones = baseOperations.filter(l => l.status === 'separado');
+    const ventas = dateScopedOperations.filter(l => l.status === 'cerrado');
+    const separaciones = dateScopedOperations.filter(l => l.status === 'separado');
 
     const totalVentasMonto = ventas.reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
     const totalSeparacionesMonto = separaciones.reduce((sum, l) => sum + (Number(l.depositAmount) || 0), 0);
@@ -106,13 +122,13 @@ export default function SalesView({
     return {
       ventasCount: ventas.length,
       separacionesCount: separaciones.length,
-      totalCount: baseOperations.length,
+      totalCount: dateScopedOperations.length,
       totalVentasMonto,
       totalSeparacionesMonto,
       totalComprometido,
       totalComisiones
     };
-  }, [baseOperations]);
+  }, [dateScopedOperations]);
 
   // Render project badge
   const renderProjectBadge = (lead) => {
@@ -191,6 +207,7 @@ export default function SalesView({
               </span>
               <span style={{ fontSize: '0.72rem', color: 'var(--slate-500)', fontWeight: 600 }}>
                 {metrics.totalCount} {metrics.totalCount === 1 ? 'operación registrada' : 'operaciones registradas'}
+                {hasDateFilter ? ` • ${formatDateFilterLabel(dateFilter)}` : ''}
               </span>
             </div>
             <h1 style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
@@ -419,6 +436,14 @@ export default function SalesView({
               />
               <Search size={14} color="var(--slate-400)" style={{ position: 'absolute', left: '11px', top: '10px' }} />
             </div>
+
+            {/* Date / Month Calendar Filter */}
+            <DateFilterPopover
+              value={dateFilter}
+              onChange={setDateFilter}
+              placeholder="Mes / Fecha"
+              title="Filtrar por Fecha de Venta / Sep."
+            />
 
             {/* Project Filter */}
             <select
@@ -679,12 +704,12 @@ export default function SalesView({
                         </td>
                       )}
 
-                      {/* Fecha */}
+                      {/* Fecha de Venta / Separación */}
                       <td style={{ padding: '6px 10px', color: 'var(--slate-500)', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Clock size={11} color="var(--slate-400)" />
                           <span>
-                            {new Date(lead.updatedAt || lead.createdAt).toLocaleDateString('es-PE', {
+                            {new Date(getOperationDate(lead)).toLocaleDateString('es-PE', {
                               day: '2-digit',
                               month: 'short',
                               year: 'numeric'

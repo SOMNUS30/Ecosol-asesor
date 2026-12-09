@@ -19,6 +19,7 @@ import {
   Megaphone
 } from 'lucide-react';
 import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl, matchesContactSearch } from '../services/storage';
+import DateFilterPopover, { matchesDateFilter } from './DateFilterPopover';
 
 function AdminDashboard({ 
   currentTab,
@@ -37,6 +38,7 @@ function AdminDashboard({
   const [projectFilter, setProjectFilter] = useState('all');
   const [campaignFilter, setCampaignFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState({ month: '', from: '', to: '' });
 
   const activeAdvisors = users.filter(u => u.role === 'asesor' && u.active);
   const allCampaigns = Array.from(new Set(leads.map(l => l.campaign).filter(Boolean)));
@@ -72,8 +74,9 @@ function AdminDashboard({
     const matchesSource =
       sourceFilter === 'all' ||
       (sourceFilter === 'propio' ? Boolean(lead.isSelfGenerated) : !lead.isSelfGenerated);
+    const matchesDate = matchesDateFilter(lead.createdAt, dateFilter);
 
-    return matchesSearch && matchesStatus && matchesAdvisor && matchesProject && matchesCampaign && matchesSource;
+    return matchesSearch && matchesStatus && matchesAdvisor && matchesProject && matchesCampaign && matchesSource && matchesDate;
   });
 
   const renderSourceBadge = (lead) => {
@@ -403,6 +406,13 @@ function AdminDashboard({
               <option value="descartado">Descartados</option>
             </select>
 
+            <DateFilterPopover
+              value={dateFilter}
+              onChange={setDateFilter}
+              placeholder="Fecha creación"
+              title="Fecha de Creación del Lead"
+            />
+
             <select
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
@@ -444,13 +454,14 @@ function AdminDashboard({
                   <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Asesor</th>
                   <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Estado</th>
                   <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Precio / Sep.</th>
+                  <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Fecha</th>
                   <th style={{ padding: '8px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredLeads.length === 0 ? (
                   <tr>
-                    <td colSpan={9} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-400)' }}>
+                    <td colSpan={10} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-400)' }}>
                       No hay prospectos que coincidan con los criterios.
                     </td>
                   </tr>
@@ -581,6 +592,17 @@ function AdminDashboard({
                               Sep: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
                             </div>
                           )}
+                        </td>
+
+                        {/* Fecha creación */}
+                        <td style={{ padding: '6px 10px', color: 'var(--slate-500)', fontSize: '0.71rem', whiteSpace: 'nowrap' }}>
+                          {lead.createdAt
+                            ? new Date(lead.createdAt).toLocaleDateString('es-PE', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric'
+                              })
+                            : '-'}
                         </td>
 
                         {/* Actions */}

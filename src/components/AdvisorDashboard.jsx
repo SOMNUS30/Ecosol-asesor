@@ -16,6 +16,7 @@ import {
   Megaphone
 } from 'lucide-react';
 import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl, matchesContactSearch } from '../services/storage';
+import DateFilterPopover, { matchesDateFilter } from './DateFilterPopover';
 
 function AdvisorDashboard({ 
   currentTab,
@@ -31,6 +32,7 @@ function AdvisorDashboard({
   const [projectFilter, setProjectFilter] = useState('all');
   const [campaignFilter, setCampaignFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState({ month: '', from: '', to: '' });
 
   // Filter only leads assigned to this advisor
   const myLeads = leads.filter(l => l.advisorId === currentUser.id);
@@ -67,8 +69,9 @@ function AdvisorDashboard({
     const matchesSource =
       sourceFilter === 'all' ||
       (sourceFilter === 'propio' ? Boolean(l.isSelfGenerated) : !l.isSelfGenerated);
+    const matchesDate = matchesDateFilter(l.createdAt, dateFilter);
 
-    return matchesSearch && matchesStatus && matchesProject && matchesCampaign && matchesSource;
+    return matchesSearch && matchesStatus && matchesProject && matchesCampaign && matchesSource && matchesDate;
   });
 
   const renderSourceBadge = (lead) => {
@@ -498,6 +501,13 @@ function AdvisorDashboard({
             ))}
           </select>
 
+          <DateFilterPopover
+            value={dateFilter}
+            onChange={setDateFilter}
+            placeholder="Fecha creación"
+            title="Fecha de Creación del Lead"
+          />
+
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
@@ -556,6 +566,7 @@ function AdvisorDashboard({
                 <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Campaña</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Estado</th>
                 <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Precio / Sep.</th>
+                <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Fecha</th>
                 <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>Última Nota</th>
                 <th style={{ padding: '8px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>Acciones</th>
               </tr>
@@ -563,7 +574,7 @@ function AdvisorDashboard({
             <tbody>
               {filteredMyLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={9} style={{ padding: '36px 20px', textAlign: 'center' }}>
+                  <td colSpan={10} style={{ padding: '36px 20px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <AlertCircle size={28} color="var(--slate-300)" />
                       <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
@@ -678,6 +689,16 @@ function AdvisorDashboard({
                             Sep: S/ {(lead.depositAmount || 0).toLocaleString('es-PE')}
                           </div>
                         )}
+                      </td>
+
+                      <td style={{ padding: '6px 10px', color: 'var(--slate-500)', fontSize: '0.71rem', whiteSpace: 'nowrap' }}>
+                        {lead.createdAt
+                          ? new Date(lead.createdAt).toLocaleDateString('es-PE', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric'
+                            })
+                          : '-'}
                       </td>
 
                       <td style={{ padding: '6px 10px', maxWidth: '180px' }}>
