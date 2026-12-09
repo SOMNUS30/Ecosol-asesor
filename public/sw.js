@@ -1,7 +1,6 @@
 // ECOSOL CRM - Service Worker (PWA Desktop Installable)
-const CACHE_NAME = 'ecosol-crm-shell-v1';
+const CACHE_NAME = 'ecosol-crm-shell-v2';
 const APP_SHELL = [
-  '/',
   '/manifest.webmanifest',
   '/favicon.png',
   '/ecosol-logo.png',
@@ -27,7 +26,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first: siempre trae datos frescos de Render/Supabase, con respaldo de caché solo si falla la red
+// Network-first real sin caché HTTP para HTML/navegación: garantiza ver siempre la última versión desplegada en Render
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -35,6 +34,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Nunca interceptar llamadas a Supabase ni APIs externas
   if (url.origin !== self.location.origin) return;
+
+  const isHtmlNav =
+    request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html');
+
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(new Request(request, { cache: 'no-store' }))
+        .catch(() => caches.match('/'))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(request)
@@ -45,6 +57,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+      .catch(() => caches.match(request))
   );
 });
