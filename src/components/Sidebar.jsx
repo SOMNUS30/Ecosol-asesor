@@ -44,7 +44,7 @@ function Sidebar({
     : leads.filter(l => l.advisorId === currentUser?.id && l.status === 'nuevo').length;
 
   const userMessages = isAdmin 
-    ? messages 
+    ? messages.filter(m => m.advisorId === currentUser?.id || /El asesor .+ (agregó|registró)/i.test(m.text || ''))
     : messages.filter(m => m.advisorId === currentUser?.id);
   const unreadMessagesCount = userMessages.filter(m => !m.read).length;
 

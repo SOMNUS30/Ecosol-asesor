@@ -15,25 +15,32 @@ import { formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
 function MessagesInbox({ 
   messages, 
   users = [],
+  leads = [],
   onMarkAsRead, 
   onMarkAllAsRead, 
   onDeleteMessage, 
   onSelectLeadById, 
   currentUser 
 }) {
-  const [filter, setFilter] = useState('all'); // 'all' | 'unread'
   const isAdmin = currentUser?.role === 'admin';
+  const [filter, setFilter] = useState(isAdmin ? 'mine' : 'all'); // 'mine' | 'unread' | 'all'
 
-  const userMessages = isAdmin 
-    ? messages 
+  const isAdvisorLeadAlert = (msg) =>
+    (isAdmin && msg.advisorId === currentUser?.id) ||
+    /El asesor .+ (agregó|registró)/i.test(msg.text || '');
+
+  const myAdminMessages = isAdmin
+    ? messages.filter(isAdvisorLeadAlert)
     : messages.filter(m => m.advisorId === currentUser?.id);
 
-  const unreadCount = userMessages.filter(m => !m.read).length;
+  const userMessages = isAdmin ? messages : myAdminMessages;
+  const unreadCount = myAdminMessages.filter(m => !m.read).length;
 
-  const filteredMessages = userMessages.filter(m => {
-    if (filter === 'unread') return !m.read;
-    return true;
-  });
+  const filteredMessages = (() => {
+    if (filter === 'mine') return myAdminMessages;
+    if (filter === 'unread') return myAdminMessages.filter(m => !m.read);
+    return userMessages;
+  })();
 
   // Formatea el texto según quién lo lee (para que al Admin nunca le diga "Has registrado" ni "Se te asignó")
   const formatMessageText = (msg, advisorName) => {
@@ -97,6 +104,36 @@ function MessagesInbox({
             padding: '4px',
             boxShadow: 'var(--shadow-xs)' 
           }}>
+            {isAdmin && (
+              <button
+                onClick={() => setFilter('mine')}
+                className="btn btn-sm"
+                style={{
+                  borderRadius: '12px',
+                  background: filter === 'mine' ? '#1d4ed8' : 'transparent',
+                  color: filter === 'mine' ? '#ffffff' : 'var(--slate-500)',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  padding: '6px 14px'
+                }}
+              >
+                Leads de Asesores ({myAdminMessages.length})
+              </button>
+            )}
+            <button
+              onClick={() => setFilter('unread')}
+              className="btn btn-sm"
+              style={{
+                borderRadius: '12px',
+                background: filter === 'unread' ? '#0f172a' : 'transparent',
+                color: filter === 'unread' ? '#ffffff' : 'var(--slate-500)',
+                fontWeight: 700,
+                fontSize: '0.8rem',
+                padding: '6px 14px'
+              }}
+            >
+              Sin leer ({unreadCount})
+            </button>
             <button
               onClick={() => setFilter('all')}
               className="btn btn-sm"
@@ -110,28 +147,13 @@ function MessagesInbox({
                 padding: '6px 14px'
               }}
             >
-              Todos ({userMessages.length})
-            </button>
-            <button
-              onClick={() => setFilter('unread')}
-              className="btn btn-sm"
-              style={{
-                borderRadius: '12px',
-                background: filter === 'unread' ? '#f1f5f9' : 'transparent',
-                boxShadow: filter === 'unread' ? '0 1px 3px rgba(15, 23, 42, 0.06)' : 'none',
-                color: filter === 'unread' ? 'var(--primary)' : 'var(--slate-500)',
-                fontWeight: 700,
-                fontSize: '0.8rem',
-                padding: '6px 14px'
-              }}
-            >
-              Sin leer ({unreadCount})
+              {isAdmin ? `Historial (${userMessages.length})` : `Todos (${userMessages.length})`}
             </button>
           </div>
 
           {unreadCount > 0 && (
             <button
-              onClick={() => onMarkAllAsRead(currentUser.role === 'admin' ? null : currentUser.id)}
+              onClick={() => onMarkAllAsRead(currentUser.id)}
               className="btn btn-secondary btn-sm"
               style={{ fontSize: '0.8rem', borderRadius: '14px', padding: '8px 14px' }}
             >
@@ -163,7 +185,12 @@ function MessagesInbox({
             const greetingName = msg.leadName && msg.leadName !== 'SIN NOMBRE' ? `Hola ${msg.leadName}` : 'Hola';
             const wspUrl = getWhatsAppUrl(msg.phone, `${greetingName}, te saluda ${currentUser.name} de Ecosol.`);
             const advisorObj = users.find(u => u.id === msg.advisorId);
-            const advisorName = advisorObj?.name || 'Asesor';
+            const linkedLead = leads.find(l => l.id === msg.leadId);
+            const isFromAdvisor = isAdvisorLeadAlert(msg);
+            const parsedAdvisorFromText = (msg.text || '').match(/El asesor\s+(.+?)\s+(?:agregó|registró)/i)?.[1];
+            const advisorName = isFromAdvisor
+              ? (linkedLead?.advisorName || parsedAdvisorFromText || 'Asesor')
+              : (advisorObj?.name || linkedLead?.advisorName || 'Asesor');
             const displayText = formatMessageText(msg, advisorName);
 
             return (
@@ -200,6 +227,21 @@ function MessagesInbox({
                       }}>
                         {contactDisplay}
                       </span>
+                      {isAdmin && isFromAdvisor && (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          background: '#1d4ed8',
+                          color: '#ffffff',
+                          padding: '2px 9px',
+                          borderRadius: '9999px',
+                          fontSize: '0.68rem',
+                          fontWeight: 800
+                        }}>
+                          Lead Propio
+                        </span>
+                      )}
                       {isAdmin && (
                         <span style={{
                           display: 'inline-flex',

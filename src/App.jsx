@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import LoginView from './components/LoginView';
@@ -90,6 +90,9 @@ export default function App() {
   const [checklistLead, setChecklistLead] = useState(null);
   const [preselectedQuoteLot, setPreselectedQuoteLot] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+  const toastTimeoutRef = useRef(null);
+  const currentUserRef = useRef(currentUser);
+  currentUserRef.current = currentUser;
 
   const handleQuoteLotFromPlan = useCallback((lot) => {
     setPreselectedQuoteLot(lot);
@@ -97,11 +100,12 @@ export default function App() {
     setIsMobileMenuOpen(false);
   }, []);
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, durationMs = 3500) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    toastTimeoutRef.current = setTimeout(() => {
       setToastMessage('');
-    }, 3200);
+    }, durationMs);
   }, []);
 
   // Sincroniza y valida la sesión activa cuando cambia la lista de usuarios en Supabase
@@ -249,12 +253,19 @@ export default function App() {
       },
       onMessageDelta: ({ event, id, message }) => {
         if (!isMounted) return;
+        let isFreshIncomingForMe = false;
         setMessages(prev => {
           let next;
           if (event === 'DELETE') {
             next = prev.filter(m => m.id !== id);
           } else if (message) {
             const exists = prev.some(m => m.id === message.id);
+            if (!exists && event === 'INSERT') {
+              const activeUser = currentUserRef.current;
+              if (activeUser && message.advisorId === activeUser.id && !message.read) {
+                isFreshIncomingForMe = true;
+              }
+            }
             next = exists
               ? prev.map(m => (m.id === message.id ? message : m))
               : [message, ...prev];
@@ -264,6 +275,10 @@ export default function App() {
           localStorage.setItem('ecosol_messages', JSON.stringify(next));
           return next;
         });
+
+        if (isFreshIncomingForMe && message?.text) {
+          showToast(message.text, 6500);
+        }
       },
       onUsers: (updatedUsers) => {
         if (!isMounted) return;
@@ -817,7 +832,9 @@ export default function App() {
     ? leads.length
     : leads.filter(l => l.advisorId === currentUser.id).length;
 
-  const userMessages = isAdmin ? messages : messages.filter(m => m.advisorId === currentUser.id);
+  const userMessages = isAdmin
+    ? messages.filter(m => m.advisorId === currentUser.id || /El asesor .+ (agregó|registró)/i.test(m.text || ''))
+    : messages.filter(m => m.advisorId === currentUser.id);
   const unreadMessagesCount = userMessages.filter(m => !m.read).length;
 
   return (
@@ -914,6 +931,7 @@ export default function App() {
             <MessagesInbox
               messages={messages}
               users={users}
+              leads={leads}
               onMarkAsRead={handleMarkMessageAsRead}
               onMarkAllAsRead={handleMarkAllMessagesAsRead}
               onDeleteMessage={handleDeleteMessage}
