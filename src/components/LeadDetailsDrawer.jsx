@@ -215,27 +215,27 @@ export default function LeadDetailsDrawer({
                 <span style={{
                   fontSize: '0.72rem',
                   fontWeight: 700,
-                  background: '#047857',
+                  background: '#1d4ed8',
                   color: '#ffffff',
                   padding: '4px 10px',
                   borderRadius: '9999px',
                   whiteSpace: 'nowrap',
                   lineHeight: 1.2
                 }}>
-                  Prospección Propia
+                  Propio
                 </span>
               ) : (
                 <span style={{
                   fontSize: '0.72rem',
                   fontWeight: 700,
-                  background: '#1e3a8a',
+                  background: '#334155',
                   color: '#ffffff',
                   padding: '4px 10px',
                   borderRadius: '9999px',
                   whiteSpace: 'nowrap',
                   lineHeight: 1.2
                 }}>
-                  Asignado por Admin
+                  Derivado
                 </span>
               )}
             </div>

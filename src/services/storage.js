@@ -599,13 +599,31 @@ export const storage = {
     leads.unshift(newLead);
     localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
 
-    // Automatically create a notification message for the assigned advisor
-    if (newLead.advisorId) {
-      const campaignInfo = newLead.campaign 
-        ? ` a través de la campaña "${newLead.campaign}" (Canal: ${newLead.origin})`
-        : ` (Canal: ${newLead.origin})`;
-      const projInfo = newLead.project ? ` para el proyecto "${newLead.project}"` : ` para "${newLead.interest}"`;
+    // Automatically create notification: if advisor created lead -> notify active admins; if admin assigned -> notify advisor
+    const campaignInfo = newLead.campaign 
+      ? ` a través de la campaña "${newLead.campaign}" (Canal: ${newLead.origin})`
+      : ` (Canal: ${newLead.origin})`;
+    const projInfo = newLead.project ? ` para el proyecto "${newLead.project}"` : (newLead.interest ? ` para "${newLead.interest}"` : '');
 
+    if (isSelfGenerated) {
+      const admins = users.filter(u => u.role === 'admin' && u.active !== false);
+      const targetAdmins = admins.length > 0 ? admins : [{ id: 'usr-1' }];
+      targetAdmins.forEach(admin => {
+        storage.addMessage({
+          advisorId: admin.id,
+          leadId: newLead.id,
+          leadName: newLead.clientName,
+          phone: cleanPhone,
+          project: newLead.project,
+          campaign: newLead.campaign,
+          interest: newLead.interest,
+          origin: newLead.origin,
+          text: `El asesor ${newLead.advisorName} agregó un nuevo lead: ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
+          date: now,
+          read: false
+        });
+      });
+    } else if (newLead.advisorId) {
       storage.addMessage({
         advisorId: newLead.advisorId,
         leadId: newLead.id,
@@ -615,9 +633,7 @@ export const storage = {
         campaign: newLead.campaign,
         interest: newLead.interest,
         origin: newLead.origin,
-        text: isSelfGenerated
-          ? `El asesor ${newLead.advisorName} registró un nuevo prospecto propio: ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
-          : `Se asignó a ${newLead.advisorName} el prospecto ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
+        text: `Se asignó a ${newLead.advisorName} el prospecto ${newLead.clientName} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
         date: now,
         read: false
       });

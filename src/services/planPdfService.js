@@ -36,6 +36,7 @@ const FILTER_TAGS = {
   TODOS: 'Completo',
   DISPONIBLE: 'Disponibles',
   RESERVADO: 'Reservados',
+  BLOQUEADO: 'Bloqueados',
   VENDIDO: 'Vendidos'
 };
 
@@ -53,6 +54,7 @@ export async function exportPlanToPdf({
   statusColors = {
     DISPONIBLE: '#10b981',
     RESERVADO: '#eab308',
+    BLOQUEADO: '#7e22ce',
     VENDIDO: '#ef4444'
   },
   fillOpacity = 0.45

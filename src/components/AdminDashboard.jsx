@@ -36,6 +36,7 @@ function AdminDashboard({
   const [advisorFilter, setAdvisorFilter] = useState('all');
   const [projectFilter, setProjectFilter] = useState('all');
   const [campaignFilter, setCampaignFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
 
   const activeAdvisors = users.filter(u => u.role === 'asesor' && u.active);
   const allCampaigns = Array.from(new Set(leads.map(l => l.campaign).filter(Boolean)));
@@ -65,9 +66,36 @@ function AdminDashboard({
       (lead.project && lead.project.toUpperCase().includes(projectFilter.toUpperCase())) ||
       (lead.interest && lead.interest.toUpperCase().includes(projectFilter.toUpperCase()));
     const matchesCampaign = campaignFilter === 'all' || lead.campaign === campaignFilter;
+    const matchesSource =
+      sourceFilter === 'all' ||
+      (sourceFilter === 'propio' ? Boolean(lead.isSelfGenerated) : !lead.isSelfGenerated);
 
-    return matchesSearch && matchesStatus && matchesAdvisor && matchesProject && matchesCampaign;
+    return matchesSearch && matchesStatus && matchesAdvisor && matchesProject && matchesCampaign && matchesSource;
   });
+
+  const renderSourceBadge = (lead) => {
+    const isPropio = Boolean(lead.isSelfGenerated);
+    return (
+      <span
+        style={{
+          fontSize: '0.64rem',
+          fontWeight: 800,
+          background: isPropio ? '#1d4ed8' : '#334155',
+          color: '#ffffff',
+          padding: '2px 8px',
+          borderRadius: '9999px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          whiteSpace: 'nowrap',
+          lineHeight: 1.2
+        }}
+        title={isPropio ? 'Creado por el asesor' : 'Derivado / asignado por administración'}
+      >
+        {isPropio ? 'Propio' : 'Derivado'}
+      </span>
+    );
+  };
 
   const renderCampaignBadge = (lead) => {
     if (!lead.campaign) return null;
@@ -373,6 +401,17 @@ function AdminDashboard({
             </select>
 
             <select
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value)}
+              className="form-select"
+              style={{ width: 'auto', padding: '8px 14px', fontSize: '0.82rem', borderRadius: '16px', fontWeight: 600 }}
+            >
+              <option value="all">Todos (Derivado / Propio)</option>
+              <option value="derivado">Derivado (Admin)</option>
+              <option value="propio">Propio (Asesor)</option>
+            </select>
+
+            <select
               value={advisorFilter}
               onChange={(e) => setAdvisorFilter(e.target.value)}
               className="form-select"
@@ -395,6 +434,7 @@ function AdminDashboard({
               <thead>
                 <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.67rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                   <th style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>Cliente</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>Tipo</th>
                   <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>WhatsApp</th>
                   <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Proyecto</th>
                   <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Campaña</th>
@@ -407,7 +447,7 @@ function AdminDashboard({
               <tbody>
                 {filteredLeads.length === 0 ? (
                   <tr>
-                    <td colSpan={8} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-400)' }}>
+                    <td colSpan={9} style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-400)' }}>
                       No hay prospectos que coincidan con los criterios.
                     </td>
                   </tr>
@@ -433,6 +473,11 @@ function AdminDashboard({
                           <div style={{ fontSize: '0.66rem', color: 'var(--slate-500)', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '1px' }}>
                             {lead.origin}
                           </div>
+                        </td>
+
+                        {/* Tipo: Derivado vs Propio */}
+                        <td style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          {renderSourceBadge(lead)}
                         </td>
 
                         {/* WhatsApp / Phone */}
@@ -695,6 +740,7 @@ function AdminDashboard({
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                    {renderSourceBadge(lead)}
                     {renderProjectBadge(lead)}
                     {renderCampaignBadge(lead)}
                   </div>

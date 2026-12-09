@@ -455,13 +455,43 @@ export const supabaseService = {
       console.error('Error al guardar actividades iniciales en Supabase:', actError);
     }
 
-    // Notificación al asesor asignado
-    if (leadPayload.advisor_id) {
-      const campaignInfo = leadPayload.campaign
-        ? ` a través de la campaña "${leadPayload.campaign}" (Canal: ${leadPayload.origin})`
-        : ` (Canal: ${leadPayload.origin})`;
-      const projInfo = leadPayload.project ? ` para el proyecto "${leadPayload.project}"` : ` para "${leadPayload.interest}"`;
+    // Notificación: si el asesor agregó el lead -> notificar a los administradores; si lo asignó el admin -> notificar al asesor
+    const campaignInfo = leadPayload.campaign
+      ? ` a través de la campaña "${leadPayload.campaign}" (Canal: ${leadPayload.origin})`
+      : ` (Canal: ${leadPayload.origin})`;
+    const projInfo = leadPayload.project ? ` para el proyecto "${leadPayload.project}"` : (leadPayload.interest ? ` para "${leadPayload.interest}"` : '');
 
+    if (isSelfGenerated) {
+      const { data: adminRows } = await supabase
+        .from('users')
+        .select('id')
+        .eq('role', 'admin')
+        .neq('active', false);
+
+      const adminIds = Array.isArray(adminRows) && adminRows.length > 0
+        ? adminRows.map(a => a.id)
+        : ['usr-1'];
+
+      const adminNotifications = adminIds.map((adminId, idx) => ({
+        id: `msg-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        advisor_id: adminId,
+        lead_id: leadId,
+        lead_name: leadPayload.client_name,
+        phone: cleanPhone,
+        project: leadPayload.project,
+        campaign: leadPayload.campaign,
+        interest: leadPayload.interest,
+        origin: leadPayload.origin,
+        text: `El asesor ${leadPayload.advisor_name} agregó un nuevo lead: ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
+        read: false,
+        created_at: now
+      }));
+
+      const { error: msgError } = await supabase.from('messages').insert(adminNotifications);
+      if (msgError) {
+        console.error('Error al guardar notificación para admin en Supabase:', msgError);
+      }
+    } else if (leadPayload.advisor_id) {
       const { error: msgError } = await supabase.from('messages').insert({
         id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         advisor_id: leadPayload.advisor_id,
@@ -472,9 +502,7 @@ export const supabaseService = {
         campaign: leadPayload.campaign,
         interest: leadPayload.interest,
         origin: leadPayload.origin,
-        text: isSelfGenerated
-          ? `El asesor ${leadPayload.advisor_name} registró un nuevo prospecto propio: ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`
-          : `Se asignó a ${leadPayload.advisor_name} el prospecto ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
+        text: `Se asignó a ${leadPayload.advisor_name} el prospecto ${leadPayload.client_name} (${formatWhatsAppDisplay(cleanPhone)})${projInfo}${campaignInfo}.`,
         read: false,
         created_at: now
       });

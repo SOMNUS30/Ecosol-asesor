@@ -256,6 +256,10 @@ export default function LeadActivityModal({
         alert(`Por favor usa los buscadores para seleccionar un lote válido de ${selectedProject === 'JARDINES DEL SOL' ? 'Jardines del Sol' : 'Lotezaso'}.`);
         return;
       }
+      if (String(selectedLot.estado || '').toUpperCase() === 'BLOQUEADO') {
+        alert('Este lote está BLOQUEADO por Administración y no puede ser separado.');
+        return;
+      }
       if (!soldPrice || Number(soldPrice) <= 0) {
         alert('Por favor ingresa un Precio de Venta válido en Soles (S/.).');
         return;
@@ -269,6 +273,10 @@ export default function LeadActivityModal({
     if (isEnteringCierre) {
       if (!selectedLot) {
         alert(`Por favor usa los buscadores para seleccionar un lote válido de ${selectedProject === 'JARDINES DEL SOL' ? 'Jardines del Sol' : 'Lotezaso'}.`);
+        return;
+      }
+      if (String(selectedLot.estado || '').toUpperCase() === 'BLOQUEADO') {
+        alert('Este lote está BLOQUEADO por Administración y no puede ser vendido hasta ser desbloqueado.');
         return;
       }
       if (!soldPrice || Number(soldPrice) <= 0) {
@@ -779,6 +787,10 @@ export default function LeadActivityModal({
                         <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#ffffff', background: '#dc2626', padding: '3px 8px', borderRadius: '6px' }}>
                           Figura Vendido
                         </span>
+                      ) : String(selectedLot.estado).toUpperCase() === 'BLOQUEADO' ? (
+                        <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#ffffff', background: '#7e22ce', padding: '3px 8px', borderRadius: '6px' }}>
+                          Bloqueado
+                        </span>
                       ) : (
                         <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#ffffff', background: '#047857', padding: '3px 8px', borderRadius: '6px' }}>
                           ✓ Disponible
@@ -794,6 +806,12 @@ export default function LeadActivityModal({
                       <div style={{ fontSize: '0.74rem', color: '#dc2626', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
                         <AlertTriangle size={14} />
                         <span>Advertencia: Este lote figura como vendido en el inventario.</span>
+                      </div>
+                    )}
+                    {String(selectedLot.estado).toUpperCase() === 'BLOQUEADO' && (
+                      <div style={{ fontSize: '0.74rem', color: '#7e22ce', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
+                        <AlertTriangle size={14} />
+                        <span>Este lote está bloqueado por Administración. No se puede separar ni vender hasta desbloquearlo.</span>
                       </div>
                     )}
 
@@ -914,36 +932,43 @@ export default function LeadActivityModal({
                           Lotes coincidentes ({matchedLots.length}) — Haz clic para seleccionar:
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                          {matchedLots.slice(0, 18).map(lot => (
-                            <button
-                              key={lot.id || `${lot.mz}-${lot.lote}`}
-                              type="button"
-                              onClick={() => handlePickLotFromList(lot)}
-                              style={{
-                                border: '1.5px solid #cbd5e1',
-                                background: '#ffffff',
-                                borderRadius: '8px',
-                                padding: '4px 8px',
-                                fontSize: '0.76rem',
-                                fontWeight: 800,
-                                color: '#334155',
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease'
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.borderColor = '#0f766e';
-                                e.currentTarget.style.background = '#0f766e';
-                                e.currentTarget.style.color = '#ffffff';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.borderColor = '#cbd5e1';
-                                e.currentTarget.style.background = '#ffffff';
-                                e.currentTarget.style.color = '#334155';
-                              }}
-                            >
-                              Mz {lot.mz} - Lote {lot.lote} ({lot.metraje}m²)
-                            </button>
-                          ))}
+                          {matchedLots.slice(0, 18).map(lot => {
+                            const isBlocked = String(lot.estado || '').toUpperCase() === 'BLOQUEADO';
+                            return (
+                              <button
+                                key={lot.id || `${lot.mz}-${lot.lote}`}
+                                type="button"
+                                onClick={() => handlePickLotFromList(lot)}
+                                style={{
+                                  border: `1.5px solid ${isBlocked ? '#7e22ce' : '#cbd5e1'}`,
+                                  background: isBlocked ? '#7e22ce' : '#ffffff',
+                                  borderRadius: '8px',
+                                  padding: '4px 8px',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 800,
+                                  color: isBlocked ? '#ffffff' : '#334155',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease'
+                                }}
+                                onMouseEnter={(e) => {
+                                  if (!isBlocked) {
+                                    e.currentTarget.style.borderColor = '#0f766e';
+                                    e.currentTarget.style.background = '#0f766e';
+                                    e.currentTarget.style.color = '#ffffff';
+                                  }
+                                }}
+                                onMouseLeave={(e) => {
+                                  if (!isBlocked) {
+                                    e.currentTarget.style.borderColor = '#cbd5e1';
+                                    e.currentTarget.style.background = '#ffffff';
+                                    e.currentTarget.style.color = '#334155';
+                                  }
+                                }}
+                              >
+                                Mz {lot.mz} - Lote {lot.lote} ({lot.metraje}m²){isBlocked ? ' • BLOQUEADO' : ''}
+                              </button>
+                            );
+                          })}
                           {matchedLots.length > 18 && (
                             <span style={{ fontSize: '0.72rem', color: '#64748b', alignSelf: 'center', fontWeight: 700 }}>
                               +{matchedLots.length - 18} más...

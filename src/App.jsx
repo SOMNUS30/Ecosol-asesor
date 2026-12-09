@@ -373,6 +373,55 @@ export default function App() {
     showToast(`Inventario de ${isLotezaso ? 'Lotezaso' : 'Jardines del Sol'} actualizado (${newLots.length} lotes)`);
   };
 
+  // Admin: Bloquear / Desbloquear un lote específico (estado 'BLOQUEADO' <-> 'DISPONIBLE')
+  const handleToggleLotBlocked = async (projectKey, targetLot, shouldBlock) => {
+    if (currentUser?.role !== 'admin' || !targetLot) return;
+    const isLotezaso = projectKey === 'LOTEZASO';
+    const currentList = isLotezaso ? lotezasoLots : jardinesLots;
+    const normMz = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+    const targetMz = normMz(targetLot.mz);
+    const targetLoteNum = String(targetLot.lote).trim();
+    const nextEstado = shouldBlock ? 'BLOQUEADO' : 'DISPONIBLE';
+
+    let changed = false;
+    const updatedLots = currentList.map((lot) => {
+      const matches =
+        (targetLot.id && lot.id === targetLot.id) ||
+        (normMz(lot.mz) === targetMz && String(lot.lote).trim() === targetLoteNum);
+      if (matches) {
+        changed = true;
+        return { ...lot, estado: nextEstado };
+      }
+      return lot;
+    });
+
+    if (!changed) return;
+
+    const now = new Date().toISOString();
+    if (isLotezaso) {
+      setLotezasoLots(updatedLots);
+      localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(updatedLots));
+    } else {
+      setJardinesLots(updatedLots);
+      localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(updatedLots));
+    }
+
+    setInventoryMeta(prev => ({
+      ...prev,
+      [projectKey]: { updatedAt: now, updatedBy: currentUser?.name || 'Administrador' }
+    }));
+
+    if (CLOUD_ENABLED) {
+      await supabaseService.saveLotInventory(projectKey, updatedLots, currentUser?.name || 'Administrador');
+    }
+
+    showToast(
+      shouldBlock
+        ? `Lote Mz ${targetLot.mz} - Lote ${targetLot.lote} bloqueado`
+        : `Lote Mz ${targetLot.mz} - Lote ${targetLot.lote} desbloqueado (Disponible)`
+    );
+  };
+
   // Company Settings Handlers
   const handleSaveCompanyInfo = (newInfo) => {
     const updated = storage.saveCompanySettings(newInfo);
@@ -921,6 +970,7 @@ export default function App() {
               lotezasoLots={effectiveLotezasoLots}
               inventoryMeta={inventoryMeta}
               onUpdateLotInventory={handleUpdateLotInventory}
+              onToggleLotBlocked={isAdmin ? handleToggleLotBlocked : undefined}
               preselectedLot={preselectedQuoteLot}
               onClearPreselectedLot={() => setPreselectedQuoteLot(null)}
             />
@@ -934,6 +984,7 @@ export default function App() {
               currentUser={currentUser}
               onQuoteLot={handleQuoteLotFromPlan}
               onSelectLead={(lead) => setSelectedLead(lead)}
+              onToggleLotBlocked={isAdmin ? handleToggleLotBlocked : undefined}
             />
           )}
 

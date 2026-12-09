@@ -26,7 +26,9 @@ import {
   Download,
   Upload,
   FileSpreadsheet,
-  AlertCircle
+  AlertCircle,
+  Ban,
+  Unlock
 } from 'lucide-react';
 import { JARDINES_DEL_SOL_LOTS } from '../data/jardinesDelSolLots';
 import { LOTEZASO_LOTS } from '../data/lotezasoLots';
@@ -38,6 +40,7 @@ export default function QuoteView({
   lotezasoLots = LOTEZASO_LOTS,
   inventoryMeta = {},
   onUpdateLotInventory,
+  onToggleLotBlocked,
   preselectedLot = null,
   onClearPreselectedLot
 }) {
@@ -207,8 +210,11 @@ export default function QuoteView({
   const minPrice = totalLots > 0 ? Math.min(...jardinesData.map(l => l.precio)) : 0;
   const maxPrice = totalLots > 0 ? Math.max(...jardinesData.map(l => l.precio)) : 0;
 
-  // Auto-select first available lot if none selected
-  const currentActiveLot = selectedLot || jardinesData.find(l => l.estado === 'DISPONIBLE') || jardinesData[0];
+  // Auto-select first available lot if none selected (always synced with live inventory state)
+  const liveSelectedLot = selectedLot
+    ? (jardinesData.find(l => l.id === selectedLot.id) || selectedLot)
+    : null;
+  const currentActiveLot = liveSelectedLot || jardinesData.find(l => l.estado === 'DISPONIBLE') || jardinesData[0];
 
   // Calculation for Jardines del Sol active lot
   const basePrice = currentActiveLot ? currentActiveLot.precio : 0;
@@ -874,11 +880,45 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                     fontWeight: 800,
                     padding: '2px 8px',
                     borderRadius: '9999px',
-                    background: currentActiveLot.estado === 'DISPONIBLE' ? '#047857' : '#475569',
+                    background: currentActiveLot.estado === 'DISPONIBLE'
+                      ? '#047857'
+                      : currentActiveLot.estado === 'BLOQUEADO'
+                        ? '#7e22ce'
+                        : '#475569',
                     color: '#ffffff'
                   }}>
                     {currentActiveLot.estado}
                   </span>
+                  {isAdmin && onToggleLotBlocked && currentActiveLot.estado !== 'VENDIDO' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onToggleLotBlocked(
+                          'JARDINES DEL SOL',
+                          currentActiveLot,
+                          currentActiveLot.estado !== 'BLOQUEADO'
+                        )
+                      }
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 9px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        background: currentActiveLot.estado === 'BLOQUEADO' ? '#0f172a' : '#7e22ce',
+                        color: '#ffffff',
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                      title={currentActiveLot.estado === 'BLOQUEADO' ? 'Desbloquear lote' : 'Bloquear lote'}
+                    >
+                      {currentActiveLot.estado === 'BLOQUEADO' ? <Unlock size={11} /> : <Ban size={11} />}
+                      <span>{currentActiveLot.estado === 'BLOQUEADO' ? 'Desbloquear' : 'Bloquear'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1364,6 +1404,7 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                 >
                   <option value="all">Estado: Todos</option>
                   <option value="DISPONIBLE">Disponibles</option>
+                  <option value="BLOQUEADO">Bloqueados</option>
                   <option value="VENDIDO">Vendidos</option>
                 </select>
               </div>
@@ -1489,7 +1530,11 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                             <span style={{
                               fontSize: '0.68rem',
                               fontWeight: 800,
-                              background: isDisponible ? '#047857' : '#475569',
+                              background: isDisponible
+                                ? '#047857'
+                                : lot.estado === 'BLOQUEADO'
+                                  ? '#7e22ce'
+                                  : '#475569',
                               color: '#ffffff',
                               padding: '3px 10px',
                               borderRadius: '9999px',
@@ -1503,30 +1548,63 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                             </span>
                           </td>
 
-                          {/* Acción: Cotizar este lote */}
-                          <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                            <button
-                              onClick={() => {
-                                setSelectedLot(lot);
-                                window.scrollTo({ top: 120, behavior: 'smooth' });
-                              }}
-                              className="btn btn-secondary btn-sm"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px',
-                                padding: '5px 10px',
-                                fontSize: '0.76rem',
-                                fontWeight: 700,
-                                borderRadius: '8px',
-                                background: isSelected ? '#0284c7' : '#ffffff',
-                                color: isSelected ? '#ffffff' : 'var(--slate-700)',
-                                borderColor: isSelected ? '#0284c7' : 'var(--border-color)'
-                              }}
-                            >
-                              <Calculator size={13} />
-                              <span>{isSelected ? 'Cotizando' : 'Cotizar'}</span>
-                            </button>
+                          {/* Acción: Cotizar / Bloquear (Admin) */}
+                          <td style={{ padding: '12px 16px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <button
+                                onClick={() => {
+                                  setSelectedLot(lot);
+                                  window.scrollTo({ top: 120, behavior: 'smooth' });
+                                }}
+                                className="btn btn-secondary btn-sm"
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  padding: '5px 10px',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  borderRadius: '8px',
+                                  background: isSelected ? '#0284c7' : '#ffffff',
+                                  color: isSelected ? '#ffffff' : 'var(--slate-700)',
+                                  borderColor: isSelected ? '#0284c7' : 'var(--border-color)'
+                                }}
+                              >
+                                <Calculator size={13} />
+                                <span>{isSelected ? 'Cotizando' : 'Cotizar'}</span>
+                              </button>
+
+                              {isAdmin && onToggleLotBlocked && lot.estado !== 'VENDIDO' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onToggleLotBlocked(
+                                      'JARDINES DEL SOL',
+                                      lot,
+                                      lot.estado !== 'BLOQUEADO'
+                                    )
+                                  }
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    padding: '5px 9px',
+                                    fontSize: '0.74rem',
+                                    fontWeight: 700,
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    background: lot.estado === 'BLOQUEADO' ? '#0f172a' : '#7e22ce',
+                                    color: '#ffffff',
+                                    cursor: 'pointer',
+                                    whiteSpace: 'nowrap'
+                                  }}
+                                  title={lot.estado === 'BLOQUEADO' ? 'Desbloquear lote' : 'Bloquear lote'}
+                                >
+                                  {lot.estado === 'BLOQUEADO' ? <Unlock size={12} /> : <Ban size={12} />}
+                                  <span>{lot.estado === 'BLOQUEADO' ? 'Desbloquear' : 'Bloquear'}</span>
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -2284,7 +2362,11 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                             <span style={{
                               fontSize: '0.68rem',
                               fontWeight: 800,
-                              background: '#047857',
+                              background: lot.estado === 'BLOQUEADO'
+                                ? '#7e22ce'
+                                : lot.estado === 'VENDIDO'
+                                  ? '#475569'
+                                  : '#047857',
                               color: '#ffffff',
                               padding: '3px 10px',
                               borderRadius: '9999px',
@@ -2298,27 +2380,60 @@ ${calculatedDiscountAmount > 0 ? `🏷️ *Descuento Especial:* -S/ ${calculated
                             </span>
                           </td>
 
-                          {/* Acción: Cotizar este lote */}
-                          <td style={{ padding: '12px 16px', textAlign: 'center' }}>
-                            <button
-                              onClick={() => handleSelectLotezasoLot(lot)}
-                              className="btn btn-secondary btn-sm"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px',
-                                padding: '5px 10px',
-                                fontSize: '0.76rem',
-                                fontWeight: 700,
-                                borderRadius: '8px',
-                                background: isSelected ? '#ea580c' : '#ffffff',
-                                color: isSelected ? '#ffffff' : 'var(--slate-700)',
-                                borderColor: isSelected ? '#ea580c' : 'var(--border-color)'
-                              }}
-                            >
-                              <Calculator size={13} />
-                              <span>{isSelected ? 'Cotizando' : 'Cotizar'}</span>
-                            </button>
+                          {/* Acción: Cotizar / Bloquear (Admin) */}
+                          <td style={{ padding: '12px 16px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <button
+                                onClick={() => handleSelectLotezasoLot(lot)}
+                                className="btn btn-secondary btn-sm"
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  padding: '5px 10px',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  borderRadius: '8px',
+                                  background: isSelected ? '#ea580c' : '#ffffff',
+                                  color: isSelected ? '#ffffff' : 'var(--slate-700)',
+                                  borderColor: isSelected ? '#ea580c' : 'var(--border-color)'
+                                }}
+                              >
+                                <Calculator size={13} />
+                                <span>{isSelected ? 'Cotizando' : 'Cotizar'}</span>
+                              </button>
+
+                              {isAdmin && onToggleLotBlocked && lot.estado !== 'VENDIDO' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onToggleLotBlocked(
+                                      'LOTEZASO',
+                                      lot,
+                                      lot.estado !== 'BLOQUEADO'
+                                    )
+                                  }
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    padding: '5px 9px',
+                                    fontSize: '0.74rem',
+                                    fontWeight: 700,
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    background: lot.estado === 'BLOQUEADO' ? '#0f172a' : '#7e22ce',
+                                    color: '#ffffff',
+                                    cursor: 'pointer',
+                                    whiteSpace: 'nowrap'
+                                  }}
+                                  title={lot.estado === 'BLOQUEADO' ? 'Desbloquear lote' : 'Bloquear lote'}
+                                >
+                                  {lot.estado === 'BLOQUEADO' ? <Unlock size={12} /> : <Ban size={12} />}
+                                  <span>{lot.estado === 'BLOQUEADO' ? 'Desbloquear' : 'Bloquear'}</span>
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );

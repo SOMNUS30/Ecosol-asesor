@@ -30,6 +30,7 @@ function AdvisorDashboard({
   const [statusFilter, setStatusFilter] = useState('all');
   const [projectFilter, setProjectFilter] = useState('all');
   const [campaignFilter, setCampaignFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
 
   // Filter only leads assigned to this advisor
   const myLeads = leads.filter(l => l.advisorId === currentUser.id);
@@ -60,9 +61,36 @@ function AdvisorDashboard({
       (l.project && l.project.toUpperCase().includes(projectFilter.toUpperCase())) ||
       (l.interest && l.interest.toUpperCase().includes(projectFilter.toUpperCase()));
     const matchesCampaign = campaignFilter === 'all' || l.campaign === campaignFilter;
+    const matchesSource =
+      sourceFilter === 'all' ||
+      (sourceFilter === 'propio' ? Boolean(l.isSelfGenerated) : !l.isSelfGenerated);
 
-    return matchesSearch && matchesStatus && matchesProject && matchesCampaign;
+    return matchesSearch && matchesStatus && matchesProject && matchesCampaign && matchesSource;
   });
+
+  const renderSourceBadge = (lead) => {
+    const isPropio = Boolean(lead.isSelfGenerated);
+    return (
+      <span
+        style={{
+          fontSize: '0.64rem',
+          fontWeight: 800,
+          background: isPropio ? '#1d4ed8' : '#334155',
+          color: '#ffffff',
+          padding: '2px 8px',
+          borderRadius: '9999px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          whiteSpace: 'nowrap',
+          lineHeight: 1.2
+        }}
+        title={isPropio ? 'Registrado por mí' : 'Derivado / asignado por administración'}
+      >
+        {isPropio ? 'Propio' : 'Derivado'}
+      </span>
+    );
+  };
 
   const renderCampaignBadge = (lead) => {
     if (!lead.campaign) return null;
@@ -266,6 +294,7 @@ function AdvisorDashboard({
                         </div>
 
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '6px' }}>
+                          {renderSourceBadge(lead)}
                           {renderProjectBadge(lead)}
                           {renderCampaignBadge(lead)}
                         </div>
@@ -467,6 +496,17 @@ function AdvisorDashboard({
           </select>
 
           <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="form-select"
+            style={{ width: 'auto', padding: '8px 14px', fontSize: '0.82rem', borderRadius: '16px', fontWeight: 600 }}
+          >
+            <option value="all">Todos (Derivado / Propio)</option>
+            <option value="derivado">Derivado (Admin)</option>
+            <option value="propio">Propio (Mío)</option>
+          </select>
+
+          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="form-select"
@@ -507,6 +547,7 @@ function AdvisorDashboard({
             <thead>
               <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.67rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                 <th style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>Cliente</th>
+                <th style={{ padding: '8px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>Tipo</th>
                 <th style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>WhatsApp</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Proyecto</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>Campaña</th>
@@ -519,7 +560,7 @@ function AdvisorDashboard({
             <tbody>
               {filteredMyLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '36px 20px', textAlign: 'center' }}>
+                  <td colSpan={9} style={{ padding: '36px 20px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <AlertCircle size={28} color="var(--slate-300)" />
                       <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
@@ -568,6 +609,10 @@ function AdvisorDashboard({
                         <div style={{ fontSize: '0.66rem', color: 'var(--slate-400)', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '1px' }}>
                           {lead.origin}
                         </div>
+                      </td>
+
+                      <td style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        {renderSourceBadge(lead)}
                       </td>
 
                       <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>

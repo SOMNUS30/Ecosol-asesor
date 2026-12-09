@@ -20,6 +20,8 @@ import {
   CheckCircle2,
   Bookmark,
   Lock,
+  Unlock,
+  Ban,
   User,
   Crosshair,
   FileText,
@@ -34,12 +36,14 @@ const COLORS_STORAGE_KEY = 'ecosol_plan_status_colors_v1';
 const DEFAULT_STATUS_COLORS = {
   DISPONIBLE: '#10b981',
   RESERVADO: '#eab308',
+  BLOQUEADO: '#7e22ce',
   VENDIDO: '#ef4444'
 };
 
 const STATUS_META = {
   DISPONIBLE: { label: 'Disponible', icon: CheckCircle2 },
   RESERVADO: { label: 'Reservado', icon: Bookmark },
+  BLOQUEADO: { label: 'Bloqueado', icon: Ban },
   VENDIDO: { label: 'Vendido', icon: Lock }
 };
 
@@ -163,8 +167,10 @@ export default function PlansView({
   leads = [],
   currentUser,
   onQuoteLot,
-  onSelectLead
+  onSelectLead,
+  onToggleLotBlocked
 }) {
+  const isAdmin = currentUser?.role === 'admin';
   // Custom status colors persisted in localStorage
   const [statusColors, setStatusColors] = useState(() => {
     try {
@@ -337,6 +343,8 @@ export default function PlansView({
       let estado = 'DISPONIBLE';
       if (rawInvEstado === 'VENDIDO' || crmLead?.status === 'cerrado') {
         estado = 'VENDIDO';
+      } else if (rawInvEstado === 'BLOQUEADO') {
+        estado = 'BLOQUEADO';
       } else if (
         rawInvEstado === 'RESERVADO' ||
         rawInvEstado === 'SEPARADO' ||
@@ -396,17 +404,20 @@ export default function PlansView({
   const stats = useMemo(() => {
     let disponible = 0;
     let reservado = 0;
+    let bloqueado = 0;
     let vendido = 0;
     mergedLots.forEach((l) => {
       if (etapaFilter !== 'TODAS' && String(l.etapa) !== etapaFilter) return;
       if (l.estado === 'DISPONIBLE') disponible += 1;
       else if (l.estado === 'RESERVADO') reservado += 1;
+      else if (l.estado === 'BLOQUEADO') bloqueado += 1;
       else vendido += 1;
     });
     return {
-      total: disponible + reservado + vendido,
+      total: disponible + reservado + bloqueado + vendido,
       disponible,
       reservado,
+      bloqueado,
       vendido
     };
   }, [mergedLots, etapaFilter]);
@@ -1036,7 +1047,9 @@ export default function PlansView({
                               ? 'Disponibles'
                               : statusFilter === 'RESERVADO'
                                 ? 'Reservados'
-                                : 'Vendidos'
+                                : statusFilter === 'BLOQUEADO'
+                                  ? 'Bloqueados'
+                                  : 'Vendidos'
                         })
                       </span>
                     </span>
@@ -1059,6 +1072,7 @@ export default function PlansView({
                     { id: 'TODOS', label: 'Todo el plano', count: stats.total, color: '#0f172a' },
                     { id: 'DISPONIBLE', label: 'Solo Disponibles', count: stats.disponible, color: statusColors.DISPONIBLE },
                     { id: 'RESERVADO', label: 'Solo Reservados', count: stats.reservado, color: statusColors.RESERVADO },
+                    { id: 'BLOQUEADO', label: 'Solo Bloqueados', count: stats.bloqueado, color: statusColors.BLOQUEADO },
                     { id: 'VENDIDO', label: 'Solo Vendidos', count: stats.vendido, color: statusColors.VENDIDO }
                   ].map((opt) => (
                     <button
@@ -1152,6 +1166,7 @@ export default function PlansView({
             { id: 'TODOS', label: 'Todos en plano', count: stats.total, color: '#0f172a' },
             { id: 'DISPONIBLE', label: 'Disponibles', count: stats.disponible, color: statusColors.DISPONIBLE },
             { id: 'RESERVADO', label: 'Reservados', count: stats.reservado, color: statusColors.RESERVADO },
+            { id: 'BLOQUEADO', label: 'Bloqueados', count: stats.bloqueado, color: statusColors.BLOQUEADO },
             { id: 'VENDIDO', label: 'Vendidos', count: stats.vendido, color: statusColors.VENDIDO }
           ].map((pill) => {
             const active = statusFilter === pill.id;
@@ -1235,7 +1250,7 @@ export default function PlansView({
                 gap: '12px'
               }}
             >
-              {(['DISPONIBLE', 'RESERVADO', 'VENDIDO']).map((st) => (
+              {(['DISPONIBLE', 'RESERVADO', 'BLOQUEADO', 'VENDIDO']).map((st) => (
                 <div
                   key={st}
                   style={{
@@ -1789,7 +1804,66 @@ export default function PlansView({
                 gap: '8px'
               }}
             >
-              {onQuoteLot && (
+              {selectedLot.estado === 'BLOQUEADO' && (
+                <div
+                  style={{
+                    background: '#7e22ce',
+                    color: '#ffffff',
+                    borderRadius: '10px',
+                    padding: '9px 12px',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <Ban size={15} />
+                  <span>Lote bloqueado por Administración</span>
+                </div>
+              )}
+
+              {isAdmin && onToggleLotBlocked && selectedLot.estado !== 'VENDIDO' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onToggleLotBlocked(
+                      'JARDINES DEL SOL',
+                      selectedLot,
+                      selectedLot.estado !== 'BLOQUEADO'
+                    )
+                  }
+                  style={{
+                    width: '100%',
+                    height: '40px',
+                    borderRadius: '10px',
+                    background: selectedLot.estado === 'BLOQUEADO' ? '#0f172a' : '#7e22ce',
+                    color: '#ffffff',
+                    border: 'none',
+                    fontSize: '0.82rem',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {selectedLot.estado === 'BLOQUEADO' ? (
+                    <>
+                      <Unlock size={15} />
+                      <span>Desbloquear Lote</span>
+                    </>
+                  ) : (
+                    <>
+                      <Ban size={15} />
+                      <span>Bloquear Lote</span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              {onQuoteLot && selectedLot.estado !== 'BLOQUEADO' && (
                 <button
                   type="button"
                   onClick={() => onQuoteLot(selectedLot)}
