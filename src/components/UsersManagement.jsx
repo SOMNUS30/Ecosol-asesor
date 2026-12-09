@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { supabaseService, isSupabaseConfigured } from '../services/supabase';
 import { hashPassword } from '../services/auth';
+import { matchesContactSearch } from '../services/storage';
 
 export default function UsersManagement({
   users,
@@ -264,9 +265,11 @@ export default function UsersManagement({
     .reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
 
   const filteredUsers = users.filter(u => {
-    const matchesSearch = u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (u.phone && u.phone.includes(searchTerm));
+    const q = searchTerm.trim().toLowerCase();
+    const matchesSearch = !q ||
+      u.name.toLowerCase().includes(q) ||
+      u.email.toLowerCase().includes(q) ||
+      matchesContactSearch(u.phone, searchTerm);
     const matchesRole = roleFilter === 'all' || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });

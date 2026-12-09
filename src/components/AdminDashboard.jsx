@@ -18,7 +18,7 @@ import {
   Landmark,
   Megaphone
 } from 'lucide-react';
-import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
+import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl, matchesContactSearch } from '../services/storage';
 
 function AdminDashboard({ 
   currentTab,
@@ -54,11 +54,14 @@ function AdminDashboard({
 
   // Filtered Leads
   const filteredLeads = leads.filter(lead => {
-    const matchesSearch = 
-      lead.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lead.phone.includes(searchTerm) ||
-      lead.interest?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lead.campaign?.toLowerCase().includes(searchTerm.toLowerCase());
+    const q = searchTerm.trim().toLowerCase();
+    const lotLabel = lead.mz && lead.lote ? `mz ${lead.mz} lote ${lead.lote}` : '';
+    const matchesSearch = !q ||
+      (lead.clientName || '').toLowerCase().includes(q) ||
+      matchesContactSearch(lead.phone, searchTerm) ||
+      (lead.interest || '').toLowerCase().includes(q) ||
+      (lead.campaign || '').toLowerCase().includes(q) ||
+      lotLabel.toLowerCase().includes(q);
 
     const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
     const matchesAdvisor = advisorFilter === 'all' || lead.advisorId === advisorFilter;

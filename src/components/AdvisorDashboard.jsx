@@ -15,7 +15,7 @@ import {
   Landmark,
   Megaphone
 } from 'lucide-react';
-import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl } from '../services/storage';
+import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl, matchesContactSearch } from '../services/storage';
 
 function AdvisorDashboard({ 
   currentTab,
@@ -50,11 +50,14 @@ function AdvisorDashboard({
     .reduce((sum, l) => sum + (Number(l.depositAmount) || 0), 0);
 
   const filteredMyLeads = myLeads.filter(l => {
-    const matchesSearch = 
-      l.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      l.phone.includes(searchTerm) ||
-      l.interest?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      l.campaign?.toLowerCase().includes(searchTerm.toLowerCase());
+    const q = searchTerm.trim().toLowerCase();
+    const lotLabel = l.mz && l.lote ? `mz ${l.mz} lote ${l.lote}` : '';
+    const matchesSearch = !q ||
+      (l.clientName || '').toLowerCase().includes(q) ||
+      matchesContactSearch(l.phone, searchTerm) ||
+      (l.interest || '').toLowerCase().includes(q) ||
+      (l.campaign || '').toLowerCase().includes(q) ||
+      lotLabel.toLowerCase().includes(q);
 
     const matchesStatus = statusFilter === 'all' || l.status === statusFilter;
     const matchesProject = projectFilter === 'all' || 

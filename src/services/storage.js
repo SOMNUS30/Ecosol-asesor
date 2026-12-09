@@ -93,6 +93,38 @@ export const formatWhatsAppDisplay = (contact) => {
 };
 
 /**
+ * Smart search matcher for phone numbers and WhatsApp usernames.
+ * Ignores spaces, hyphens, parentheses, and '+' signs (e.g. "+51 946 646 487" matches "+51946646487" or "946646487").
+ */
+export const matchesContactSearch = (contact, query) => {
+  const rawQuery = String(query || '').trim();
+  if (!rawQuery) return true;
+  const rawContact = String(contact || '');
+  if (!rawContact) return false;
+
+  if (rawContact.toLowerCase().includes(rawQuery.toLowerCase())) {
+    return true;
+  }
+
+  const hasLetters = /[a-zA-ZñÑáéíóúÁÉÍÓÚ]/.test(rawQuery);
+  if (!hasLetters) {
+    const queryDigits = rawQuery.replace(/\D/g, '');
+    const contactDigits = rawContact.replace(/\D/g, '');
+    if (queryDigits.length > 0 && contactDigits.length > 0) {
+      if (contactDigits.includes(queryDigits)) return true;
+      if (queryDigits.startsWith('51') && queryDigits.length >= 11) {
+        if (contactDigits.includes(queryDigits.slice(2))) return true;
+      }
+      if (contactDigits.startsWith('51') && contactDigits.length >= 11 && !queryDigits.startsWith('51')) {
+        if (contactDigits.slice(2).includes(queryDigits)) return true;
+      }
+    }
+  }
+
+  return false;
+};
+
+/**
  * Generates direct wa.me link for phone number or username
  */
 export const getWhatsAppUrl = (contact, message = '') => {

@@ -21,7 +21,8 @@ import {
 import { 
   getCampaignBadgeStyle, 
   formatWhatsAppDisplay, 
-  getWhatsAppUrl 
+  getWhatsAppUrl,
+  matchesContactSearch
 } from '../services/storage';
 
 export default function SalesView({
@@ -75,13 +76,15 @@ export default function SalesView({
 
       // Search filter
       if (searchTerm.trim()) {
-        const term = searchTerm.toLowerCase();
+        const term = searchTerm.trim().toLowerCase();
         const matchesName = lead.clientName?.toLowerCase().includes(term);
-        const matchesPhone = lead.phone?.toLowerCase().includes(term);
+        const matchesPhone = matchesContactSearch(lead.phone, searchTerm);
         const matchesInterest = lead.interest?.toLowerCase().includes(term);
         const matchesCampaign = lead.campaign?.toLowerCase().includes(term);
         const matchesAdvisor = lead.advisorName?.toLowerCase().includes(term);
-        if (!matchesName && !matchesPhone && !matchesInterest && !matchesCampaign && !matchesAdvisor) {
+        const lotLabel = lead.mz && lead.lote ? `mz ${lead.mz} lote ${lead.lote}`.toLowerCase() : '';
+        const matchesLot = lotLabel.includes(term);
+        if (!matchesName && !matchesPhone && !matchesInterest && !matchesCampaign && !matchesAdvisor && !matchesLot) {
           return false;
         }
       }
