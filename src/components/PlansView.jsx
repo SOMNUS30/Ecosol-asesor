@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Map as MapIcon,
   ZoomIn,
@@ -186,11 +187,12 @@ export default function PlansView({
         displayName: 'Lotezaso',
         brandColor: '#c2410c',
         svgUrl: '/planos/lotezaso.svg?v=1',
+        pdfUrl: '/planos/Lotezaso_Limpio.pdf?v=1',
         svgDownloadName: 'Plano_Lotezaso_ECOSOL.svg',
         pdfPrefix: 'Plano_Lotezaso',
         planLots: LOTEZASO_PLAN_LOTS,
         viewBox: LOTEZASO_VIEWBOX,
-        mzPlaceholder: 'Manzana (ej: A, K1, Ñ)'
+        mzPlaceholder: 'Mz. (ej: A, K1, Ñ)'
       };
     }
     return {
@@ -199,11 +201,12 @@ export default function PlansView({
       displayName: 'Jardines del Sol',
       brandColor: '#047857',
       svgUrl: '/planos/jardines-del-sol.svg?v=2',
+      pdfUrl: '/planos/Jardines_del_Sol_Limpio.pdf?v=1',
       svgDownloadName: 'Plano_Jardines_del_Sol_ECOSOL.svg',
       pdfPrefix: 'Plano_Jardines_del_Sol',
       planLots: JARDINES_PLAN_LOTS,
       viewBox: PLAN_VIEWBOX,
-      mzPlaceholder: "Manzana (ej: A, K')"
+      mzPlaceholder: "Mz. (ej: A, K')"
     };
   }, [isLotezasoPlan]);
   // Custom status colors persisted in localStorage
@@ -231,10 +234,12 @@ export default function PlansView({
   const [selectedLotId, setSelectedLotId] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // PDF Export menu & loading state
+  // PDF Export menu & loading state (rendered via Portal so it never clips or flickers behind the map canvas)
   const [showPdfMenu, setShowPdfMenu] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfMenuPos, setPdfMenuPos] = useState({ top: 0, left: 0 });
   const pdfMenuRef = useRef(null);
+  const pdfPopoverRef = useRef(null);
 
   // Base plan HiDPI GPU canvas rasterization state
   const [planReady, setPlanReady] = useState(false);
@@ -274,16 +279,48 @@ export default function PlansView({
     } catch { /* ignore */ }
   }, [statusColors]);
 
+  const updatePdfMenuPosition = useCallback(() => {
+    const btnWrap = pdfMenuRef.current;
+    if (!btnWrap) return;
+    const rect = btnWrap.getBoundingClientRect();
+    const menuWidth = 248;
+    const menuHeight = 250;
+    let left = rect.right - menuWidth;
+    if (left < 8) left = 8;
+    if (left + menuWidth > window.innerWidth - 8) {
+      left = Math.max(8, window.innerWidth - menuWidth - 8);
+    }
+    let top = rect.bottom + 6;
+    if (top + menuHeight > window.innerHeight - 8 && rect.top - menuHeight - 6 > 8) {
+      top = rect.top - menuHeight - 6;
+    }
+    setPdfMenuPos({ top, left });
+  }, []);
+
   useEffect(() => {
     if (!showPdfMenu) return;
+    updatePdfMenuPosition();
     const handleClickOutside = (e) => {
-      if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target)) {
+      const inTrigger = pdfMenuRef.current && pdfMenuRef.current.contains(e.target);
+      const inPopover = pdfPopoverRef.current && pdfPopoverRef.current.contains(e.target);
+      if (!inTrigger && !inPopover) {
         setShowPdfMenu(false);
       }
     };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setShowPdfMenu(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showPdfMenu]);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', updatePdfMenuPosition);
+    window.addEventListener('scroll', updatePdfMenuPosition, true);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', updatePdfMenuPosition);
+      window.removeEventListener('scroll', updatePdfMenuPosition, true);
+    };
+  }, [showPdfMenu, updatePdfMenuPosition]);
 
   // Reset filters, selection & HD sharpness cache whenever user switches between ECOSOL and Lotezaso plans
   useEffect(() => {
@@ -977,6 +1014,7 @@ export default function PlansView({
     try {
       await exportPlanToPdf({
         baseCanvas: canvasRef.current,
+        pdfUrl: planConfig.pdfUrl,
         svgUrl: planConfig.svgUrl,
         planFilePrefix: planConfig.pdfPrefix,
         viewBox: planConfig.viewBox,
@@ -1013,22 +1051,23 @@ export default function PlansView({
           : {})
       }}
     >
-      {/* Top Toolbar: Search by Etapa / Manzana / Lote + Live Status Counters + Color Customizer */}
+      {/* Top Toolbar: Organized 2-Row Layout (never breaks with sidebar open or across plans) */}
       <div
         className="clean-card"
         style={{
-          padding: '14px 16px',
-          borderRadius: '18px',
+          padding: '10px 14px',
+          borderRadius: '16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '12px'
+          gap: '10px'
         }}
       >
-        {/* Row 1: Search Bar (Etapa, Manzana, Lote) + Action Tools */}
+        {/* Row 1: Plan Selector (Left) + Action Tools (Right) */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '10px',
             flexWrap: 'wrap'
           }}
@@ -1038,11 +1077,12 @@ export default function PlansView({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: '3px',
               background: '#f1f5f9',
               padding: '3px',
-              borderRadius: '12px',
-              border: '1px solid var(--border-color)'
+              borderRadius: '11px',
+              border: '1px solid var(--border-color)',
+              flexShrink: 0
             }}
           >
             <button
@@ -1052,20 +1092,21 @@ export default function PlansView({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
+                height: '28px',
                 background: !isLotezasoPlan ? '#047857' : 'transparent',
                 color: !isLotezasoPlan ? '#ffffff' : '#475569',
                 border: 'none',
-                padding: '6px 12px',
-                borderRadius: '9px',
-                fontSize: '0.78rem',
+                padding: '0 11px',
+                borderRadius: '8px',
+                fontSize: '0.76rem',
                 fontWeight: 800,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap'
               }}
-              title="Ver plano ECOSOL (Jardines del Sol)"
+              title="Ver plano Jardines del Sol"
             >
               <MapIcon size={13} strokeWidth={2.4} />
-              <span>ECOSOL (Jardines del Sol)</span>
+              <span>Jardines del Sol</span>
             </button>
             <button
               type="button"
@@ -1074,12 +1115,13 @@ export default function PlansView({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
+                height: '28px',
                 background: isLotezasoPlan ? '#c2410c' : 'transparent',
                 color: isLotezasoPlan ? '#ffffff' : '#475569',
                 border: 'none',
-                padding: '6px 12px',
-                borderRadius: '9px',
-                fontSize: '0.78rem',
+                padding: '0 11px',
+                borderRadius: '8px',
+                fontSize: '0.76rem',
                 fontWeight: 800,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap'
@@ -1091,146 +1133,25 @@ export default function PlansView({
             </button>
           </div>
 
-          <form
-            onSubmit={handleSearchSubmit}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              flexWrap: 'wrap',
-              flex: '1 1 360px'
-            }}
-          >
-            {/* Etapa Selector (strictly from live inventory, only for projects with Etapas) */}
-            {!isLotezasoPlan && etapas.length > 1 ? (
-              <select
-                value={etapaFilter}
-                onChange={(e) => {
-                  setEtapaFilter(e.target.value);
-                  setSearchError('');
-                }}
-                className="form-select"
-                style={{
-                  width: 'auto',
-                  minWidth: '130px',
-                  padding: '7px 12px',
-                  borderRadius: '11px',
-                  fontSize: '0.8rem',
-                  fontWeight: 700
-                }}
-              >
-                <option value="TODAS">Todas las Etapas</option>
-                {etapas.map((et) => (
-                  <option key={et} value={et}>
-                    Etapa {et}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              !isLotezasoPlan && etapas.length === 1 && (
-                <div
-                  style={{
-                    padding: '7px 12px',
-                    borderRadius: '11px',
-                    background: '#f8fafc',
-                    border: '1px solid var(--border-color)',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    color: '#334155',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  Etapa {etapas[0]}
-                </div>
-              )
-            )}
-
-            {/* Manzana Search Input */}
-            <input
-              type="text"
-              placeholder={planConfig.mzPlaceholder}
-              value={mzInput}
-              onChange={(e) => {
-                setMzInput(e.target.value.toUpperCase());
-                setSearchError('');
-              }}
-              className="form-input"
-              style={{
-                width: '145px',
-                padding: '7px 12px',
-                borderRadius: '11px',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                textTransform: 'uppercase'
-              }}
-            />
-
-            {/* Lote Search Input */}
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="Lote (ej: 12)"
-              value={loteInput}
-              onChange={(e) => {
-                setLoteInput(e.target.value.replace(/\D/g, ''));
-                setSearchError('');
-              }}
-              className="form-input"
-              style={{
-                width: '120px',
-                padding: '7px 12px',
-                borderRadius: '11px',
-                fontSize: '0.8rem',
-                fontWeight: 700
-              }}
-            />
-
-            <button
-              type="submit"
-              style={{
-                height: '35px',
-                padding: '0 14px',
-                borderRadius: '11px',
-                background: '#047857',
-                color: '#ffffff',
-                border: 'none',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <Search size={14} />
-              <span>Buscar</span>
-            </button>
-
-            {searchError && (
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#dc2626' }}>
-                {searchError}
-              </span>
-            )}
-          </form>
-
-          {/* Right tools: Colors, Toggle overlay, Download SVG */}
+          {/* Right tools: Colors, Toggle overlay, Export PDF, Download SVG */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setShowColorPanel((v) => !v)}
               className="btn btn-secondary btn-sm"
               style={{
-                borderRadius: '10px',
-                padding: '7px 11px',
-                fontSize: '0.78rem',
+                height: '33px',
+                borderRadius: '9px',
+                padding: '0 10px',
+                fontSize: '0.76rem',
                 background: showColorPanel ? '#0f172a' : '#ffffff',
                 color: showColorPanel ? '#ffffff' : '#0f172a',
-                borderColor: showColorPanel ? '#0f172a' : 'var(--border-color)'
+                borderColor: showColorPanel ? '#0f172a' : 'var(--border-color)',
+                whiteSpace: 'nowrap'
               }}
               title="Personalizar colores de disponibilidad"
             >
-              <Palette size={14} />
+              <Palette size={13} />
               <span>Colores</span>
             </button>
 
@@ -1238,10 +1159,16 @@ export default function PlansView({
               type="button"
               onClick={() => setShowOverlayColors((v) => !v)}
               className="btn btn-secondary btn-sm"
-              style={{ borderRadius: '10px', padding: '7px 10px', fontSize: '0.78rem' }}
+              style={{
+                height: '33px',
+                borderRadius: '9px',
+                padding: '0 10px',
+                fontSize: '0.76rem',
+                whiteSpace: 'nowrap'
+              }}
               title={showOverlayColors ? 'Ocultar relleno de color para ver el plano limpio' : 'Mostrar colores de estado'}
             >
-              {showOverlayColors ? <Eye size={14} /> : <EyeOff size={14} />}
+              {showOverlayColors ? <Eye size={13} /> : <EyeOff size={13} />}
               <span>{showOverlayColors ? 'Ver limpio' : 'Ver estados'}</span>
             </button>
 
@@ -1253,16 +1180,17 @@ export default function PlansView({
                 onClick={() => setShowPdfMenu((v) => !v)}
                 className="btn btn-sm"
                 style={{
-                  borderRadius: '10px',
-                  padding: '7px 11px',
-                  fontSize: '0.78rem',
+                  height: '33px',
+                  borderRadius: '9px',
+                  padding: '0 11px',
+                  fontSize: '0.76rem',
                   fontWeight: 700,
                   background: '#0f172a',
                   color: '#ffffff',
                   border: '1px solid #0f172a',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                   cursor: isExportingPdf ? 'wait' : 'pointer',
                   opacity: isExportingPdf ? 0.75 : 1,
                   whiteSpace: 'nowrap'
@@ -1270,27 +1198,28 @@ export default function PlansView({
                 title="Exportar plano en PDF respetando colores del filtro"
               >
                 {isExportingPdf ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <Loader2 size={13} className="animate-spin" />
                 ) : (
-                  <FileText size={14} />
+                  <FileText size={13} />
                 )}
                 <span>{isExportingPdf ? 'Generando PDF...' : 'Exportar PDF'}</span>
                 {!isExportingPdf && <ChevronDown size={13} />}
               </button>
 
-              {showPdfMenu && !isExportingPdf && (
+              {showPdfMenu && !isExportingPdf && typeof document !== 'undefined' && createPortal(
                 <div
+                  ref={pdfPopoverRef}
                   style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 6px)',
-                    right: 0,
-                    width: '245px',
+                    position: 'fixed',
+                    top: `${pdfMenuPos.top}px`,
+                    left: `${pdfMenuPos.left}px`,
+                    width: '248px',
                     background: '#ffffff',
                     border: '1px solid var(--border-color)',
                     borderRadius: '14px',
-                    boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                    boxShadow: '0 16px 40px rgba(15, 23, 42, 0.22)',
                     padding: '6px',
-                    zIndex: 60,
+                    zIndex: 99999,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '3px'
@@ -1396,7 +1325,8 @@ export default function PlansView({
                       </span>
                     </button>
                   ))}
-                </div>
+                </div>,
+                document.body
               )}
             </div>
 
@@ -1405,84 +1335,242 @@ export default function PlansView({
               download={planConfig.svgDownloadName}
               className="btn btn-secondary btn-sm"
               style={{
-                borderRadius: '10px',
-                padding: '7px 10px',
-                fontSize: '0.78rem',
-                textDecoration: 'none'
+                height: '33px',
+                borderRadius: '9px',
+                padding: '0 10px',
+                fontSize: '0.76rem',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap'
               }}
               title="Descargar archivo vectorial SVG original sin modificaciones"
             >
-              <Download size={14} />
+              <Download size={13} />
               <span>SVG</span>
             </a>
+          </div>
+        </div>
+
+        {/* Row 2: Compact Indivisible Search Bar (Left) + Status Filter Pills (Right) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexWrap: 'wrap',
+            borderTop: '1px solid var(--border-light)',
+            paddingTop: '9px'
+          }}
+        >
+          <form
+            onSubmit={handleSearchSubmit}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              flexWrap: 'nowrap',
+              maxWidth: '100%',
+              overflowX: 'auto'
+            }}
+          >
+            {/* Etapa Selector (strictly from live inventory, only for projects with Etapas) */}
+            {!isLotezasoPlan && etapas.length > 1 ? (
+              <select
+                value={etapaFilter}
+                onChange={(e) => {
+                  setEtapaFilter(e.target.value);
+                  setSearchError('');
+                }}
+                className="form-select"
+                style={{
+                  width: 'auto',
+                  height: '32px',
+                  padding: '0 10px',
+                  borderRadius: '9px',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  flexShrink: 0
+                }}
+              >
+                <option value="TODAS">Etapas</option>
+                {etapas.map((et) => (
+                  <option key={et} value={et}>
+                    Etapa {et}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              !isLotezasoPlan && etapas.length === 1 && (
+                <div
+                  style={{
+                    height: '32px',
+                    padding: '0 10px',
+                    borderRadius: '9px',
+                    background: '#f8fafc',
+                    border: '1px solid var(--border-color)',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    color: '#334155',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0
+                  }}
+                >
+                  Etapa {etapas[0]}
+                </div>
+              )
+            )}
+
+            {/* Manzana Search Input */}
+            <input
+              type="text"
+              placeholder={planConfig.mzPlaceholder}
+              value={mzInput}
+              onChange={(e) => {
+                setMzInput(e.target.value.toUpperCase());
+                setSearchError('');
+              }}
+              className="form-input"
+              style={{
+                width: '124px',
+                height: '32px',
+                padding: '0 10px',
+                borderRadius: '9px',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                flexShrink: 0
+              }}
+            />
+
+            {/* Lote Search Input */}
+            <input
+              type="text"
+              inputMode="numeric"
+              placeholder="Lote (ej: 12)"
+              value={loteInput}
+              onChange={(e) => {
+                setLoteInput(e.target.value.replace(/\D/g, ''));
+                setSearchError('');
+              }}
+              className="form-input"
+              style={{
+                width: '96px',
+                height: '32px',
+                padding: '0 10px',
+                borderRadius: '9px',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                flexShrink: 0
+              }}
+            />
+
+            <button
+              type="submit"
+              style={{
+                height: '32px',
+                padding: '0 12px',
+                borderRadius: '9px',
+                background: planConfig.brandColor,
+                color: '#ffffff',
+                border: 'none',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
+              }}
+            >
+              <Search size={13} />
+              <span>Buscar</span>
+            </button>
 
             {(etapaFilter !== 'TODAS' || mzInput || loteInput || activeMzFilter || statusFilter !== 'TODOS' || selectedLotId) && (
               <button
                 type="button"
                 onClick={handleResetFilters}
                 className="btn btn-secondary btn-sm"
-                style={{ borderRadius: '10px', padding: '7px 10px', fontSize: '0.78rem' }}
+                style={{
+                  height: '32px',
+                  width: '32px',
+                  padding: 0,
+                  borderRadius: '9px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
                 title="Limpiar filtros y centrar plano"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={13} />
               </button>
             )}
+          </form>
+
+          {/* Status Filter Pills (grouped cleanly on the right) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              flexWrap: 'wrap'
+            }}
+          >
+            {[
+              { id: 'TODOS', label: 'Todos', count: stats.total, color: '#0f172a' },
+              { id: 'DISPONIBLE', label: 'Disponibles', count: stats.disponible, color: statusColors.DISPONIBLE },
+              { id: 'RESERVADO', label: 'Reservados', count: stats.reservado, color: statusColors.RESERVADO },
+              { id: 'BLOQUEADO', label: 'Bloqueados', count: stats.bloqueado, color: statusColors.BLOQUEADO },
+              { id: 'VENDIDO', label: 'Vendidos', count: stats.vendido, color: statusColors.VENDIDO }
+            ].map((pill) => {
+              const active = statusFilter === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setStatusFilter(pill.id)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    height: '30px',
+                    padding: '0 10px',
+                    borderRadius: '9999px',
+                    fontSize: '0.73rem',
+                    fontWeight: 700,
+                    background: active ? pill.color : '#f8fafc',
+                    color: active ? '#ffffff' : '#334155',
+                    border: active ? `1px solid ${pill.color}` : '1px solid #e2e8f0',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      background: active ? '#ffffff' : pill.color,
+                      flexShrink: 0
+                    }}
+                  />
+                  <span>{pill.label}:</span>
+                  <strong>{pill.count}</strong>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Row 2: Live Status Legend & Clickable Filter Pills */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            borderTop: '1px solid var(--border-light)',
-            paddingTop: '10px'
-          }}
-        >
-          {[
-            { id: 'TODOS', label: 'Todos en plano', count: stats.total, color: '#0f172a' },
-            { id: 'DISPONIBLE', label: 'Disponibles', count: stats.disponible, color: statusColors.DISPONIBLE },
-            { id: 'RESERVADO', label: 'Reservados', count: stats.reservado, color: statusColors.RESERVADO },
-            { id: 'BLOQUEADO', label: 'Bloqueados', count: stats.bloqueado, color: statusColors.BLOQUEADO },
-            { id: 'VENDIDO', label: 'Vendidos', count: stats.vendido, color: statusColors.VENDIDO }
-          ].map((pill) => {
-            const active = statusFilter === pill.id;
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => setStatusFilter(pill.id)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  padding: '5px 11px',
-                  borderRadius: '9999px',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  background: active ? pill.color : '#f8fafc',
-                  color: active ? '#ffffff' : '#334155',
-                  border: active ? `1px solid ${pill.color}` : '1px solid #e2e8f0',
-                  cursor: 'pointer'
-                }}
-              >
-                <span
-                  style={{
-                    width: '9px',
-                    height: '9px',
-                    borderRadius: '50%',
-                    background: active ? '#ffffff' : pill.color,
-                    flexShrink: 0
-                  }}
-                />
-                <span>{pill.label}:</span>
-                <strong>{pill.count}</strong>
-              </button>
-            );
-          })}
-        </div>
+        {searchError && (
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#dc2626', paddingLeft: '2px' }}>
+            {searchError}
+          </div>
+        )}
 
         {/* Collapsible Color Customizer Panel */}
         {showColorPanel && (

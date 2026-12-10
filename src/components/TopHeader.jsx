@@ -59,7 +59,7 @@ function TopHeader({
       case 'quote':
         return 'Consulta precios, aplica descuentos y simula planes de pago en cuotas para Jardines del Sol y Lotezaso';
       case 'plans':
-        return 'Visor interactivo de ECOSOL (Jardines del Sol) y Lotezaso con medidas exactas, disponibilidad y exportación PDF';
+        return '';
       case 'users':
         return 'Administración del equipo comercial de asesores inmobiliarios';
       case 'settings':
@@ -95,9 +95,11 @@ function TopHeader({
               </span>
             )}
           </div>
-          <p className="crm-topbar-subtitle" style={{ fontSize: '0.79rem', color: 'var(--text-muted)', fontWeight: 500, margin: '2px 0 0 0' }}>
-            {getSubtitle()}
-          </p>
+          {getSubtitle() && (
+            <p className="crm-topbar-subtitle" style={{ fontSize: '0.79rem', color: 'var(--text-muted)', fontWeight: 500, margin: '2px 0 0 0' }}>
+              {getSubtitle()}
+            </p>
+          )}
         </div>
       </div>
 
