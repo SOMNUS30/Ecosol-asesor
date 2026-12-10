@@ -15,7 +15,7 @@ import {
   Handshake,
   Calculator,
   Map as MapIcon,
-  BadgeDollarSign,
+  Wallet,
   X
 } from 'lucide-react';
 
@@ -461,7 +461,7 @@ function Sidebar({
                   title="Comisiones y Seguimiento de Contratos"
                 >
                   <div className="crm-nav-icon-box">
-                    <BadgeDollarSign size={17} strokeWidth={2.2} />
+                    <Wallet size={17} strokeWidth={2.2} />
                   </div>
                   <span className="crm-nav-label">Comisiones</span>
                   {closedSalesCount > 0 && (
@@ -480,7 +480,7 @@ function Sidebar({
                   className={`crm-nav-item-collapsed nav-commissions ${currentTab === 'commissions' ? 'active' : ''}`}
                   title={`Comisiones (${closedSalesCount} ventas cerradas)`}
                 >
-                  <BadgeDollarSign size={19} strokeWidth={2.2} />
+                  <Wallet size={19} strokeWidth={2.2} />
                 </button>
               )}
 
