@@ -132,6 +132,8 @@ CREATE TABLE IF NOT EXISTS public.leads (
     initial_payment NUMERIC(14,2) DEFAULT 0,
     -- Datos persistentes del Check List oficial (PDF)
     checklist_data JSONB,
+    -- Seguimiento de Contratos y Comisiones (Bartolomeo 1/2 + Comisión Asesor)
+    commission_data JSONB,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW()),
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW())
 );
@@ -149,6 +151,7 @@ ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS lot_price NUMERIC(14,2);
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS sale_type TEXT;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS initial_payment NUMERIC(14,2) DEFAULT 0;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS checklist_data JSONB;
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS commission_data JSONB;
 
 -- ============================================================================
 -- 6. TABLA: BITÁCORA Y ACTIVIDADES DE LEADS

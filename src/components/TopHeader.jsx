@@ -29,6 +29,8 @@ function TopHeader({
         return 'Cotizador de Lotes Inmobiliarios';
       case 'plans':
         return 'Planos Interactivos';
+      case 'commissions':
+        return 'Comisiones';
       case 'users':
         return 'Gestión de Usuarios y Asesores';
       case 'settings':
@@ -60,6 +62,8 @@ function TopHeader({
         return 'Consulta precios, aplica descuentos y simula planes de pago en cuotas para Jardines del Sol y Lotezaso';
       case 'plans':
         return '';
+      case 'commissions':
+        return 'Seguimiento de contratos, comisión Bartolomeo y comisión de asesores en ventas cerradas';
       case 'users':
         return 'Administración del equipo comercial de asesores inmobiliarios';
       case 'settings':

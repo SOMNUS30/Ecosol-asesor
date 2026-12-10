@@ -334,6 +334,25 @@ input, select, textarea {
 .crm-nav-item.active.nav-sales .crm-nav-icon-box {
   color: #7e22ce !important;
 }
+
+/* 5b. Commissions / Comisiones (Admin Only) - Solid Amber / Gold */
+.crm-nav-item.active.nav-commissions,
+.crm-nav-item-collapsed.active.nav-commissions {
+  background: #b45309 !important;
+  box-shadow: 0 4px 12px rgba(180, 83, 9, 0.35) !important;
+}
+.crm-nav-item.active.nav-commissions .crm-nav-icon-box {
+  color: #b45309 !important;
+}
+.crm-nav-item:hover:not(.active).nav-commissions .crm-nav-icon-box {
+  color: #b45309;
+  border-color: #fde68a;
+}
+.crm-nav-item.active.nav-commissions .crm-nav-pill-badge {
+  background: #ffffff !important;
+  color: #b45309 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
 .crm-nav-item:hover:not(.active).nav-sales .crm-nav-icon-box {
   color: #7e22ce;
   border-color: #e9d5ff;

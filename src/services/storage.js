@@ -740,6 +740,25 @@ export const storage = {
     return updatedLead;
   },
 
+  updateLeadCommission: (id, commissionData) => {
+    const leads = storage.getLeads();
+    const now = new Date().toISOString();
+    let updatedLead = null;
+    const newLeads = leads.map(l => {
+      if (l.id === id) {
+        updatedLead = {
+          ...l,
+          commissionData,
+          updatedAt: now
+        };
+        return updatedLead;
+      }
+      return l;
+    });
+    localStorage.setItem(LEADS_KEY, JSON.stringify(newLeads));
+    return updatedLead;
+  },
+
   deleteLead: (id) => {
     const leads = storage.getLeads().filter(l => l.id !== id);
     localStorage.setItem(LEADS_KEY, JSON.stringify(leads));

@@ -107,6 +107,7 @@ const mapLeadRow = (l, activities = []) => {
     lotMetraje: l.lot_metraje !== null && l.lot_metraje !== undefined ? Number(l.lot_metraje) : undefined,
     lotPrice: l.lot_price !== null && l.lot_price !== undefined ? Number(l.lot_price) : undefined,
     checklistData: l.checklist_data || null,
+    commissionData: l.commission_data || (l.checklist_data && l.checklist_data.__commissionData) || null,
     createdAt: l.created_at,
     updatedAt: l.updated_at,
     activities
@@ -596,10 +597,22 @@ export const supabaseService = {
   async saveLeadChecklist(leadId, checklistData) {
     if (!supabase) return null;
     const now = new Date().toISOString();
+    // Preservar __commissionData si existiera en respaldo dentro de checklist_data
+    const { data: existing } = await supabase
+      .from('leads')
+      .select('checklist_data')
+      .eq('id', leadId)
+      .maybeSingle();
+
+    const mergedChecklist =
+      existing?.checklist_data?.__commissionData && !checklistData?.__commissionData
+        ? { ...checklistData, __commissionData: existing.checklist_data.__commissionData }
+        : checklistData;
+
     const { data, error } = await supabase
       .from('leads')
       .update({
-        checklist_data: checklistData,
+        checklist_data: mergedChecklist,
         updated_at: now
       })
       .eq('id', leadId)
@@ -611,6 +624,58 @@ export const supabaseService = {
       throw error;
     }
     return data;
+  },
+
+  async saveLeadCommission(leadId, commissionData, existingChecklistData = null) {
+    if (!supabase) return null;
+    const now = new Date().toISOString();
+
+    const { data, error } = await supabase
+      .from('leads')
+      .update({
+        commission_data: commissionData,
+        updated_at: now
+      })
+      .eq('id', leadId)
+      .select()
+      .single();
+
+    if (!error) {
+      return mapLeadRow(data);
+    }
+
+    // Respaldo automático si la columna commission_data aún no ha sido migrada en Supabase
+    const errText = `${error.message || ''} ${error.details || ''}`.toLowerCase();
+    if (errText.includes('commission_data')) {
+      const { data: existing } = await supabase
+        .from('leads')
+        .select('checklist_data')
+        .eq('id', leadId)
+        .maybeSingle();
+
+      const baseChecklist =
+        (existing?.checklist_data && typeof existing.checklist_data === 'object' ? existing.checklist_data : null) ||
+        (existingChecklistData && typeof existingChecklistData === 'object' ? existingChecklistData : {});
+
+      const { data: fbData, error: fbError } = await supabase
+        .from('leads')
+        .update({
+          checklist_data: { ...baseChecklist, __commissionData: commissionData },
+          updated_at: now
+        })
+        .eq('id', leadId)
+        .select()
+        .single();
+
+      if (fbError) {
+        console.error('Error al guardar comisión (respaldo) en Supabase:', fbError);
+        throw fbError;
+      }
+      return mapLeadRow(fbData);
+    }
+
+    console.error('Error al guardar seguimiento de comisiones en Supabase:', error);
+    throw error;
   },
 
   async addLeadActivity(leadId, activity) {

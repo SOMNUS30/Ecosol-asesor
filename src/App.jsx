@@ -11,6 +11,7 @@ import CompanySettings from './components/CompanySettings';
 import SalesView from './components/SalesView';
 import QuoteView from './components/QuoteView';
 import PlansView from './components/PlansView';
+import CommissionsView from './components/CommissionsView';
 import RegisterLeadModal from './components/RegisterLeadModal';
 import LeadActivityModal from './components/LeadActivityModal';
 import LeadDetailsDrawer from './components/LeadDetailsDrawer';
@@ -337,7 +338,7 @@ export default function App() {
   const handleSwitchUser = (user) => {
     storage.setCurrentUser(user);
     setCurrentUser(user);
-    if (user.role === 'asesor' && (currentTab === 'users' || currentTab === 'settings')) {
+    if (user.role === 'asesor' && (currentTab === 'users' || currentTab === 'settings' || currentTab === 'commissions')) {
       setCurrentTab('leads');
     }
     showToast(`Sesión: ${user.name} (${user.role === 'admin' ? 'Admin' : 'Asesor'})`);
@@ -793,6 +794,32 @@ export default function App() {
     }
   };
 
+  // Seguimiento de Comisiones y Contratos (Solo Administrador)
+  const handleUpdateLeadCommission = useCallback((leadId, commissionData, toastText = 'Seguimiento de comisión actualizado') => {
+    if (currentUserRef.current?.role !== 'admin') return;
+
+    const targetLead = leads.find(l => l.id === leadId);
+    storage.updateLeadCommission(leadId, commissionData);
+    setLeads(prev => prev.map(l => (
+      l.id === leadId
+        ? { ...l, commissionData, updatedAt: new Date().toISOString() }
+        : l
+    )));
+    setSelectedLead(prev => (
+      prev?.id === leadId
+        ? { ...prev, commissionData, updatedAt: new Date().toISOString() }
+        : prev
+    ));
+    showToast(toastText);
+
+    if (CLOUD_ENABLED) {
+      supabaseService.saveLeadCommission(leadId, commissionData, targetLead?.checklistData).catch(err => {
+        console.error('Error guardando comisión en Supabase:', err);
+        showToast('Error al sincronizar comisión en Supabase');
+      });
+    }
+  }, [leads, showToast]);
+
   // Sincronizar en vivo cualquier venta cerrada en el CRM como VENDIDO en los catálogos del Cotizador y Planos
   const { effectiveJardinesLots, effectiveLotezasoLots } = useMemo(() => {
     const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
@@ -1017,6 +1044,16 @@ export default function App() {
               onQuoteLot={handleQuoteLotFromPlan}
               onSelectLead={(lead) => setSelectedLead(lead)}
               onToggleLotBlocked={isAdmin ? handleToggleLotBlocked : undefined}
+            />
+          )}
+
+          {/* 5c. Comisiones (Solo Administrador) */}
+          {currentTab === 'commissions' && isAdmin && (
+            <CommissionsView
+              leads={leads}
+              users={users}
+              currentUser={currentUser}
+              onUpdateLeadCommission={handleUpdateLeadCommission}
             />
           )}
 

@@ -15,6 +15,7 @@ import {
   Handshake,
   Calculator,
   Map as MapIcon,
+  BadgeDollarSign,
   X
 } from 'lucide-react';
 
@@ -51,6 +52,10 @@ function Sidebar({
   const salesCount = isAdmin
     ? leads.filter(l => l.status === 'cerrado' || l.status === 'separado').length
     : leads.filter(l => l.advisorId === currentUser?.id && (l.status === 'cerrado' || l.status === 'separado')).length;
+
+  const closedSalesCount = isAdmin
+    ? leads.filter(l => l.status === 'cerrado').length
+    : 0;
 
   return (
     <>
@@ -448,6 +453,37 @@ function Sidebar({
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {/* Comisiones (Solo Administrador) */}
+              {!isCollapsed ? (
+                <button
+                  onClick={() => setCurrentTab('commissions')}
+                  className={`crm-nav-item nav-commissions ${currentTab === 'commissions' ? 'active' : ''}`}
+                  title="Comisiones y Seguimiento de Contratos"
+                >
+                  <div className="crm-nav-icon-box">
+                    <BadgeDollarSign size={17} strokeWidth={2.2} />
+                  </div>
+                  <span className="crm-nav-label">Comisiones</span>
+                  {closedSalesCount > 0 && (
+                    <span className="crm-nav-pill-badge" style={{
+                      fontSize: '0.72rem',
+                      color: currentTab === 'commissions' ? '#b45309' : '#92400e',
+                      background: currentTab === 'commissions' ? '#ffffff' : '#fef3c7'
+                    }}>
+                      {closedSalesCount}
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <button
+                  onClick={() => setCurrentTab('commissions')}
+                  className={`crm-nav-item-collapsed nav-commissions ${currentTab === 'commissions' ? 'active' : ''}`}
+                  title={`Comisiones (${closedSalesCount} ventas cerradas)`}
+                >
+                  <BadgeDollarSign size={19} strokeWidth={2.2} />
+                </button>
+              )}
+
               {/* 5. Gestión de Usuarios */}
               {!isCollapsed ? (
                 <button
