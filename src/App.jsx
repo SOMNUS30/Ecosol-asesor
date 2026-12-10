@@ -410,7 +410,20 @@ export default function App() {
       return lot;
     });
 
-    if (!changed) return;
+    if (!changed) {
+      updatedLots.push({
+        id: targetLot.id || `${isLotezaso ? 'lotz' : 'jds'}-${targetLot.mz}-${targetLot.lote}`,
+        project: projectKey,
+        etapa: targetLot.etapa || 1,
+        mz: targetLot.mz,
+        lote: Number(targetLot.lote) || targetLot.lote,
+        metraje: Number(targetLot.metraje || targetLot.planArea) || 0,
+        precio: Number(targetLot.precio) || (isLotezaso ? 14490 : 0),
+        precioM2: Number(targetLot.precioM2) || 0,
+        referencia: targetLot.referencia || 'ESTÁNDAR',
+        estado: nextEstado
+      });
+    }
 
     const now = new Date().toISOString();
     if (isLotezaso) {
@@ -994,10 +1007,11 @@ export default function App() {
             />
           )}
 
-          {/* 5b. Planos Interactivos */}
+          {/* 5b. Planos Interactivos (ECOSOL / Lotezaso) */}
           {currentTab === 'plans' && (
             <PlansView
               jardinesLots={effectiveJardinesLots}
+              lotezasoLots={effectiveLotezasoLots}
               leads={leads}
               currentUser={currentUser}
               onQuoteLot={handleQuoteLotFromPlan}

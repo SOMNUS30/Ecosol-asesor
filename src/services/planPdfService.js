@@ -47,6 +47,9 @@ const FILTER_TAGS = {
  */
 export async function exportPlanToPdf({
   baseCanvas = null,
+  svgUrl = '/planos/jardines-del-sol.svg?v=2',
+  planFilePrefix = 'Plano_Jardines_del_Sol',
+  viewBox = PLAN_VIEWBOX,
   lots = [],
   filterMode = 'TODOS',
   etapaFilter = 'TODAS',
@@ -59,25 +62,29 @@ export async function exportPlanToPdf({
   },
   fillOpacity = 0.45
 }) {
-  const planW = PLAN_VIEWBOX.width;   // 1191 pt
-  const planH = PLAN_VIEWBOX.height;  // 1684 pt
+  const planW = viewBox?.width || PLAN_VIEWBOX.width;   // 1191 pt
+  const planH = viewBox?.height || PLAN_VIEWBOX.height;  // 1684 pt
 
-  // 1. Prepare offscreen HiDPI canvas (reuse already-rasterized canvas if high-res, else rasterize SVG)
+  // 1. Prepare offscreen HiDPI canvas (use ultra-crisp 4x scale for Lotezaso fine lettering on desktop)
   const exportCanvas = document.createElement('canvas');
   let cw;
   let ch;
 
+  const isLotezaso = String(planFilePrefix || '').toUpperCase().includes('LOTEZASO');
+  const lowRam = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4;
+  const targetScale = isLotezaso ? (lowRam ? 2.6 : 4.0) : (lowRam ? 2.2 : 2.8);
+
   const hasReadyBaseCanvas =
-    baseCanvas && baseCanvas.width >= planW * 1.5 && baseCanvas.height >= planH * 1.5;
+    baseCanvas &&
+    baseCanvas.width >= planW * targetScale * 0.92 &&
+    baseCanvas.height >= planH * targetScale * 0.92;
 
   if (hasReadyBaseCanvas) {
     cw = baseCanvas.width;
     ch = baseCanvas.height;
   } else {
-    const lowRam = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4;
-    const renderScale = lowRam ? 2.2 : 2.6;
-    cw = Math.round(planW * renderScale);
-    ch = Math.round(planH * renderScale);
+    cw = Math.round(planW * targetScale);
+    ch = Math.round(planH * targetScale);
   }
 
   exportCanvas.width = cw;
@@ -96,7 +103,7 @@ export async function exportPlanToPdf({
   if (hasReadyBaseCanvas) {
     ctx.drawImage(baseCanvas, 0, 0, cw, ch);
   } else {
-    const svgImg = await loadSvgImage('/planos/jardines-del-sol.svg?v=2');
+    const svgImg = await loadSvgImage(svgUrl);
     ctx.drawImage(svgImg, 0, 0, cw, ch);
   }
 
@@ -177,7 +184,7 @@ export async function exportPlanToPdf({
   const fileTag = FILTER_TAGS[filterMode] || 'Completo';
   const isoDate = new Date().toISOString().slice(0, 10);
   const mzPart = activeMzFilter ? `_Mz_${activeMzFilter.replace(/[^A-Z0-9]/gi, '')}` : '';
-  const filename = `Plano_Jardines_del_Sol_${fileTag}${mzPart}_${isoDate}.pdf`;
+  const filename = `${planFilePrefix}_${fileTag}${mzPart}_${isoDate}.pdf`;
 
   const link = document.createElement('a');
   link.href = url;

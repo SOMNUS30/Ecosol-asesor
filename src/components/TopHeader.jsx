@@ -59,7 +59,7 @@ function TopHeader({
       case 'quote':
         return 'Consulta precios, aplica descuentos y simula planes de pago en cuotas para Jardines del Sol y Lotezaso';
       case 'plans':
-        return 'Visor interactivo tipo mapa con medidas exactas, disponibilidad en vivo y cotización directa por lote';
+        return 'Visor interactivo de ECOSOL (Jardines del Sol) y Lotezaso con medidas exactas, disponibilidad y exportación PDF';
       case 'users':
         return 'Administración del equipo comercial de asesores inmobiliarios';
       case 'settings':

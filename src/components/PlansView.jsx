@@ -29,6 +29,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { JARDINES_PLAN_LOTS, PLAN_VIEWBOX } from '../data/jardinesDelSolPlanData';
+import { LOTEZASO_PLAN_LOTS, LOTEZASO_VIEWBOX } from '../data/lotezasoPlanData';
 import { exportPlanToPdf } from '../services/planPdfService';
 
 const COLORS_STORAGE_KEY = 'ecosol_plan_status_colors_v1';
@@ -60,8 +61,9 @@ const normMz = (val) =>
     .replace(/[´’`]/g, "'")
     .replace(/\s+/g, '');
 
-// Memoized 690-polygon vector overlay: NEVER re-renders during drag, zoom, or mouse hover!
+// Memoized precision vector overlay: NEVER re-renders during drag, zoom, or mouse hover!
 const LotPolygonsOverlay = React.memo(function LotPolygonsOverlay({
+  viewBox = PLAN_VIEWBOX,
   lots,
   etapaFilter,
   statusFilter,
@@ -76,9 +78,9 @@ const LotPolygonsOverlay = React.memo(function LotPolygonsOverlay({
 }) {
   return (
     <svg
-      viewBox={`0 0 ${PLAN_VIEWBOX.width} ${PLAN_VIEWBOX.height}`}
-      width={PLAN_VIEWBOX.width}
-      height={PLAN_VIEWBOX.height}
+      viewBox={`0 0 ${viewBox.width} ${viewBox.height}`}
+      width={viewBox.width}
+      height={viewBox.height}
       shapeRendering="optimizeSpeed"
       style={{
         position: 'absolute',
@@ -163,7 +165,9 @@ const LotPolygonsOverlay = React.memo(function LotPolygonsOverlay({
 });
 
 export default function PlansView({
+  initialPlan = 'ecosol',
   jardinesLots = [],
+  lotezasoLots = [],
   leads = [],
   currentUser,
   onQuoteLot,
@@ -171,6 +175,37 @@ export default function PlansView({
   onToggleLotBlocked
 }) {
   const isAdmin = currentUser?.role === 'admin';
+  const [activePlan, setActivePlan] = useState(initialPlan);
+  const isLotezasoPlan = activePlan === 'lotezaso';
+
+  const planConfig = useMemo(() => {
+    if (isLotezasoPlan) {
+      return {
+        key: 'lotezaso',
+        projectKey: 'LOTEZASO',
+        displayName: 'Lotezaso',
+        brandColor: '#c2410c',
+        svgUrl: '/planos/lotezaso.svg?v=1',
+        svgDownloadName: 'Plano_Lotezaso_ECOSOL.svg',
+        pdfPrefix: 'Plano_Lotezaso',
+        planLots: LOTEZASO_PLAN_LOTS,
+        viewBox: LOTEZASO_VIEWBOX,
+        mzPlaceholder: 'Manzana (ej: A, K1, Ñ)'
+      };
+    }
+    return {
+      key: 'ecosol',
+      projectKey: 'JARDINES DEL SOL',
+      displayName: 'Jardines del Sol',
+      brandColor: '#047857',
+      svgUrl: '/planos/jardines-del-sol.svg?v=2',
+      svgDownloadName: 'Plano_Jardines_del_Sol_ECOSOL.svg',
+      pdfPrefix: 'Plano_Jardines_del_Sol',
+      planLots: JARDINES_PLAN_LOTS,
+      viewBox: PLAN_VIEWBOX,
+      mzPlaceholder: "Manzana (ej: A, K')"
+    };
+  }, [isLotezasoPlan]);
   // Custom status colors persisted in localStorage
   const [statusColors, setStatusColors] = useState(() => {
     try {
@@ -206,10 +241,20 @@ export default function PlansView({
   const [planError, setPlanError] = useState(false);
   const [useFallbackImg, setUseFallbackImg] = useState(false);
 
-  // Refs for zero-rerender 60 FPS pan/zoom/tooltip
+  // Refs for zero-rerender 60 FPS pan/zoom/tooltip + adaptive HiDPI vector sharpness
   const viewportRef = useRef(null);
   const stageRef = useRef(null);
+  const overlayStageRef = useRef(null);
   const canvasRef = useRef(null);
+  const hdCanvasRef = useRef(null);
+  const svgBodyRef = useRef(null);
+  const hdTimerRef = useRef(null);
+  const hdRenderIdRef = useRef(0);
+  const planViewBoxRef = useRef(planConfig.viewBox);
+  planViewBoxRef.current = planConfig.viewBox;
+  const isLotezasoRef = useRef(isLotezasoPlan);
+  isLotezasoRef.current = isLotezasoPlan;
+
   const zoomLabelRef = useRef(null);
   const tooltipRef = useRef(null);
   const tooltipTitleRef = useRef(null);
@@ -240,60 +285,196 @@ export default function PlansView({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showPdfMenu]);
 
-  // Pre-rasterize the vector SVG ONCE into a single HiDPI GPU canvas texture for 60 FPS on low-end PCs
+  // Reset filters, selection & HD sharpness cache whenever user switches between ECOSOL and Lotezaso plans
+  useEffect(() => {
+    setSelectedLotId(null);
+    setMzInput('');
+    setLoteInput('');
+    setActiveMzFilter('');
+    setEtapaFilter('TODAS');
+    setStatusFilter('TODOS');
+    setSearchError('');
+    setShowPdfMenu(false);
+    setPlanReady(false);
+    setPlanError(false);
+    setUseFallbackImg(false);
+    svgBodyRef.current = null;
+    hdRenderIdRef.current += 1;
+    if (hdTimerRef.current) clearTimeout(hdTimerRef.current);
+    if (hdCanvasRef.current) {
+      hdCanvasRef.current.style.opacity = '0';
+      const hCtx = hdCanvasRef.current.getContext('2d');
+      if (hCtx) hCtx.clearRect(0, 0, hdCanvasRef.current.width, hdCanvasRef.current.height);
+    }
+  }, [planConfig.key]);
+
+  // Adaptive Viewport-Cropped Vector Sharpness Engine:
+  // Renders ONLY the visible SVG viewBox slice onto a lightweight viewport-sized canvas
+  // after pan/zoom stops -> crystal-clear vector text even at 2400% zoom with ~3-5 MB RAM!
+  const scheduleHdRender = useCallback((x, y, scale, delayMs = 150) => {
+    hdRenderIdRef.current += 1;
+    const renderId = hdRenderIdRef.current;
+    if (hdTimerRef.current) clearTimeout(hdTimerRef.current);
+
+    const hdCanvas = hdCanvasRef.current;
+    if (hdCanvas) {
+      hdCanvas.style.opacity = '0';
+    }
+
+    const minScaleForHd = isLotezasoRef.current ? 0.5 : 1.35;
+    if (scale < minScaleForHd) return;
+
+    hdTimerRef.current = setTimeout(() => {
+      if (renderId !== hdRenderIdRef.current) return;
+      if (dragRef.current.active || pinchRef.current.active) return;
+
+      const svgBody = svgBodyRef.current;
+      const el = viewportRef.current;
+      const targetCanvas = hdCanvasRef.current;
+      if (!svgBody || !el || !targetCanvas) return;
+
+      const vw = el.clientWidth;
+      const vh = el.clientHeight;
+      if (!vw || !vh) return;
+
+      const lowRam = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4;
+      const dpr = Math.min(window.devicePixelRatio || 1, lowRam ? 1.5 : 2);
+      const cw = Math.max(1, Math.round(vw * dpr));
+      const ch = Math.max(1, Math.round(vh * dpr));
+
+      const vx = -x / scale;
+      const vy = -y / scale;
+      const vWidth = vw / scale;
+      const vHeight = vh / scale;
+
+      const croppedSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx.toFixed(3)} ${vy.toFixed(3)} ${vWidth.toFixed(3)} ${vHeight.toFixed(3)}" width="${cw}" height="${ch}" preserveAspectRatio="none">${svgBody}`;
+      const blob = new Blob([croppedSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        URL.revokeObjectURL(blobUrl);
+        if (renderId !== hdRenderIdRef.current) return;
+        const c = hdCanvasRef.current;
+        if (!c) return;
+        if (c.width !== cw || c.height !== ch) {
+          c.width = cw;
+          c.height = ch;
+        }
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, cw, ch);
+        c.style.opacity = '1';
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(blobUrl);
+      };
+      img.src = blobUrl;
+    }, delayMs);
+  }, []);
+
+  // Fetch SVG once -> cache inner vector body for infinite zoom sharpness + rasterize base 60 FPS canvas
   useEffect(() => {
     let cancelled = false;
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
-      if (cancelled) return;
-      const canvas = canvasRef.current;
-      if (!canvas) {
-        setUseFallbackImg(true);
-        setPlanReady(true);
-        return;
-      }
-      try {
-        // Use 3x crisp resolution on desktop (3573x5052) and 2.2x on mobile/small RAM devices
-        const isSmallScreen = window.innerWidth <= 768;
-        const lowRam = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4;
-        const renderScale = isSmallScreen ? 2.0 : lowRam ? 2.4 : 3.0;
-        const cw = Math.round(PLAN_VIEWBOX.width * renderScale);
-        const ch = Math.round(PLAN_VIEWBOX.height * renderScale);
-        canvas.width = cw;
-        canvas.height = ch;
-        const ctx = canvas.getContext('2d', { alpha: false });
-        if (!ctx) {
+    let baseBlobUrl = null;
+
+    const rasterizeBaseImage = (srcUrl) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (baseBlobUrl) {
+          URL.revokeObjectURL(baseBlobUrl);
+          baseBlobUrl = null;
+        }
+        if (cancelled) return;
+        const canvas = canvasRef.current;
+        if (!canvas) {
           setUseFallbackImg(true);
           setPlanReady(true);
           return;
         }
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, cw, ch);
-        setPlanReady(true);
-      } catch {
-        setUseFallbackImg(true);
-        setPlanReady(true);
-      }
+        try {
+          // Base full-plan GPU texture: fast 60 FPS during drag/zoom even on low-end PCs
+          const isSmallScreen = window.innerWidth <= 768;
+          const lowRam = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4;
+          const renderScale = isSmallScreen ? 2.0 : lowRam ? 2.4 : 3.0;
+          const cw = Math.round(planConfig.viewBox.width * renderScale);
+          const ch = Math.round(planConfig.viewBox.height * renderScale);
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext('2d', { alpha: false });
+          if (!ctx) {
+            setUseFallbackImg(true);
+            setPlanReady(true);
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, cw, ch);
+          setPlanReady(true);
+          // Immediately sharpen current viewport once base texture is ready
+          const { x, y, scale } = transformRef.current;
+          scheduleHdRender(x, y, scale, 80);
+        } catch {
+          setUseFallbackImg(true);
+          setPlanReady(true);
+        }
+      };
+      img.onerror = () => {
+        if (baseBlobUrl) {
+          URL.revokeObjectURL(baseBlobUrl);
+          baseBlobUrl = null;
+        }
+        if (!cancelled) setPlanError(true);
+      };
+      img.src = srcUrl;
     };
-    img.onerror = () => {
-      if (!cancelled) setPlanError(true);
-    };
-    img.src = '/planos/jardines-del-sol.svg?v=2';
+
+    fetch(planConfig.svgUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((svgText) => {
+        if (cancelled) return;
+        const bodyMatchIdx = svgText.search(/<svg[^>]*>/i);
+        if (bodyMatchIdx !== -1) {
+          const openTagEnd = svgText.indexOf('>', bodyMatchIdx);
+          if (openTagEnd !== -1) {
+            svgBodyRef.current = svgText.slice(openTagEnd + 1);
+          }
+        }
+        const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+        baseBlobUrl = URL.createObjectURL(blob);
+        rasterizeBaseImage(baseBlobUrl);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          // Fallback to direct image load if fetch fails
+          rasterizeBaseImage(planConfig.svgUrl);
+        }
+      });
+
     return () => {
       cancelled = true;
+      if (baseBlobUrl) URL.revokeObjectURL(baseBlobUrl);
     };
-  }, []);
+  }, [planConfig.svgUrl, planConfig.viewBox.width, planConfig.viewBox.height, scheduleHdRender]);
 
-  // Index live Cotizador inventory (jardinesLots) + live CRM leads (separado / cerrado)
+  // Index live Cotizador inventory + live CRM leads (separado / cerrado) for the active plan
+  const activeInventory = isLotezasoPlan ? lotezasoLots : jardinesLots;
+
   const mergedLots = useMemo(() => {
     const invById = new globalThis.Map();
     const invByKey = new globalThis.Map();
 
-    (jardinesLots || []).forEach((item) => {
+    (activeInventory || []).forEach((item) => {
       if (!item) return;
       invById.set(item.id, item);
       const mz = normMz(item.mz);
@@ -310,7 +491,11 @@ export default function PlansView({
     const crmByKey = new globalThis.Map();
     (leads || []).forEach((lead) => {
       const proj = (lead.project || lead.interest || '').toUpperCase();
-      if (!proj.includes('JARDINES') && lead.project) return;
+      if (isLotezasoPlan) {
+        if (!proj.includes('LOTEZASO')) return;
+      } else {
+        if (!proj.includes('JARDINES') && lead.project) return;
+      }
       if (!lead.mz || !lead.lote) return;
       if (lead.status !== 'separado' && lead.status !== 'cerrado') return;
       const key = `${normMz(lead.mz)}|${Number(lead.lote)}`;
@@ -320,7 +505,7 @@ export default function PlansView({
       }
     });
 
-    return JARDINES_PLAN_LOTS.map((planLot) => {
+    return planConfig.planLots.map((planLot) => {
       const planMzNorm = normMz(planLot.planMz || planLot.mz);
       const invMzNorm = normMz(planLot.mz);
       const loteNum = Number(planLot.lote);
@@ -331,14 +516,14 @@ export default function PlansView({
         invByKey.get(`${planMzNorm}|${loteNum}`) ||
         null;
 
-      if (!inv) return null;
+      if (!inv && !isLotezasoPlan) return null;
 
       const crmLead =
         crmByKey.get(`${invMzNorm}|${loteNum}`) ||
         crmByKey.get(`${planMzNorm}|${loteNum}`) ||
         null;
 
-      const rawInvEstado = String(inv.estado || 'DISPONIBLE').trim().toUpperCase();
+      const rawInvEstado = String(inv?.estado || 'DISPONIBLE').trim().toUpperCase();
 
       let estado = 'DISPONIBLE';
       if (rawInvEstado === 'VENDIDO' || crmLead?.status === 'cerrado') {
@@ -353,26 +538,41 @@ export default function PlansView({
         estado = 'RESERVADO';
       }
 
-      const metraje = Number(inv.metraje) || planLot.planArea;
-      const precio = Number(inv.precio) || 0;
-      const precioM2 = inv.precioM2 || (precio > 0 && metraje > 0 ? +(precio / metraje).toFixed(2) : 0);
+      const metraje = Number(inv?.metraje) || planLot.planArea;
+      const precio = Number(inv?.precio) || (isLotezasoPlan ? 14490 : 0);
+      const precioM2 = inv?.precioM2 || (precio > 0 && metraje > 0 ? +(precio / metraje).toFixed(2) : 0);
+      const defaultRef = isLotezasoPlan
+        ? (metraje <= 3000 ? 'LOTE CAMPESTRE (~2,000 m²)' : 'MACROLOTE (~10,000 m²)')
+        : 'ESTÁNDAR';
 
       return {
         ...planLot,
-        id: inv.id || planLot.id,
-        etapa: inv.etapa,
-        mz: inv.mz,
-        lote: inv.lote,
+        id: inv?.id || planLot.id,
+        project: planConfig.projectKey,
+        etapa: inv?.etapa || planLot.etapa || 1,
+        mz: inv?.mz || planLot.mz,
+        lote: inv?.lote ?? planLot.lote,
         metraje,
         precio,
         precioM2,
-        referencia: inv.referencia || 'ESTÁNDAR',
+        referencia: inv?.referencia || defaultRef,
         estado,
         crmLead,
-        invLot: inv
+        invLot: inv || {
+          id: planLot.id,
+          project: planConfig.projectKey,
+          etapa: 1,
+          mz: planLot.mz,
+          lote: planLot.lote,
+          metraje,
+          precio,
+          precioM2,
+          referencia: defaultRef,
+          estado
+        }
       };
     }).filter(Boolean);
-  }, [jardinesLots, leads]);
+  }, [activeInventory, leads, isLotezasoPlan, planConfig.planLots, planConfig.projectKey]);
 
   const lotById = useMemo(() => {
     const m = new globalThis.Map();
@@ -427,22 +627,43 @@ export default function PlansView({
     transformRef.current = { x, y, scale };
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
+      const transition = animate ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      const transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
       const stage = stageRef.current;
       if (stage) {
-        stage.style.transition = animate ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-        stage.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+        stage.style.transition = transition;
+        stage.style.transform = transform;
+      }
+      const overlayStage = overlayStageRef.current;
+      if (overlayStage) {
+        overlayStage.style.transition = transition;
+        overlayStage.style.transform = transform;
       }
       if (zoomLabelRef.current) {
         zoomLabelRef.current.textContent = `Zoom: ${Math.round(scale * 100)}%`;
       }
     });
-  }, []);
+    scheduleHdRender(x, y, scale, animate ? 380 : 150);
+  }, [scheduleHdRender]);
 
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (hdTimerRef.current) clearTimeout(hdTimerRef.current);
     };
   }, []);
+
+  // Re-sharpen HD viewport canvas if viewport resizes (e.g. opening/closing lot detail panel)
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const { x, y, scale } = transformRef.current;
+      scheduleHdRender(x, y, scale, 120);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [scheduleHdRender]);
 
   // Fit entire plan centered in viewport
   const fitToViewport = useCallback((animate = false) => {
@@ -451,11 +672,12 @@ export default function PlansView({
     const vw = el.clientWidth;
     const vh = el.clientHeight;
     if (!vw || !vh) return;
+    const vb = planViewBoxRef.current;
     const pad = 18;
-    const scale = Math.min((vw - pad * 2) / PLAN_VIEWBOX.width, (vh - pad * 2) / PLAN_VIEWBOX.height);
+    const scale = Math.min((vw - pad * 2) / vb.width, (vh - pad * 2) / vb.height);
     const clampedScale = Math.max(0.25, Math.min(2.5, scale));
-    const x = (vw - PLAN_VIEWBOX.width * clampedScale) / 2;
-    const y = (vh - PLAN_VIEWBOX.height * clampedScale) / 2;
+    const x = (vw - vb.width * clampedScale) / 2;
+    const y = (vh - vb.height * clampedScale) / 2;
     applyTransform(x, y, clampedScale, animate);
   }, [applyTransform]);
 
@@ -467,9 +689,11 @@ export default function PlansView({
     const vh = el.clientHeight;
     if (!vw || !vh) return;
     const [x1, y1, x2, y2] = lot.bbox;
-    const bw = Math.max(12, x2 - x1);
-    const bh = Math.max(12, y2 - y1);
-    const targetScale = Math.min(9, Math.max(3.4, Math.min((vw * 0.24) / bw, (vh * 0.28) / bh)));
+    const bw = Math.max(8, x2 - x1);
+    const bh = Math.max(8, y2 - y1);
+    const maxFly = isLotezasoRef.current ? 16 : 10;
+    const minFly = isLotezasoRef.current ? 4.2 : 3.4;
+    const targetScale = Math.min(maxFly, Math.max(minFly, Math.min((vw * 0.28) / bw, (vh * 0.30) / bh)));
     const x = vw / 2 - lot.cx * targetScale;
     const y = vh / 2 - lot.cy * targetScale;
     applyTransform(x, y, targetScale, true);
@@ -478,7 +702,7 @@ export default function PlansView({
   useEffect(() => {
     const t = setTimeout(() => fitToViewport(false), 50);
     return () => clearTimeout(t);
-  }, [fitToViewport, isFullscreen]);
+  }, [fitToViewport, isFullscreen, planConfig.key]);
 
   // Smooth mouse-wheel zoom centered on cursor (direct GPU RAF, zero re-renders)
   useEffect(() => {
@@ -491,7 +715,8 @@ export default function PlansView({
       const mouseY = e.clientY - rect.top;
       const { x, y, scale } = transformRef.current;
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
-      const nextScale = Math.min(14, Math.max(0.25, scale * factor));
+      const maxZoom = isLotezasoRef.current ? 24 : 18;
+      const nextScale = Math.min(maxZoom, Math.max(0.25, scale * factor));
       const ratio = nextScale / scale;
       const nextX = mouseX - (mouseX - x) * ratio;
       const nextY = mouseY - (mouseY - y) * ratio;
@@ -507,7 +732,8 @@ export default function PlansView({
     const cx = el.clientWidth / 2;
     const cy = el.clientHeight / 2;
     const { x, y, scale } = transformRef.current;
-    const nextScale = Math.min(14, Math.max(0.25, scale * factor));
+    const maxZoom = isLotezasoRef.current ? 24 : 18;
+    const nextScale = Math.min(maxZoom, Math.max(0.25, scale * factor));
     const ratio = nextScale / scale;
     applyTransform(
       cx - (cx - x) * ratio,
@@ -582,8 +808,13 @@ export default function PlansView({
   };
 
   const handleMouseUp = () => {
+    const wasMoved = dragRef.current.active && dragRef.current.moved;
     dragRef.current.active = false;
     if (viewportRef.current) viewportRef.current.style.cursor = 'grab';
+    if (wasMoved) {
+      const { x, y, scale } = transformRef.current;
+      scheduleHdRender(x, y, scale, 80);
+    }
   };
 
   // Touch pan & pinch-to-zoom handlers (zero React re-renders!)
@@ -632,7 +863,8 @@ export default function PlansView({
       const newDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
       if (pinchRef.current.dist < 10) return;
       const ratio = newDist / pinchRef.current.dist;
-      const nextScale = Math.min(14, Math.max(0.25, pinchRef.current.origScale * ratio));
+      const maxZoom = isLotezasoRef.current ? 24 : 18;
+      const nextScale = Math.min(maxZoom, Math.max(0.25, pinchRef.current.origScale * ratio));
       const actualRatio = nextScale / pinchRef.current.origScale;
       applyTransform(
         pinchRef.current.midX - (pinchRef.current.midX - pinchRef.current.origX) * actualRatio,
@@ -644,8 +876,13 @@ export default function PlansView({
   };
 
   const handleTouchEnd = () => {
+    const wasActive = dragRef.current.active || pinchRef.current.active;
     dragRef.current.active = false;
     pinchRef.current.active = false;
+    if (wasActive) {
+      const { x, y, scale } = transformRef.current;
+      scheduleHdRender(x, y, scale, 90);
+    }
   };
 
   const handleLotClick = useCallback((lotId) => {
@@ -740,6 +977,9 @@ export default function PlansView({
     try {
       await exportPlanToPdf({
         baseCanvas: canvasRef.current,
+        svgUrl: planConfig.svgUrl,
+        planFilePrefix: planConfig.pdfPrefix,
+        viewBox: planConfig.viewBox,
         lots: mergedLots,
         filterMode: mode,
         etapaFilter,
@@ -793,23 +1033,62 @@ export default function PlansView({
             flexWrap: 'wrap'
           }}
         >
-          {/* Project title pill */}
+          {/* Selector de Plano en la interfaz: ECOSOL (Jardines del Sol) / Lotezaso */}
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
-              background: '#047857',
-              color: '#ffffff',
-              padding: '7px 13px',
+              gap: '4px',
+              background: '#f1f5f9',
+              padding: '3px',
               borderRadius: '12px',
-              fontSize: '0.8rem',
-              fontWeight: 800,
-              whiteSpace: 'nowrap'
+              border: '1px solid var(--border-color)'
             }}
           >
-            <MapIcon size={15} strokeWidth={2.4} />
-            <span>Jardines del Sol</span>
+            <button
+              type="button"
+              onClick={() => setActivePlan('ecosol')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: !isLotezasoPlan ? '#047857' : 'transparent',
+                color: !isLotezasoPlan ? '#ffffff' : '#475569',
+                border: 'none',
+                padding: '6px 12px',
+                borderRadius: '9px',
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+              title="Ver plano ECOSOL (Jardines del Sol)"
+            >
+              <MapIcon size={13} strokeWidth={2.4} />
+              <span>ECOSOL (Jardines del Sol)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActivePlan('lotezaso')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: isLotezasoPlan ? '#c2410c' : 'transparent',
+                color: isLotezasoPlan ? '#ffffff' : '#475569',
+                border: 'none',
+                padding: '6px 12px',
+                borderRadius: '9px',
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+              title="Ver plano Lotezaso"
+            >
+              <MapIcon size={13} strokeWidth={2.4} />
+              <span>Lotezaso</span>
+            </button>
           </div>
 
           <form
@@ -822,8 +1101,8 @@ export default function PlansView({
               flex: '1 1 360px'
             }}
           >
-            {/* Etapa Selector (strictly from live inventory) */}
-            {etapas.length > 1 ? (
+            {/* Etapa Selector (strictly from live inventory, only for projects with Etapas) */}
+            {!isLotezasoPlan && etapas.length > 1 ? (
               <select
                 value={etapaFilter}
                 onChange={(e) => {
@@ -848,7 +1127,7 @@ export default function PlansView({
                 ))}
               </select>
             ) : (
-              etapas.length === 1 && (
+              !isLotezasoPlan && etapas.length === 1 && (
                 <div
                   style={{
                     padding: '7px 12px',
@@ -869,7 +1148,7 @@ export default function PlansView({
             {/* Manzana Search Input */}
             <input
               type="text"
-              placeholder="Manzana (ej: A, K')"
+              placeholder={planConfig.mzPlaceholder}
               value={mzInput}
               onChange={(e) => {
                 setMzInput(e.target.value.toUpperCase());
@@ -1122,8 +1401,8 @@ export default function PlansView({
             </div>
 
             <a
-              href="/planos/jardines-del-sol.svg?v=2"
-              download="Plano_Jardines_del_Sol_ECOSOL.svg"
+              href={planConfig.svgUrl}
+              download={planConfig.svgDownloadName}
               className="btn btn-secondary btn-sm"
               style={{
                 borderRadius: '10px',
@@ -1373,20 +1652,21 @@ export default function PlansView({
             boxShadow: 'inset 0 2px 10px rgba(15, 23, 42, 0.06)'
           }}
         >
-          {/* GPU-Accelerated Stage Layer */}
+          {/* Layer 1: GPU-Accelerated Base Texture Stage (Locked 60 FPS during drag & zoom) */}
           <div
             ref={stageRef}
             style={{
               position: 'absolute',
               left: 0,
               top: 0,
-              width: `${PLAN_VIEWBOX.width}px`,
-              height: `${PLAN_VIEWBOX.height}px`,
+              width: `${planConfig.viewBox.width}px`,
+              height: `${planConfig.viewBox.height}px`,
               transformOrigin: '0 0',
               willChange: 'transform',
               background: '#ffffff',
               boxShadow: '0 10px 40px rgba(15, 23, 42, 0.18)',
-              contain: 'layout style'
+              contain: 'layout style',
+              zIndex: 1
             }}
           >
             {/* Pre-rasterized HiDPI Canvas (Single GPU texture -> 60 FPS even on low-end PCs!) */}
@@ -1404,8 +1684,8 @@ export default function PlansView({
               />
             ) : (
               <img
-                src="/planos/jardines-del-sol.svg?v=2"
-                alt="Plano Oficial Jardines del Sol - ECOSOL Inmobiliaria"
+                src={planConfig.svgUrl}
+                alt={`Plano Oficial ${planConfig.displayName} - ECOSOL Inmobiliaria`}
                 draggable={false}
                 style={{
                   position: 'absolute',
@@ -1417,9 +1697,41 @@ export default function PlansView({
                 }}
               />
             )}
+          </div>
 
-            {/* Memoized Precision Clickable Vector Lot Polygons Overlay */}
+          {/* Layer 2: Adaptive Viewport-Cropped Vector Sharpness Canvas (Infinite crisp detail on stop, ~3-5 MB RAM) */}
+          <canvas
+            ref={hdCanvasRef}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              display: 'block',
+              pointerEvents: 'none',
+              opacity: 0,
+              transition: 'opacity 0.08s ease-out',
+              zIndex: 2
+            }}
+          />
+
+          {/* Layer 3: GPU-Synced Clickable Vector Lot Polygons Overlay (Always sharp & interactive on top) */}
+          <div
+            ref={overlayStageRef}
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: `${planConfig.viewBox.width}px`,
+              height: `${planConfig.viewBox.height}px`,
+              transformOrigin: '0 0',
+              willChange: 'transform',
+              contain: 'layout style',
+              zIndex: 3
+            }}
+          >
             <LotPolygonsOverlay
+              viewBox={planConfig.viewBox}
               lots={mergedLots}
               etapaFilter={etapaFilter}
               statusFilter={statusFilter}
@@ -1497,7 +1809,7 @@ export default function PlansView({
                   color: '#0f172a'
                 }}
               >
-                Optimizando plano de Jardines del Sol...
+                Optimizando plano de {planConfig.displayName}...
               </div>
             </div>
           )}
@@ -1518,7 +1830,7 @@ export default function PlansView({
                 zIndex: 28
               }}
             >
-              No se pudo cargar /planos/jardines-del-sol.svg?v=2. Recarga la página.
+              No se pudo cargar {planConfig.svgUrl}. Recarga la página.
             </div>
           )}
 
@@ -1670,7 +1982,7 @@ export default function PlansView({
                   Manzana {selectedLot.mz} — Lote {selectedLot.lote}
                 </h3>
                 <p style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 600, margin: '2px 0 0 0' }}>
-                  Jardines del Sol • Etapa {selectedLot.etapa}
+                  {planConfig.displayName}{!isLotezasoPlan ? ` • Etapa ${selectedLot.etapa}` : ''}
                 </p>
               </div>
             </div>
@@ -1828,7 +2140,7 @@ export default function PlansView({
                   type="button"
                   onClick={() =>
                     onToggleLotBlocked(
-                      'JARDINES DEL SOL',
+                      planConfig.projectKey,
                       selectedLot,
                       selectedLot.estado !== 'BLOQUEADO'
                     )

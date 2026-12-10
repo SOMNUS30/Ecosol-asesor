@@ -70,30 +70,59 @@ export default function QuoteView({
   // Selected Lot for Quotation Simulator
   const [selectedLot, setSelectedLot] = useState(null);
 
-  // Sync lot sent directly from the interactive Plans viewer
+  // Sync lot sent directly from the interactive Plans viewer (Jardines del Sol o Lotezaso)
   useEffect(() => {
     if (!preselectedLot) return;
-    setActiveProjectTab('jardines');
     const norm = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
     const targetMz = norm(preselectedLot.mz);
     const targetLote = Number(preselectedLot.lote);
-    const found =
-      jardinesData.find((l) => l.id === preselectedLot.id) ||
-      jardinesData.find((l) => norm(l.mz) === targetMz && Number(l.lote) === targetLote) ||
-      preselectedLot.invLot ||
-      null;
-    if (found) {
-      setSelectedLot(found);
-      setMzSearch(String(found.mz));
-      setLoteSearch(String(found.lote));
-      setEtapaFilter('all');
-      setEstadoFilter('all');
-      setReferenciaFilter('all');
-      setCurrentPage(1);
+    const isLotezasoPlan = String(preselectedLot.project || '').toUpperCase().includes('LOTEZASO');
+
+    if (isLotezasoPlan) {
+      setActiveProjectTab('lotezaso');
+      const found =
+        lotezasoData.find((l) => l.id === preselectedLot.id) ||
+        lotezasoData.find((l) => norm(l.mz) === targetMz && Number(l.lote) === targetLote) ||
+        preselectedLot.invLot ||
+        {
+          id: preselectedLot.id,
+          project: 'LOTEZASO',
+          mz: preselectedLot.mz,
+          lote: preselectedLot.lote,
+          metraje: preselectedLot.metraje || preselectedLot.planArea || 10000,
+          precio: preselectedLot.precio || 14490,
+          estado: preselectedLot.estado || 'DISPONIBLE'
+        };
+      setSelectedLotezasoLot(found);
+      setLotezasoMz(String(found.mz));
+      setLotezasoLote(String(found.lote));
+      setLotezasoMetraje(String(found.metraje || 10000));
+      setLotezasoPrecio(String(found.precio || 14490));
+      setLotezasoMzSearch(String(found.mz));
+      setLotezasoLoteSearch(String(found.lote));
+      setLotezasoAreaFilter('all');
+      setLotezasoCurrentPage(1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setActiveProjectTab('jardines');
+      const found =
+        jardinesData.find((l) => l.id === preselectedLot.id) ||
+        jardinesData.find((l) => norm(l.mz) === targetMz && Number(l.lote) === targetLote) ||
+        preselectedLot.invLot ||
+        null;
+      if (found) {
+        setSelectedLot(found);
+        setMzSearch(String(found.mz));
+        setLoteSearch(String(found.lote));
+        setEtapaFilter('all');
+        setEstadoFilter('all');
+        setReferenciaFilter('all');
+        setCurrentPage(1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
     if (onClearPreselectedLot) onClearPreselectedLot();
-  }, [preselectedLot, jardinesData, onClearPreselectedLot]);
+  }, [preselectedLot, jardinesData, lotezasoData, onClearPreselectedLot]);
 
   // Quotation Financial Parameters
   const [discountType, setDiscountType] = useState('amount'); // 'amount' (S/.) or 'percent' (%)
