@@ -12,7 +12,8 @@ import {
   UserCheck,
   RotateCcw,
   Calendar,
-  Edit3
+  Edit3,
+  Trash2
 } from 'lucide-react';
 import DateFilterPopover, { matchesDateFilter, formatDateFilterLabel } from './DateFilterPopover';
 
@@ -145,6 +146,7 @@ export default function CommissionsView({
   // History modal state
   const [historyLeadId, setHistoryLeadId] = useState(null);
   const [historyTab, setHistoryTab] = useState('all'); // 'all' | 'contract' | 'bartolomeo' | 'advisor'
+  const [confirmClearScope, setConfirmClearScope] = useState(null);
 
   // Confirmation modal state for manual status + calendar date updates
   // { leadId, field: 'contract' | 'bartolomeo1' | 'bartolomeo2' | 'advisor', selectedValue, selectedDate }
@@ -377,6 +379,30 @@ export default function CommissionsView({
     }
 
     setEditModal(null);
+  };
+
+  const handleClearLeadHistory = (scope = 'all') => {
+    if (!activeHistoryRow || !onUpdateLeadCommission) return;
+    const { lead, commission } = activeHistoryRow;
+
+    const nextData = {
+      ...commission,
+      contractHistory: scope === 'all' || scope === 'contract' ? [] : commission.contractHistory,
+      bartolomeoHistory: scope === 'all' || scope === 'bartolomeo' ? [] : commission.bartolomeoHistory,
+      advisorHistory: scope === 'all' || scope === 'advisor' ? [] : commission.advisorHistory
+    };
+
+    const scopeLabel =
+      scope === 'contract'
+        ? 'de Contrato'
+        : scope === 'bartolomeo'
+          ? 'de Comisión Bartolomeo'
+          : scope === 'advisor'
+            ? 'de Comisión Asesor'
+            : 'completo';
+
+    onUpdateLeadCommission(lead.id, nextData, `Historial ${scopeLabel} limpiado — ${lead.clientName}`);
+    setConfirmClearScope(null);
   };
 
   const handleClearFilters = () => {
@@ -856,6 +882,7 @@ export default function CommissionsView({
                           onClick={() => {
                             setHistoryLeadId(lead.id);
                             setHistoryTab('all');
+                            setConfirmClearScope(null);
                           }}
                           className="btn btn-secondary btn-sm"
                           style={{
@@ -1064,7 +1091,10 @@ export default function CommissionsView({
       {/* 5. History Audit Trail Modal */}
       {activeHistoryRow && (
         <div
-          onClick={() => setHistoryLeadId(null)}
+          onClick={() => {
+            setHistoryLeadId(null);
+            setConfirmClearScope(null);
+          }}
           style={{
             position: 'fixed',
             inset: 0,
@@ -1110,7 +1140,10 @@ export default function CommissionsView({
               </div>
               <button
                 type="button"
-                onClick={() => setHistoryLeadId(null)}
+                onClick={() => {
+                  setHistoryLeadId(null);
+                  setConfirmClearScope(null);
+                }}
                 style={{ width: '30px', height: '30px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#334155', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
               >
                 <X size={15} />
@@ -1142,37 +1175,93 @@ export default function CommissionsView({
               </div>
             </div>
 
-            {/* Filter Tabs */}
-            <div style={{ padding: '9px 18px', borderBottom: '1px solid var(--border-light)', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {[
-                { id: 'all', label: 'Todo', count: activeHistoryRow.commission.contractHistory.length + activeHistoryRow.commission.bartolomeoHistory.length + activeHistoryRow.commission.advisorHistory.length },
-                { id: 'contract', label: 'Contrato', count: activeHistoryRow.commission.contractHistory.length },
-                { id: 'bartolomeo', label: 'Com. Bartolomeo', count: activeHistoryRow.commission.bartolomeoHistory.length },
-                { id: 'advisor', label: 'Com. Asesor', count: activeHistoryRow.commission.advisorHistory.length }
-              ].map((t) => {
-                const active = historyTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setHistoryTab(t.id)}
-                    style={{
-                      height: '26px',
-                      padding: '0 10px',
-                      borderRadius: '9999px',
-                      border: active ? '1px solid #0f172a' : '1px solid #e2e8f0',
-                      background: active ? '#0f172a' : '#f8fafc',
-                      color: active ? '#ffffff' : '#334155',
-                      fontSize: '0.7rem',
-                      fontWeight: 800,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {t.label} ({t.count})
-                  </button>
-                );
-              })}
+            {/* Filter Tabs + Clear History Action */}
+            <div style={{ padding: '9px 18px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'all', label: 'Todo', count: activeHistoryRow.commission.contractHistory.length + activeHistoryRow.commission.bartolomeoHistory.length + activeHistoryRow.commission.advisorHistory.length },
+                  { id: 'contract', label: 'Contrato', count: activeHistoryRow.commission.contractHistory.length },
+                  { id: 'bartolomeo', label: 'Com. Bartolomeo', count: activeHistoryRow.commission.bartolomeoHistory.length },
+                  { id: 'advisor', label: 'Com. Asesor', count: activeHistoryRow.commission.advisorHistory.length }
+                ].map((t) => {
+                  const active = historyTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        setHistoryTab(t.id);
+                        setConfirmClearScope(null);
+                      }}
+                      style={{
+                        height: '26px',
+                        padding: '0 10px',
+                        borderRadius: '9999px',
+                        border: active ? '1px solid #0f172a' : '1px solid #e2e8f0',
+                        background: active ? '#0f172a' : '#f8fafc',
+                        color: active ? '#ffffff' : '#334155',
+                        fontSize: '0.7rem',
+                        fontWeight: 800,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {t.label} ({t.count})
+                    </button>
+                  );
+                })}
+              </div>
+
+              {combinedHistory.length > 0 && !confirmClearScope && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearScope(historyTab)}
+                  style={{
+                    height: '26px',
+                    padding: '0 10px',
+                    borderRadius: '8px',
+                    border: '1px solid #fecaca',
+                    background: '#fef2f2',
+                    color: '#dc2626',
+                    fontSize: '0.7rem',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                  title="Limpiar historial registrado en esta pestaña"
+                >
+                  <Trash2 size={12} />
+                  <span>{historyTab === 'all' ? 'Limpiar historial' : 'Limpiar pestaña'}</span>
+                </button>
+              )}
             </div>
+
+            {/* Inline Clear Confirmation Banner */}
+            {confirmClearScope && (
+              <div style={{ padding: '10px 18px', background: '#fef2f2', borderBottom: '1px solid #fecaca', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#991b1b' }}>
+                  ¿Limpiar {confirmClearScope === 'all' ? 'todo el historial de este lead' : `el historial de ${confirmClearScope === 'contract' ? 'Contrato' : confirmClearScope === 'bartolomeo' ? 'Com. Bartolomeo' : 'Com. Asesor'}`}? Los estados actuales se mantendrán.
+                </span>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearScope(null)}
+                    style={{ height: '26px', padding: '0 10px', borderRadius: '7px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#334155', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleClearLeadHistory(confirmClearScope)}
+                    style={{ height: '26px', padding: '0 10px', borderRadius: '7px', border: 'none', background: '#dc2626', color: '#ffffff', fontSize: '0.7rem', fontWeight: 800, cursor: 'pointer' }}
+                  >
+                    Sí, limpiar
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Timeline Body */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '12px 18px', display: 'flex', flexDirection: 'column', gap: '7px' }}>
