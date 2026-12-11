@@ -825,6 +825,21 @@ export const storage = {
     return updatedLead;
   },
 
+  saveLeadConvenio: (leadId, convenioData) => {
+    const leads = storage.getLeads();
+    const now = new Date().toISOString();
+    let updatedLead = null;
+    const newLeads = leads.map(l => {
+      if (l.id === leadId) {
+        updatedLead = { ...l, convenioData, updatedAt: now };
+        return updatedLead;
+      }
+      return l;
+    });
+    localStorage.setItem(LEADS_KEY, JSON.stringify(newLeads));
+    return updatedLead;
+  },
+
   // Messages / Inbox System
   getMessages: (advisorId = null) => {
     try {

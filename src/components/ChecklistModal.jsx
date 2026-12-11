@@ -41,7 +41,49 @@ const formatSoles = (amount) => {
   return `S/. ${num.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
-export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onSaveChecklist }) {
+const normMzKey = (val) =>
+  String(val || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[´’`]/g, "'")
+    .replace(/\s+/g, '');
+
+const findInventoryLot = (lotsList, mz, lote, lotId) => {
+  if (!Array.isArray(lotsList) || lotsList.length === 0) return null;
+  if (lotId) {
+    const byId = lotsList.find((item) => item && item.id === lotId);
+    if (byId) return byId;
+  }
+  const targetMz = normMzKey(mz);
+  const targetLote = String(lote ?? '').trim();
+  if (!targetMz || !targetLote) return null;
+
+  const altMz =
+    targetMz.length === 2 && targetMz.endsWith('1')
+      ? `${targetMz[0]}'`
+      : targetMz.length === 2 && targetMz.endsWith("'")
+        ? `${targetMz[0]}1`
+        : null;
+
+  return (
+    lotsList.find((item) => {
+      if (!item) return false;
+      const itemMz = normMzKey(item.mz);
+      const itemLote = String(item.lote ?? '').trim();
+      return itemLote === targetLote && (itemMz === targetMz || (altMz && itemMz === altMz));
+    }) || null
+  );
+};
+
+export default function ChecklistModal({
+  isOpen,
+  lead,
+  onClose,
+  currentUser,
+  onSaveChecklist,
+  jardinesLots = [],
+  lotezasoLots = []
+}) {
   if (!isOpen || !lead) return null;
 
   // Selected template: 'ecosol' (Jardines del Sol) or 'lotezaso'
@@ -61,6 +103,11 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
     const defaultMonths = isContado ? 'Al Contado' : (lead.installments ? String(lead.installments) : '18');
     const monthsNum = isContado ? 0 : parseMonths(defaultMonths);
 
+    // Resolve live lot from Cotizador inventory to pull exact Ubicación / Referencia
+    const inventoryList = isLotezasoTpl ? lotezasoLots : jardinesLots;
+    const invLot = findInventoryLot(inventoryList, lead.mz, lead.lote, lead.lotId);
+    const inventoryUbicacion = String(invLot?.referencia || '').trim();
+
     // Strip trailing "meses"/"mes" from legacy saved value so input only displays the number
     const normalizedSaved = { ...saved };
     if (typeof normalizedSaved.mesesFinanciado === 'string') {
@@ -69,6 +116,13 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
         normalizedSaved.mesesFinanciado = stripped;
       }
     }
+    // Replace legacy hardcoded default 'Calle Principal' when inventory provides the real Ubicación / Referencia
+    if (
+      inventoryUbicacion &&
+      (!normalizedSaved.ubicacion || String(normalizedSaved.ubicacion).trim().toLowerCase() === 'calle principal')
+    ) {
+      normalizedSaved.ubicacion = inventoryUbicacion;
+    }
 
     // Price source for calculation: prioritize negotiated soldPrice when set
     const effectivePrice = soldPrice || listPrice;
@@ -76,15 +130,20 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
     const computedQuota = (monthsNum > 0 && balance > 0) ? formatSoles(balance / monthsNum) : (isContado ? 'S/. 0.00' : '');
     const hasCustomSoldPrice = listPrice > 0 && soldPrice > 0 && soldPrice !== listPrice;
 
+    const conv = lead.convenioData || {};
+    const convAddress = [conv.ubicacion, conv.distrito, conv.provincia, conv.departamento]
+      .filter(Boolean)
+      .join(', ');
+
     return {
-      // Titular
-      apellidosNombres: lead.clientName || '',
-      dni: lead.dni || '',
-      estadoCivil: lead.civilStatus || 'Soltero(a)',
-      celular: lead.phone || '',
+      // Titular (hereda datos del Convenio si ya fue completado previamente)
+      apellidosNombres: conv.apellidosNombres || lead.clientName || '',
+      dni: conv.dni || lead.dni || '',
+      estadoCivil: conv.estadoCivil || lead.civilStatus || 'Soltero(a)',
+      celular: conv.celular || lead.phone || '',
       referenciaTelefono: '',
-      correo: lead.email || '',
-      direccionLegal: '',
+      correo: conv.email || lead.email || '',
+      direccionLegal: convAddress || '',
       referenciaDomicilio: '',
 
       // Copropietario / Cónyuge
@@ -99,7 +158,7 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
       mz: lead.mz || '',
       lote: lead.lote || '',
       costoReal: isLotezasoTpl ? '' : (listPrice ? formatSoles(listPrice) : ''),
-      ubicacion: 'Calle Principal',
+      ubicacion: inventoryUbicacion,
       etapa: '1ra Etapa',
       promocion: isLotezasoTpl
         ? (soldPrice ? formatSoles(soldPrice) : '')
@@ -226,7 +285,16 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
         if (newQuota) updated.montoCuota = newQuota;
       }
 
-      // 4. If user changes Separación, offer smart sync for Inicial if desired
+      // 4. If user changes Mz or Lote manually, sync Ubicación / Referencia from inventory
+      if (field === 'mz' || field === 'lote') {
+        const invList = templateType === 'lotezaso' ? lotezasoLots : jardinesLots;
+        const matched = findInventoryLot(invList, updated.mz, updated.lote, null);
+        if (matched?.referencia) {
+          updated.ubicacion = String(matched.referencia).trim();
+        }
+      }
+
+      // 5. If user changes Separación, offer smart sync for Inicial if desired
       if (field === 'separacionFecha') {
         const sepNum = parseMoney(value);
         const currentInitNum = parseMoney(prev.inicial);
@@ -264,11 +332,15 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
     const soldPrice = Number(lead.estimatedAmount || lead.lotPrice || 0);
     const hasCustomSoldPrice = listPrice > 0 && soldPrice > 0 && soldPrice !== listPrice;
 
+    const invList = isLotezaso ? lotezasoLots : jardinesLots;
+    const matchedLot = findInventoryLot(invList, formData.mz || lead.mz, formData.lote || lead.lote, lead.lotId);
+
     setFormData(prev => {
       const updated = {
         ...prev,
         proyecto: isLotezaso ? 'Lotezaso' : 'Jardines del Sol',
         costoReal: isLotezaso ? '' : (listPrice ? formatSoles(listPrice) : prev.costoReal),
+        ubicacion: matchedLot?.referencia ? String(matchedLot.referencia).trim() : (isLotezaso ? '' : prev.ubicacion),
         promocion: isLotezaso
           ? (soldPrice ? formatSoles(soldPrice) : '')
           : (hasCustomSoldPrice ? formatSoles(soldPrice) : 'Precio de Lista')
@@ -1015,7 +1087,7 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
                 padding: '16px'
               }}>
                 <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f172a', marginBottom: '12px' }}>
-                  3. Datos del Lote / Terreno ({isEcosol ? 'Jardines del Sol' : 'Lotezaso'})
+                  3. Datos del Lote
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

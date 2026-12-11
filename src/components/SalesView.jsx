@@ -16,7 +16,8 @@ import {
   PlusCircle,
   FileSpreadsheet,
   AlertCircle,
-  FileText
+  FileText,
+  FileSignature
 } from 'lucide-react';
 import { 
   getCampaignBadgeStyle, 
@@ -41,7 +42,8 @@ export default function SalesView({
   onSelectLead,
   onOpenActivityModal,
   onOpenRegisterModal,
-  onOpenChecklistModal
+  onOpenChecklistModal,
+  onOpenConvenioModal
 }) {
   const isAdmin = currentUser?.role === 'admin';
 
@@ -740,6 +742,33 @@ export default function SalesView({
                           >
                             <MessageCircle size={13} color="#16a34a" />
                           </a>
+
+                          {!isVenta && lead.status === 'separado' && onOpenConvenioModal && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenConvenioModal(lead)}
+                              className="btn btn-secondary btn-sm"
+                              title="Generar Convenio Privado de Reservación (PDF)"
+                              style={{
+                                height: '27px',
+                                padding: '0 8px',
+                                borderRadius: '8px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                background: '#7e22ce',
+                                color: '#ffffff',
+                                border: 'none',
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              <FileSignature size={12} />
+                              <span>Convenio</span>
+                            </button>
+                          )}
 
                           {isVenta && onOpenChecklistModal && (
                             <button

@@ -22,7 +22,8 @@ import {
   Megaphone,
   Check,
   Edit2,
-  AtSign
+  AtSign,
+  FileSignature
 } from 'lucide-react';
 import {
   OFFICIAL_CHANNELS,
@@ -42,7 +43,8 @@ export default function LeadDetailsDrawer({
   onUpdateLead,
   onRequestDelete,
   currentUser,
-  onOpenChecklistModal
+  onOpenChecklistModal,
+  onOpenConvenioModal
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
@@ -629,7 +631,33 @@ export default function LeadDetailsDrawer({
               )}
             </div>
           ) : lead.status === 'separado' ? (
-            <div style={{ marginBottom: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: onOpenConvenioModal ? '1fr 1fr' : '1fr', gap: '10px', marginBottom: '20px' }}>
+              {onOpenConvenioModal && (
+                <button
+                  type="button"
+                  onClick={() => onOpenConvenioModal(lead)}
+                  style={{
+                    width: '100%',
+                    height: '42px',
+                    border: 'none',
+                    background: '#7e22ce',
+                    color: '#ffffff',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    borderRadius: '10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                  title="Abrir formulario y generar Convenio Privado de Reservación (PDF)"
+                >
+                  <FileSignature size={16} />
+                  <span>Convenio</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onOpenActivityModal(lead, 'cierre')}

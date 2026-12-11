@@ -16,7 +16,8 @@ import {
   Trash2,
   SunMedium,
   Landmark,
-  Megaphone
+  Megaphone,
+  FileSignature
 } from 'lucide-react';
 import { getCampaignBadgeStyle, formatWhatsAppDisplay, getWhatsAppUrl, matchesContactSearch } from '../services/storage';
 import DateFilterPopover, { matchesDateFilter } from './DateFilterPopover';
@@ -30,6 +31,7 @@ function AdminDashboard({
   onOpenActivityModal, 
   onReassignLead,
   onRequestDelete,
+  onOpenConvenioModal,
   currentUser 
 }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -627,6 +629,33 @@ function AdminDashboard({
                             >
                               <MessageCircle size={13} color="#16a34a" />
                             </a>
+
+                            {lead.status === 'separado' && onOpenConvenioModal && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenConvenioModal(lead)}
+                                className="btn btn-secondary btn-sm"
+                                title="Generar Convenio Privado de Reservación (PDF)"
+                                style={{
+                                  height: '27px',
+                                  padding: '0 8px',
+                                  borderRadius: '8px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  background: '#7e22ce',
+                                  color: '#ffffff',
+                                  border: 'none',
+                                  whiteSpace: 'nowrap',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                <FileSignature size={12} />
+                                <span>Convenio</span>
+                              </button>
+                            )}
 
                             <button
                               onClick={() => onOpenActivityModal(lead)}

@@ -18,6 +18,7 @@ import LeadDetailsDrawer from './components/LeadDetailsDrawer';
 import ConfirmDeleteModal from './components/ConfirmDeleteModal';
 import ExcelReportModal from './components/ExcelReportModal';
 import ChecklistModal from './components/ChecklistModal';
+import ConvenioModal from './components/ConvenioModal';
 import { storage } from './services/storage';
 import { supabaseService, isSupabaseConfigured } from './services/supabase';
 import { JARDINES_DEL_SOL_LOTS } from './data/jardinesDelSolLots';
@@ -89,6 +90,7 @@ export default function App() {
   const [selectedLead, setSelectedLead] = useState(null);
   const [deleteTargetLead, setDeleteTargetLead] = useState(null);
   const [checklistLead, setChecklistLead] = useState(null);
+  const [convenioLead, setConvenioLead] = useState(null);
   const [preselectedQuoteLot, setPreselectedQuoteLot] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const toastTimeoutRef = useRef(null);
@@ -247,9 +249,11 @@ export default function App() {
         if (event === 'DELETE') {
           setSelectedLead(prev => (prev?.id === id ? null : prev));
           setChecklistLead(prev => (prev?.id === id ? null : prev));
+          setConvenioLead(prev => (prev?.id === id ? null : prev));
         } else if (lead) {
           setSelectedLead(prev => (prev?.id === lead.id ? lead : prev));
           setChecklistLead(prev => (prev?.id === lead.id ? lead : prev));
+          setConvenioLead(prev => (prev?.id === lead.id ? lead : prev));
         }
       },
       onMessageDelta: ({ event, id, message }) => {
@@ -618,6 +622,27 @@ export default function App() {
     }
   };
 
+  const handleSaveConvenio = (leadId, convenioData) => {
+    const existingLead = leads.find(l => l.id === leadId);
+    const updatedLead = storage.saveLeadConvenio(leadId, convenioData);
+    if (updatedLead) {
+      setLeads(prev => prev.map(l => (l.id === leadId ? updatedLead : l)));
+      if (selectedLead && selectedLead.id === leadId) {
+        setSelectedLead(updatedLead);
+      }
+      if (convenioLead && convenioLead.id === leadId) {
+        setConvenioLead(updatedLead);
+      }
+    }
+    showToast('Convenio guardado correctamente');
+    if (CLOUD_ENABLED) {
+      supabaseService.saveLeadConvenio(leadId, convenioData, existingLead?.checklistData).catch(err => {
+        console.error('Error guardando Convenio en Supabase:', err);
+        showToast('Error al guardar Convenio en Supabase');
+      });
+    }
+  };
+
   const handleUpdateLead = (leadId, updates) => {
     const updatedLead = storage.updateLead(leadId, updates, currentUser?.name);
     if (!updatedLead) return;
@@ -628,6 +653,9 @@ export default function App() {
     }
     if (checklistLead && checklistLead.id === leadId) {
       setChecklistLead(updatedLead);
+    }
+    if (convenioLead && convenioLead.id === leadId) {
+      setConvenioLead(updatedLead);
     }
     if (updates.clientName !== undefined || updates.phone !== undefined) {
       setMessages(prev => prev.map(m => (
@@ -993,6 +1021,7 @@ export default function App() {
                 onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
                 onReassignLead={handleReassignLead}
                 onRequestDelete={handleRequestDelete}
+                onOpenConvenioModal={(lead) => setConvenioLead(lead)}
               />
             ) : (
               <AdvisorDashboard
@@ -1003,6 +1032,7 @@ export default function App() {
                 onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
                 onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
                 onRequestDelete={handleRequestDelete}
+                onOpenConvenioModal={(lead) => setConvenioLead(lead)}
               />
             )
           )}
@@ -1017,6 +1047,7 @@ export default function App() {
               onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
               onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
               onOpenChecklistModal={(lead) => setChecklistLead(lead)}
+              onOpenConvenioModal={(lead) => setConvenioLead(lead)}
             />
           )}
 
@@ -1123,6 +1154,7 @@ export default function App() {
         onRequestDelete={handleRequestDelete}
         currentUser={currentUser}
         onOpenChecklistModal={(lead) => setChecklistLead(lead)}
+        onOpenConvenioModal={(lead) => setConvenioLead(lead)}
       />
 
       {/* Official Checklist Modal (PDF Generation) */}
@@ -1132,6 +1164,18 @@ export default function App() {
         onClose={() => setChecklistLead(null)}
         currentUser={currentUser}
         onSaveChecklist={handleSaveChecklist}
+        jardinesLots={effectiveJardinesLots}
+        lotezasoLots={effectiveLotezasoLots}
+      />
+
+      {/* Convenio Privado de Reservación Modal (PDF Generation - solo leads separados) */}
+      <ConvenioModal
+        isOpen={!!convenioLead}
+        lead={convenioLead}
+        onClose={() => setConvenioLead(null)}
+        onSaveConvenio={handleSaveConvenio}
+        jardinesLots={effectiveJardinesLots}
+        lotezasoLots={effectiveLotezasoLots}
       />
 
       {/* Confirmation Modal to Delete Lead */}
