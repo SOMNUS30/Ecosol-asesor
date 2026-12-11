@@ -1021,7 +1021,6 @@ export default function App() {
                 onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
                 onReassignLead={handleReassignLead}
                 onRequestDelete={handleRequestDelete}
-                onOpenConvenioModal={(lead) => setConvenioLead(lead)}
               />
             ) : (
               <AdvisorDashboard
@@ -1032,7 +1031,6 @@ export default function App() {
                 onOpenActivityModal={(lead, type) => handleOpenActivityModal(lead, type)}
                 onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
                 onRequestDelete={handleRequestDelete}
-                onOpenConvenioModal={(lead) => setConvenioLead(lead)}
               />
             )
           )}

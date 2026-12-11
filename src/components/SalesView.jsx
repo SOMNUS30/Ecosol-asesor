@@ -15,9 +15,7 @@ import {
   Megaphone,
   PlusCircle,
   FileSpreadsheet,
-  AlertCircle,
-  FileText,
-  FileSignature
+  AlertCircle
 } from 'lucide-react';
 import { 
   getCampaignBadgeStyle, 
@@ -743,21 +741,23 @@ export default function SalesView({
                             <MessageCircle size={13} color="#16a34a" />
                           </a>
 
-                          {!isVenta && lead.status === 'separado' && onOpenConvenioModal && (
+                          {onOpenConvenioModal && (
                             <button
                               type="button"
                               onClick={() => onOpenConvenioModal(lead)}
                               className="btn btn-secondary btn-sm"
-                              title="Generar Convenio Privado de Reservación (PDF)"
+                              title="Convenio Privado de Reservación (PDF)"
                               style={{
+                                minWidth: '30px',
                                 height: '27px',
-                                padding: '0 8px',
+                                padding: '0 6px',
                                 borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '4px',
-                                fontSize: '0.72rem',
-                                fontWeight: 700,
+                                justifyContent: 'center',
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                letterSpacing: '0.02em',
                                 background: '#7e22ce',
                                 color: '#ffffff',
                                 border: 'none',
@@ -765,8 +765,7 @@ export default function SalesView({
                                 cursor: 'pointer'
                               }}
                             >
-                              <FileSignature size={12} />
-                              <span>Convenio</span>
+                              CV
                             </button>
                           )}
 
@@ -775,16 +774,18 @@ export default function SalesView({
                               type="button"
                               onClick={() => onOpenChecklistModal(lead)}
                               className="btn btn-secondary btn-sm"
-                              title="Generar Check List Oficial (PDF)"
+                              title="Check List Oficial (PDF)"
                               style={{
+                                minWidth: '30px',
                                 height: '27px',
-                                padding: '0 8px',
+                                padding: '0 6px',
                                 borderRadius: '8px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '4px',
-                                fontSize: '0.72rem',
-                                fontWeight: 700,
+                                justifyContent: 'center',
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                letterSpacing: '0.02em',
                                 background: '#c2410c',
                                 color: '#ffffff',
                                 border: 'none',
@@ -792,8 +793,7 @@ export default function SalesView({
                                 cursor: 'pointer'
                               }}
                             >
-                              <FileText size={12} />
-                              <span>Check List</span>
+                              CL
                             </button>
                           )}
 
