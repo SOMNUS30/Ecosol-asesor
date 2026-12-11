@@ -6,13 +6,16 @@ import {
   Eye,
   RefreshCw,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  Search,
+  Loader2
 } from 'lucide-react';
 import { 
   generateChecklistBlobUrl, 
   downloadChecklistPdf,
   resolveTemplateType 
 } from '../services/checklistPdfService';
+import { lookupDniPeru } from '../services/dniService';
 
 // Helpers for numeric parsing and calculation
 const parseMoney = (val) => {
@@ -127,6 +130,8 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
   const [previewUrl, setPreviewUrl] = useState('');
   const [isUpdatingPreview, setIsUpdatingPreview] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [dniLookupState, setDniLookupState] = useState({ loading: false, error: '', found: '' });
+  const [coDniLookupState, setCoDniLookupState] = useState({ loading: false, error: '', found: '' });
   const debounceTimerRef = useRef(null);
 
   // Initialize data if lead changes
@@ -135,8 +140,52 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
       const resolved = resolveTemplateType(lead.project || lead.interest || '');
       setTemplateType(resolved);
       setFormData(getInitialValues(resolved === 'lotezaso'));
+      setDniLookupState({ loading: false, error: '', found: '' });
+      setCoDniLookupState({ loading: false, error: '', found: '' });
     }
   }, [lead, currentUser]);
+
+  // Lookup DNI via apiperu.dev and autofill Apellidos y Nombres
+  const handleLookupTitularDni = async () => {
+    const clean = String(formData.dni || '').replace(/\D/g, '');
+    if (clean.length !== 8) {
+      setDniLookupState({ loading: false, error: 'Ingresa 8 dígitos para buscar el DNI.', found: '' });
+      return;
+    }
+    setDniLookupState({ loading: true, error: '', found: '' });
+    const res = await lookupDniPeru(clean);
+    if (!res.ok) {
+      setDniLookupState({ loading: false, error: res.error, found: '' });
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      dni: res.dni,
+      apellidosNombres: res.fullName,
+      ...(!prev.direccionLegal && res.direccion ? { direccionLegal: res.direccion } : {})
+    }));
+    setDniLookupState({ loading: false, error: '', found: '' });
+  };
+
+  const handleLookupCopropietarioDni = async () => {
+    const clean = String(formData.copropietarioDni || '').replace(/\D/g, '');
+    if (clean.length !== 8) {
+      setCoDniLookupState({ loading: false, error: 'Ingresa 8 dígitos para buscar el DNI.', found: '' });
+      return;
+    }
+    setCoDniLookupState({ loading: true, error: '', found: '' });
+    const res = await lookupDniPeru(clean);
+    if (!res.ok) {
+      setCoDniLookupState({ loading: false, error: res.error, found: '' });
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      copropietarioDni: res.dni,
+      copropietario: res.fullName
+    }));
+    setCoDniLookupState({ loading: false, error: '', found: '' });
+  };
 
   // Recalculate cuota helper given current state
   const computeQuotaForData = (currentForm, overrideField = null, overrideValue = null) => {
@@ -584,42 +633,73 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div>
-                    <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                      Apellidos y Nombres *
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.apellidosNombres}
-                      onChange={(e) => handleFieldChange('apellidosNombres', e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        fontSize: '0.84rem'
-                      }}
-                    />
-                  </div>
-
+                  {/* 1ro: DNI con lupa de búsqueda automática + Estado Civil */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                     <div>
                       <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        DNI / Doc *
+                        DNI
                       </label>
-                      <input
-                        type="text"
-                        value={formData.dni}
-                        onChange={(e) => handleFieldChange('dni', e.target.value)}
-                        placeholder="Ej. 74829104"
-                        style={{
-                          width: '100%',
-                          padding: '8px 12px',
-                          borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
-                          fontSize: '0.84rem'
-                        }}
-                      />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={12}
+                          value={formData.dni}
+                          onChange={(e) => {
+                            handleFieldChange('dni', e.target.value);
+                            if (dniLookupState.error || dniLookupState.found) {
+                              setDniLookupState({ loading: false, error: '', found: '' });
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleLookupTitularDni();
+                            }
+                          }}
+                          placeholder="Ej. 74829104"
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            padding: '8px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid #cbd5e1',
+                            fontSize: '0.84rem',
+                            fontWeight: 700
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleLookupTitularDni}
+                          disabled={dniLookupState.loading}
+                          title="Buscar DNI y completar Apellidos y Nombres"
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: isEcosol ? '#047857' : '#c2410c',
+                            color: '#ffffff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: dniLookupState.loading ? 'wait' : 'pointer',
+                            flexShrink: 0,
+                            opacity: dniLookupState.loading ? 0.75 : 1
+                          }}
+                        >
+                          {dniLookupState.loading ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            <Search size={15} />
+                          )}
+                        </button>
+                      </div>
+                      {dniLookupState.error && (
+                        <div style={{ fontSize: '0.68rem', color: '#dc2626', fontWeight: 700, marginTop: '3px' }}>
+                          {dniLookupState.error}
+                        </div>
+                      )}
                     </div>
                     <div>
                       <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
@@ -644,6 +724,26 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
                         <option value="Viudo(a)">Viudo(a)</option>
                       </select>
                     </div>
+                  </div>
+
+                  {/* 2do: Apellidos y Nombres (se completa automáticamente al buscar DNI) */}
+                  <div>
+                    <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                      Apellidos y Nombres *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.apellidosNombres}
+                      onChange={(e) => handleFieldChange('apellidosNombres', e.target.value)}
+                      placeholder="Se autocompleta al buscar por DNI"
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.84rem'
+                      }}
+                    />
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -755,6 +855,98 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div>
+                      <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                        DNI
+                      </label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={12}
+                          value={formData.copropietarioDni}
+                          onChange={(e) => {
+                            handleFieldChange('copropietarioDni', e.target.value);
+                            if (coDniLookupState.error || coDniLookupState.found) {
+                              setCoDniLookupState({ loading: false, error: '', found: '' });
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleLookupCopropietarioDni();
+                            }
+                          }}
+                          placeholder="DNI"
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            padding: '8px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid #cbd5e1',
+                            fontSize: '0.84rem'
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleLookupCopropietarioDni}
+                          disabled={coDniLookupState.loading}
+                          title="Buscar DNI del copropietario/cónyuge"
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: isEcosol ? '#047857' : '#c2410c',
+                            color: '#ffffff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: coDniLookupState.loading ? 'wait' : 'pointer',
+                            flexShrink: 0,
+                            opacity: coDniLookupState.loading ? 0.75 : 1
+                          }}
+                        >
+                          {coDniLookupState.loading ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            <Search size={15} />
+                          )}
+                        </button>
+                      </div>
+                      {coDniLookupState.error && (
+                        <div style={{ fontSize: '0.68rem', color: '#dc2626', fontWeight: 700, marginTop: '3px' }}>
+                          {coDniLookupState.error}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                        Estado Civil
+                      </label>
+                      <select
+                        value={formData.copropietarioEstadoCivil}
+                        onChange={(e) => handleFieldChange('copropietarioEstadoCivil', e.target.value)}
+                        style={{
+                          width: '100%',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          fontSize: '0.84rem',
+                          background: '#ffffff'
+                        }}
+                      >
+                        <option value="">Seleccionar...</option>
+                        <option value="Soltero(a)">Soltero(a)</option>
+                        <option value="Casado(a)">Casado(a)</option>
+                        <option value="Conviviente">Conviviente</option>
+                        <option value="Divorciado(a)">Divorciado(a)</option>
+                        <option value="Viudo(a)">Viudo(a)</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
                     <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
                       Apellidos y Nombres Cónyuge
@@ -772,45 +964,6 @@ export default function ChecklistModal({ isOpen, lead, onClose, currentUser, onS
                         fontSize: '0.84rem'
                       }}
                     />
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                    <div>
-                      <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        DNI
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.copropietarioDni}
-                        onChange={(e) => handleFieldChange('copropietarioDni', e.target.value)}
-                        placeholder="DNI"
-                        style={{
-                          width: '100%',
-                          padding: '8px 12px',
-                          borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
-                          fontSize: '0.84rem'
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        Estado Civil
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.copropietarioEstadoCivil}
-                        onChange={(e) => handleFieldChange('copropietarioEstadoCivil', e.target.value)}
-                        placeholder="Casado(a)..."
-                        style={{
-                          width: '100%',
-                          padding: '8px 12px',
-                          borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
-                          fontSize: '0.84rem'
-                        }}
-                      />
-                    </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
