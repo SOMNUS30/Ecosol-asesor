@@ -23,7 +23,8 @@ import {
   Check,
   Edit2,
   AtSign,
-  FileSignature
+  FileSignature,
+  Layers
 } from 'lucide-react';
 import {
   OFFICIAL_CHANNELS,
@@ -33,6 +34,7 @@ import {
   normalizeWhatsAppContact
 } from '../services/storage';
 import { resolveSingleLeadProject } from '../services/convenioPdfService';
+import { hasCompletedInitial } from '../services/expedientePdfService';
 
 export default function LeadDetailsDrawer({ 
   lead, 
@@ -45,7 +47,8 @@ export default function LeadDetailsDrawer({
   onRequestDelete,
   currentUser,
   onOpenChecklistModal,
-  onOpenConvenioModal
+  onOpenConvenioModal,
+  onOpenExpedienteModal
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
@@ -607,31 +610,59 @@ export default function LeadDetailsDrawer({
                 </div>
               </div>
 
-              {singleProject && onOpenChecklistModal && (
-                <button
-                  type="button"
-                  onClick={() => onOpenChecklistModal(lead)}
-                  style={{
-                    height: '36px',
-                    padding: '0 14px',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    background: '#0f172a',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
-                  title={`Generar Check List ${projectDocLabel} (PDF)`}
-                >
-                  <FileText size={15} />
-                  <span>Generar Check List</span>
-                </button>
-              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {singleProject && onOpenChecklistModal && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenChecklistModal(lead)}
+                    style={{
+                      height: '36px',
+                      padding: '0 14px',
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      background: '#0f172a',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
+                    title={`Generar Check List ${projectDocLabel} (PDF)`}
+                  >
+                    <FileText size={15} />
+                    <span>Check List</span>
+                  </button>
+                )}
+
+                {singleProject && hasCompletedInitial(lead) && onOpenExpedienteModal && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenExpedienteModal(lead)}
+                    style={{
+                      height: '36px',
+                      padding: '0 14px',
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      background: '#1d4ed8',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
+                    title={`Abrir Editor PDF Completo (${projectDocLabel})`}
+                  >
+                    <Layers size={15} />
+                    <span>Editor PDF</span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : lead.status === 'separado' ? (
             <div style={{ display: 'grid', gridTemplateColumns: singleProject && onOpenConvenioModal ? '1fr 1fr' : '1fr', gap: '10px', marginBottom: '20px' }}>

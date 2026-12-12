@@ -108,6 +108,7 @@ const mapLeadRow = (l, activities = []) => {
     lotPrice: l.lot_price !== null && l.lot_price !== undefined ? Number(l.lot_price) : undefined,
     checklistData: l.checklist_data || null,
     convenioData: l.convenio_data || (l.checklist_data && l.checklist_data.__convenioData) || null,
+    expedienteData: l.expediente_data || (l.checklist_data && l.checklist_data.__expedienteData) || null,
     commissionData: l.commission_data || (l.checklist_data && l.checklist_data.__commissionData) || null,
     createdAt: l.created_at,
     updatedAt: l.updated_at,
@@ -612,6 +613,9 @@ export const supabaseService = {
         : {}),
       ...(existing?.checklist_data?.__convenioData && !checklistData?.__convenioData
         ? { __convenioData: existing.checklist_data.__convenioData }
+        : {}),
+      ...(existing?.checklist_data?.__expedienteData && !checklistData?.__expedienteData
+        ? { __expedienteData: existing.checklist_data.__expedienteData }
         : {})
     };
 
@@ -681,6 +685,58 @@ export const supabaseService = {
     }
 
     console.error('Error al guardar Convenio en Supabase:', error);
+    throw error;
+  },
+
+  async saveLeadExpediente(leadId, expedienteData, existingChecklistData = null) {
+    if (!supabase) return null;
+    const now = new Date().toISOString();
+
+    const { data, error } = await supabase
+      .from('leads')
+      .update({
+        expediente_data: expedienteData,
+        updated_at: now
+      })
+      .eq('id', leadId)
+      .select()
+      .single();
+
+    if (!error) {
+      return mapLeadRow(data);
+    }
+
+    // Respaldo automático si la columna expediente_data aún no ha sido migrada en Supabase
+    const errText = `${error.message || ''} ${error.details || ''}`.toLowerCase();
+    if (errText.includes('expediente_data')) {
+      const { data: existing } = await supabase
+        .from('leads')
+        .select('checklist_data')
+        .eq('id', leadId)
+        .maybeSingle();
+
+      const baseChecklist =
+        (existing?.checklist_data && typeof existing.checklist_data === 'object' ? existing.checklist_data : null) ||
+        (existingChecklistData && typeof existingChecklistData === 'object' ? existingChecklistData : {});
+
+      const { data: fbData, error: fbError } = await supabase
+        .from('leads')
+        .update({
+          checklist_data: { ...baseChecklist, __expedienteData: expedienteData },
+          updated_at: now
+        })
+        .eq('id', leadId)
+        .select()
+        .single();
+
+      if (fbError) {
+        console.error('Error al guardar Expediente (respaldo) en Supabase:', fbError);
+        throw fbError;
+      }
+      return mapLeadRow(fbData);
+    }
+
+    console.error('Error al guardar Expediente en Supabase:', error);
     throw error;
   },
 

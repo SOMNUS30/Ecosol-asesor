@@ -19,6 +19,7 @@ import ConfirmDeleteModal from './components/ConfirmDeleteModal';
 import ExcelReportModal from './components/ExcelReportModal';
 import ChecklistModal from './components/ChecklistModal';
 import ConvenioModal from './components/ConvenioModal';
+import ExpedientePdfModal from './components/ExpedientePdfModal';
 import { storage } from './services/storage';
 import { supabaseService, isSupabaseConfigured } from './services/supabase';
 import { JARDINES_DEL_SOL_LOTS } from './data/jardinesDelSolLots';
@@ -91,6 +92,7 @@ export default function App() {
   const [deleteTargetLead, setDeleteTargetLead] = useState(null);
   const [checklistLead, setChecklistLead] = useState(null);
   const [convenioLead, setConvenioLead] = useState(null);
+  const [expedienteLead, setExpedienteLead] = useState(null);
   const [preselectedQuoteLot, setPreselectedQuoteLot] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const toastTimeoutRef = useRef(null);
@@ -250,10 +252,12 @@ export default function App() {
           setSelectedLead(prev => (prev?.id === id ? null : prev));
           setChecklistLead(prev => (prev?.id === id ? null : prev));
           setConvenioLead(prev => (prev?.id === id ? null : prev));
+          setExpedienteLead(prev => (prev?.id === id ? null : prev));
         } else if (lead) {
           setSelectedLead(prev => (prev?.id === lead.id ? lead : prev));
           setChecklistLead(prev => (prev?.id === lead.id ? lead : prev));
           setConvenioLead(prev => (prev?.id === lead.id ? lead : prev));
+          setExpedienteLead(prev => (prev?.id === lead.id ? lead : prev));
         }
       },
       onMessageDelta: ({ event, id, message }) => {
@@ -633,6 +637,9 @@ export default function App() {
       if (convenioLead && convenioLead.id === leadId) {
         setConvenioLead(updatedLead);
       }
+      if (expedienteLead && expedienteLead.id === leadId) {
+        setExpedienteLead(updatedLead);
+      }
     }
     showToast('Convenio guardado correctamente');
     if (CLOUD_ENABLED) {
@@ -640,6 +647,29 @@ export default function App() {
         console.error('Error guardando Convenio en Supabase:', err);
         showToast('Error al guardar Convenio en Supabase');
       });
+    }
+  };
+
+  const handleSaveExpediente = async (leadId, expedienteData) => {
+    const existingLead = leads.find(l => l.id === leadId);
+    const updatedLead = storage.saveLeadExpediente(leadId, expedienteData);
+    if (updatedLead) {
+      setLeads(prev => prev.map(l => (l.id === leadId ? updatedLead : l)));
+      if (selectedLead && selectedLead.id === leadId) {
+        setSelectedLead(updatedLead);
+      }
+      if (expedienteLead && expedienteLead.id === leadId) {
+        setExpedienteLead(updatedLead);
+      }
+    }
+    showToast('Expediente PDF guardado correctamente');
+    if (CLOUD_ENABLED) {
+      try {
+        await supabaseService.saveLeadExpediente(leadId, expedienteData, existingLead?.checklistData);
+      } catch (err) {
+        console.error('Error guardando Expediente en Supabase:', err);
+        showToast('Error al guardar Expediente en Supabase');
+      }
     }
   };
 
@@ -656,6 +686,9 @@ export default function App() {
     }
     if (convenioLead && convenioLead.id === leadId) {
       setConvenioLead(updatedLead);
+    }
+    if (expedienteLead && expedienteLead.id === leadId) {
+      setExpedienteLead(updatedLead);
     }
     if (updates.clientName !== undefined || updates.phone !== undefined) {
       setMessages(prev => prev.map(m => (
@@ -1046,6 +1079,7 @@ export default function App() {
               onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
               onOpenChecklistModal={(lead) => setChecklistLead(lead)}
               onOpenConvenioModal={(lead) => setConvenioLead(lead)}
+              onOpenExpedienteModal={(lead) => setExpedienteLead(lead)}
             />
           )}
 
@@ -1153,6 +1187,7 @@ export default function App() {
         currentUser={currentUser}
         onOpenChecklistModal={(lead) => setChecklistLead(lead)}
         onOpenConvenioModal={(lead) => setConvenioLead(lead)}
+        onOpenExpedienteModal={(lead) => setExpedienteLead(lead)}
       />
 
       {/* Official Checklist Modal (PDF Generation - solo proyecto único) */}
@@ -1175,6 +1210,19 @@ export default function App() {
           lead={convenioLead}
           onClose={() => setConvenioLead(null)}
           onSaveConvenio={handleSaveConvenio}
+          jardinesLots={effectiveJardinesLots}
+          lotezasoLots={effectiveLotezasoLots}
+        />
+      )}
+
+      {/* Editor PDF Completo (Hoja 1 Convenio + Hoja 2 Check List + Páginas A4 editables) */}
+      {expedienteLead && (
+        <ExpedientePdfModal
+          isOpen={true}
+          lead={expedienteLead}
+          onClose={() => setExpedienteLead(null)}
+          onSaveExpediente={handleSaveExpediente}
+          currentUser={currentUser}
           jardinesLots={effectiveJardinesLots}
           lotezasoLots={effectiveLotezasoLots}
         />

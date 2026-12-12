@@ -134,6 +134,8 @@ CREATE TABLE IF NOT EXISTS public.leads (
     checklist_data JSONB,
     -- Datos persistentes del Convenio Privado de Reservación (PDF)
     convenio_data JSONB,
+    -- Datos persistentes del Expediente PDF (Páginas A4 con imágenes editadas)
+    expediente_data JSONB,
     -- Seguimiento de Contratos y Comisiones (Bartolomeo 1/2 + Comisión Asesor)
     commission_data JSONB,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW()),
@@ -154,6 +156,7 @@ ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS sale_type TEXT;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS initial_payment NUMERIC(14,2) DEFAULT 0;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS checklist_data JSONB;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS convenio_data JSONB;
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS expediente_data JSONB;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS commission_data JSONB;
 
 -- ============================================================================

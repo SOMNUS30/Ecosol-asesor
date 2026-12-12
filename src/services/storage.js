@@ -840,6 +840,25 @@ export const storage = {
     return updatedLead;
   },
 
+  saveLeadExpediente: (leadId, expedienteData) => {
+    const leads = storage.getLeads();
+    const now = new Date().toISOString();
+    let updatedLead = null;
+    const newLeads = leads.map(l => {
+      if (l.id === leadId) {
+        updatedLead = { ...l, expedienteData, updatedAt: now };
+        return updatedLead;
+      }
+      return l;
+    });
+    try {
+      localStorage.setItem(LEADS_KEY, JSON.stringify(newLeads));
+    } catch (err) {
+      console.warn('No se pudo almacenar expediente completo en localStorage (cuota):', err);
+    }
+    return updatedLead;
+  },
+
   // Messages / Inbox System
   getMessages: (advisorId = null) => {
     try {

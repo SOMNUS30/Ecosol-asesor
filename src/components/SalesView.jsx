@@ -25,6 +25,7 @@ import {
 } from '../services/storage';
 import DateFilterPopover, { matchesDateFilter, formatDateFilterLabel } from './DateFilterPopover';
 import { resolveSingleLeadProject } from '../services/convenioPdfService';
+import { hasCompletedInitial } from '../services/expedientePdfService';
 
 const getOperationDate = (lead) => {
   const targetStatus = lead.status;
@@ -42,7 +43,8 @@ export default function SalesView({
   onOpenActivityModal,
   onOpenRegisterModal,
   onOpenChecklistModal,
-  onOpenConvenioModal
+  onOpenConvenioModal,
+  onOpenExpedienteModal
 }) {
   const isAdmin = currentUser?.role === 'admin';
 
@@ -521,6 +523,7 @@ export default function SalesView({
                   const isVenta = lead.status === 'cerrado';
                   const singleProject = resolveSingleLeadProject(lead);
                   const projectDocLabel = singleProject === 'lotezaso' ? 'Lotezaso' : 'Jardines del Sol';
+                  const canOpenExpediente = Boolean(singleProject && hasCompletedInitial(lead) && onOpenExpedienteModal);
                   const isSeparado = lead.status === 'separado';
                   const isUsername = lead.phone && (lead.phone.startsWith('@') || /[a-zA-Z]/.test(lead.phone));
                   const contactDisplay = formatWhatsAppDisplay(lead.phone);
@@ -797,6 +800,34 @@ export default function SalesView({
                               }}
                             >
                               CL
+                            </button>
+                          )}
+
+                          {canOpenExpediente && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenExpedienteModal(lead)}
+                              className="btn btn-secondary btn-sm"
+                              title={`Editor PDF ${projectDocLabel} (Convenio + Check List + Anexos A4)`}
+                              style={{
+                                minWidth: '34px',
+                                height: '27px',
+                                padding: '0 7px',
+                                borderRadius: '8px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                letterSpacing: '0.02em',
+                                background: '#1d4ed8',
+                                color: '#ffffff',
+                                border: 'none',
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              PDF
                             </button>
                           )}
 
