@@ -16,7 +16,8 @@ import {
   downloadConvenioPdf,
   parseMoneyValue,
   formatMoneyNumber,
-  numberToSpanishWordsConCentavos
+  numberToSpanishWordsConCentavos,
+  resolveSingleLeadProject
 } from '../services/convenioPdfService';
 
 const normalizeText = (str) =>
@@ -176,6 +177,9 @@ export default function ConvenioModal({
   jardinesLots = [],
   lotezasoLots = []
 }) {
+  const projectType = resolveSingleLeadProject(lead);
+  const isLotezaso = projectType === 'lotezaso';
+
   const buildInitialForm = (targetLead) => {
     if (!targetLead) {
       return {
@@ -205,10 +209,10 @@ export default function ConvenioModal({
     }
 
     const saved = targetLead.convenioData || {};
-    const projUpper = String(targetLead.project || targetLead.interest || '').toUpperCase();
-    const isLotezaso = projUpper.includes('LOTEZASO');
+    const targetProjectType = resolveSingleLeadProject(targetLead);
+    const isTargetLotezaso = targetProjectType === 'lotezaso';
     const invLot = findInventoryLot(
-      isLotezaso ? lotezasoLots : jardinesLots,
+      isTargetLotezaso ? lotezasoLots : jardinesLots,
       targetLead.mz,
       targetLead.lote,
       targetLead.lotId
@@ -356,12 +360,12 @@ export default function ConvenioModal({
 
   // Live debounced PDF preview
   useEffect(() => {
-    if (!isOpen || !lead) return;
+    if (!isOpen || !lead || !projectType) return;
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     setIsUpdatingPreview(true);
     debounceTimerRef.current = setTimeout(async () => {
       try {
-        const url = await generateConvenioBlobUrl(formData);
+        const url = await generateConvenioBlobUrl(formData, projectType);
         setPreviewUrl((prevUrl) => {
           if (prevUrl) URL.revokeObjectURL(prevUrl);
           return url;
@@ -376,7 +380,7 @@ export default function ConvenioModal({
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
-  }, [formData, isOpen, lead?.id]);
+  }, [formData, isOpen, lead?.id, projectType]);
 
   useEffect(() => {
     return () => {
@@ -384,11 +388,11 @@ export default function ConvenioModal({
     };
   }, []);
 
-  if (!isOpen || !lead) return null;
+  if (!isOpen || !lead || !projectType) return null;
 
   const handleSaveAndClose = () => {
     if (onSaveConvenio && lead?.id) {
-      onSaveConvenio(lead.id, formData);
+      onSaveConvenio(lead.id, { ...formData, _templateType: projectType });
     }
     onClose();
   };
@@ -397,11 +401,12 @@ export default function ConvenioModal({
     try {
       setIsDownloading(true);
       if (onSaveConvenio && lead?.id) {
-        onSaveConvenio(lead.id, formData);
+        onSaveConvenio(lead.id, { ...formData, _templateType: projectType });
       }
       const cleanName = (formData.apellidosNombres || 'Cliente').replace(/[^a-zA-Z0-9]/g, '_');
-      const filename = `CONVENIO_RESERVACION_${cleanName}_MZ_${formData.mz || 'X'}_LT_${formData.lote || '0'}.pdf`;
-      await downloadConvenioPdf(formData, filename);
+      const prefix = isLotezaso ? 'CONVENIO_LOTEZASO' : 'CONVENIO_JARDINES';
+      const filename = `${prefix}_${cleanName}_MZ_${formData.mz || 'X'}_LT_${formData.lote || '0'}.pdf`;
+      await downloadConvenioPdf(formData, filename, projectType);
     } catch (err) {
       console.error('Error descargando Convenio PDF:', err);
       alert('No se pudo descargar el PDF del convenio. Intenta nuevamente.');
@@ -462,7 +467,7 @@ export default function ConvenioModal({
                 width: '40px',
                 height: '40px',
                 borderRadius: '11px',
-                background: '#7e22ce',
+                background: isLotezaso ? '#c2410c' : '#047857',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -472,9 +477,23 @@ export default function ConvenioModal({
               <FileSignature size={20} />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.12rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em' }}>
-                Convenio Privado de Reservación
-              </h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '1.12rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em' }}>
+                  {isLotezaso ? 'Convenio Privado de Reserva de Lote' : 'Convenio Privado de Reservación'}
+                </h2>
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 800,
+                    background: isLotezaso ? '#c2410c' : '#047857',
+                    color: '#ffffff',
+                    padding: '2px 9px',
+                    borderRadius: '9999px'
+                  }}
+                >
+                  {isLotezaso ? 'LOTEZASO' : 'JARDINES DEL SOL'}
+                </span>
+              </div>
               <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
                 Cliente: <strong style={{ color: '#ffffff' }}>{lead.clientName}</strong> • Mz {formData.mz || '-'} Lote {formData.lote || '-'}
               </p>
@@ -788,7 +807,7 @@ export default function ConvenioModal({
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 0.7fr 1fr', gap: '8px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: isLotezaso ? '1fr 1fr 1fr' : '1fr 1fr 0.7fr 1fr', gap: '8px' }}>
                     <div>
                       <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
                         Manzana (Auto)
@@ -811,17 +830,19 @@ export default function ConvenioModal({
                         style={{ width: '100%', padding: '7px 9px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 800 }}
                       />
                     </div>
-                    <div>
-                      <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
-                        Etapa
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.etapa}
-                        onChange={(e) => handleFieldChange('etapa', e.target.value)}
-                        style={{ width: '100%', padding: '7px 9px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, textAlign: 'center' }}
-                      />
-                    </div>
+                    {!isLotezaso && (
+                      <div>
+                        <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                          Etapa
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.etapa}
+                          onChange={(e) => handleFieldChange('etapa', e.target.value)}
+                          style={{ width: '100%', padding: '7px 9px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, textAlign: 'center' }}
+                        />
+                      </div>
+                    )}
                     <div>
                       <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
                         Área m² (Auto)
@@ -835,7 +856,7 @@ export default function ConvenioModal({
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 0.9fr', gap: '8px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: isLotezaso ? '1fr 1fr' : '1fr 1fr 0.9fr', gap: '8px' }}>
                     <div>
                       <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
                         Precio Total S/. (Auto)
@@ -858,19 +879,21 @@ export default function ConvenioModal({
                         style={{ width: '100%', padding: '7px 9px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 800, color: '#7e22ce' }}
                       />
                     </div>
-                    <div>
-                      <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
-                        Plazo (días) *
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={formData.plazoDias}
-                        onChange={(e) => handleFieldChange('plazoDias', e.target.value.replace(/\D/g, ''))}
-                        placeholder="Ej. 15"
-                        style={{ width: '100%', padding: '7px 9px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700 }}
-                      />
-                    </div>
+                    {!isLotezaso && (
+                      <div>
+                        <label style={{ fontSize: '0.71rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                          Plazo (días) *
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={formData.plazoDias}
+                          onChange={(e) => handleFieldChange('plazoDias', e.target.value.replace(/\D/g, ''))}
+                          placeholder="Ej. 15"
+                          style={{ width: '100%', padding: '7px 9px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700 }}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {(precioNum > 0 || sepNum > 0) && (
@@ -890,78 +913,82 @@ export default function ConvenioModal({
                 </div>
               </div>
 
-              {/* SECCIÓN 3: TABLITA DE FINANCIAMIENTO Y FECHA */}
+              {/* SECCIÓN 3: CUADRO DE PAGOS (JARDINES) Y FECHA */}
               <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px' }}>
                 <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a', marginBottom: '10px' }}>
-                  3. Cuadro de Pagos y Fecha del Convenio
+                  {isLotezaso ? '3. Fecha del Convenio' : '3. Cuadro de Pagos y Fecha del Convenio'}
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px' }}>
-                    <div>
-                      <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        Inicial (Auto)
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.inicial}
-                        onChange={(e) => handleFieldChange('inicial', e.target.value)}
-                        placeholder="Ej. S/. 3,000"
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700 }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        Meses Financiado (Manual)
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={formData.mesesFinanciado}
-                        onChange={(e) => handleFieldChange('mesesFinanciado', e.target.value.replace(/\D/g, ''))}
-                        placeholder="Ej. 18, 24, 36..."
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700 }}
-                      />
-                    </div>
-                  </div>
+                  {!isLotezaso && (
+                    <>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px' }}>
+                        <div>
+                          <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                            Inicial (Auto)
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.inicial}
+                            onChange={(e) => handleFieldChange('inicial', e.target.value)}
+                            placeholder="Ej. S/. 3,000"
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700 }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                            Meses Financiado (Manual)
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={formData.mesesFinanciado}
+                            onChange={(e) => handleFieldChange('mesesFinanciado', e.target.value.replace(/\D/g, ''))}
+                            placeholder="Ej. 18, 24, 36..."
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700 }}
+                          />
+                        </div>
+                      </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px' }}>
-                    <div>
-                      <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        Monto de Cuota (Calculado)
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.montoCuota}
-                        onChange={(e) => handleFieldChange('montoCuota', e.target.value)}
-                        placeholder="Automático al ingresar meses"
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #a7f3d0', background: '#ecfdf5', fontSize: '0.82rem', fontWeight: 800, color: '#065f46' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                        Pago al Contado
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.pagoContado}
-                        onChange={(e) => handleFieldChange('pagoContado', e.target.value)}
-                        placeholder="Opcional"
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
-                      />
-                    </div>
-                  </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px' }}>
+                        <div>
+                          <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                            Monto de Cuota (Calculado)
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.montoCuota}
+                            onChange={(e) => handleFieldChange('montoCuota', e.target.value)}
+                            placeholder="Automático al ingresar meses"
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #a7f3d0', background: '#ecfdf5', fontSize: '0.82rem', fontWeight: 800, color: '#065f46' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
+                            Pago al Contado
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.pagoContado}
+                            onChange={(e) => handleFieldChange('pagoContado', e.target.value)}
+                            placeholder="Opcional"
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+                          />
+                        </div>
+                      </div>
 
-                  {precioNum > 0 && (
-                    <div style={{ fontSize: '0.69rem', color: '#475569', fontWeight: 600 }}>
-                      Saldo a financiar: <strong style={{ color: '#0f172a' }}>S/. {formatMoneyNumber(saldoFinanciar) || '0'}</strong> (Total menos Inicial)
-                    </div>
+                      {precioNum > 0 && (
+                        <div style={{ fontSize: '0.69rem', color: '#475569', fontWeight: 600 }}>
+                          Saldo a financiar: <strong style={{ color: '#0f172a' }}>S/. {formatMoneyNumber(saldoFinanciar) || '0'}</strong> (Total menos Inicial)
+                        </div>
+                      )}
+                    </>
                   )}
 
                   {/* Fecha manual en formato calendario */}
                   <div>
                     <label style={{ fontSize: '0.73rem', fontWeight: 700, color: '#475569', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px' }}>
-                      <Calendar size={13} color="#047857" />
+                      <Calendar size={13} color={isLotezaso ? '#c2410c' : '#047857'} />
                       <span>Fecha del Convenio (Calendario)</span>
                     </label>
                     <input
@@ -1002,7 +1029,9 @@ export default function ConvenioModal({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>Vista Previa Oficial • Convenio de Reservación</span>
+                  <span>
+                    Vista Previa Oficial • {isLotezaso ? 'Convenio Lotezaso' : 'Convenio Jardines del Sol'}
+                  </span>
                   {isUpdatingPreview && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#38bdf8' }}>
                       <RefreshCw size={12} className="animate-spin" />

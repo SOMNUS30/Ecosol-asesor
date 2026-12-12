@@ -32,6 +32,7 @@ import {
   getWhatsAppUrl,
   normalizeWhatsAppContact
 } from '../services/storage';
+import { resolveSingleLeadProject } from '../services/convenioPdfService';
 
 export default function LeadDetailsDrawer({ 
   lead, 
@@ -75,6 +76,8 @@ export default function LeadDetailsDrawer({
 
   if (!lead) return null;
 
+  const singleProject = resolveSingleLeadProject(lead);
+  const projectDocLabel = singleProject === 'lotezaso' ? 'Lotezaso' : 'Jardines del Sol';
   const isAdmin = currentUser?.role === 'admin';
   const canEdit = Boolean(onUpdateLead) && (isAdmin || lead.advisorId === currentUser?.id);
   const isUnnamed = !lead.clientName || lead.clientName.trim().toUpperCase() === 'SIN NOMBRE';
@@ -604,7 +607,7 @@ export default function LeadDetailsDrawer({
                 </div>
               </div>
 
-              {onOpenChecklistModal && (
+              {singleProject && onOpenChecklistModal && (
                 <button
                   type="button"
                   onClick={() => onOpenChecklistModal(lead)}
@@ -623,7 +626,7 @@ export default function LeadDetailsDrawer({
                     cursor: 'pointer',
                     whiteSpace: 'nowrap'
                   }}
-                  title="Abrir y generar Check List Oficial en PDF"
+                  title={`Generar Check List ${projectDocLabel} (PDF)`}
                 >
                   <FileText size={15} />
                   <span>Generar Check List</span>
@@ -631,8 +634,8 @@ export default function LeadDetailsDrawer({
               )}
             </div>
           ) : lead.status === 'separado' ? (
-            <div style={{ display: 'grid', gridTemplateColumns: onOpenConvenioModal ? '1fr 1fr' : '1fr', gap: '10px', marginBottom: '20px' }}>
-              {onOpenConvenioModal && (
+            <div style={{ display: 'grid', gridTemplateColumns: singleProject && onOpenConvenioModal ? '1fr 1fr' : '1fr', gap: '10px', marginBottom: '20px' }}>
+              {singleProject && onOpenConvenioModal && (
                 <button
                   type="button"
                   onClick={() => onOpenConvenioModal(lead)}
@@ -652,7 +655,7 @@ export default function LeadDetailsDrawer({
                     cursor: 'pointer',
                     whiteSpace: 'nowrap'
                   }}
-                  title="Abrir formulario y generar Convenio Privado de Reservación (PDF)"
+                  title={`Generar Convenio ${projectDocLabel} (PDF)`}
                 >
                   <FileSignature size={16} />
                   <span>Convenio</span>

@@ -1155,26 +1155,30 @@ export default function App() {
         onOpenConvenioModal={(lead) => setConvenioLead(lead)}
       />
 
-      {/* Official Checklist Modal (PDF Generation) */}
-      <ChecklistModal
-        isOpen={!!checklistLead}
-        lead={checklistLead}
-        onClose={() => setChecklistLead(null)}
-        currentUser={currentUser}
-        onSaveChecklist={handleSaveChecklist}
-        jardinesLots={effectiveJardinesLots}
-        lotezasoLots={effectiveLotezasoLots}
-      />
+      {/* Official Checklist Modal (PDF Generation - solo proyecto único) */}
+      {checklistLead && (
+        <ChecklistModal
+          isOpen={true}
+          lead={checklistLead}
+          onClose={() => setChecklistLead(null)}
+          currentUser={currentUser}
+          onSaveChecklist={handleSaveChecklist}
+          jardinesLots={effectiveJardinesLots}
+          lotezasoLots={effectiveLotezasoLots}
+        />
+      )}
 
-      {/* Convenio Privado de Reservación Modal (PDF Generation - solo leads separados) */}
-      <ConvenioModal
-        isOpen={!!convenioLead}
-        lead={convenioLead}
-        onClose={() => setConvenioLead(null)}
-        onSaveConvenio={handleSaveConvenio}
-        jardinesLots={effectiveJardinesLots}
-        lotezasoLots={effectiveLotezasoLots}
-      />
+      {/* Convenio Privado de Reservación Modal (PDF Generation - solo proyecto único) */}
+      {convenioLead && (
+        <ConvenioModal
+          isOpen={true}
+          lead={convenioLead}
+          onClose={() => setConvenioLead(null)}
+          onSaveConvenio={handleSaveConvenio}
+          jardinesLots={effectiveJardinesLots}
+          lotezasoLots={effectiveLotezasoLots}
+        />
+      )}
 
       {/* Confirmation Modal to Delete Lead */}
       <ConfirmDeleteModal

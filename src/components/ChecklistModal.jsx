@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { 
   generateChecklistBlobUrl, 
-  downloadChecklistPdf,
-  resolveTemplateType 
+  downloadChecklistPdf
 } from '../services/checklistPdfService';
+import { resolveSingleLeadProject } from '../services/convenioPdfService';
 import { lookupDniPeru } from '../services/dniService';
 
 // Helpers for numeric parsing and calculation
@@ -86,9 +86,10 @@ export default function ChecklistModal({
 }) {
   if (!isOpen || !lead) return null;
 
-  // Selected template: 'ecosol' (Jardines del Sol) or 'lotezaso'
-  const initialTemplate = lead.checklistData?._templateType || resolveTemplateType(lead.project || lead.interest || '');
-  const [templateType, setTemplateType] = useState(initialTemplate);
+  // Bloqueado estrictamente al proyecto único del lead ('ecosol' = Jardines del Sol, 'lotezaso' = Lotezaso)
+  const lockedTemplate = resolveSingleLeadProject(lead);
+  if (!lockedTemplate) return null;
+  const templateType = lockedTemplate;
 
   // Helper to compute initial state values (merges saved checklistData from Supabase if present)
   const getInitialValues = (isLotezasoTpl) => {
@@ -184,7 +185,7 @@ export default function ChecklistModal({
     };
   };
 
-  const [formData, setFormData] = useState(() => getInitialValues(initialTemplate === 'lotezaso'));
+  const [formData, setFormData] = useState(() => getInitialValues(templateType === 'lotezaso'));
   const [activeTab, setActiveTab] = useState(() => (typeof window !== 'undefined' && window.innerWidth <= 960 ? 'form' : 'both')); // 'form', 'preview', 'both'
   const [previewUrl, setPreviewUrl] = useState('');
   const [isUpdatingPreview, setIsUpdatingPreview] = useState(false);
@@ -196,13 +197,11 @@ export default function ChecklistModal({
   // Initialize data if lead changes
   useEffect(() => {
     if (lead) {
-      const resolved = resolveTemplateType(lead.project || lead.interest || '');
-      setTemplateType(resolved);
-      setFormData(getInitialValues(resolved === 'lotezaso'));
+      setFormData(getInitialValues(templateType === 'lotezaso'));
       setDniLookupState({ loading: false, error: '', found: '' });
       setCoDniLookupState({ loading: false, error: '', found: '' });
     }
-  }, [lead, currentUser]);
+  }, [lead?.id, templateType, currentUser]);
 
   // Lookup DNI via apiperu.dev and autofill Apellidos y Nombres
   const handleLookupTitularDni = async () => {
@@ -318,33 +317,6 @@ export default function ChecklistModal({
     const monthsStr = `${monthsCount} meses`;
     setFormData(prev => {
       const updated = { ...prev, mesesFinanciado: monthsStr };
-      const newQuota = computeQuotaForData(updated);
-      if (newQuota) updated.montoCuota = newQuota;
-      return updated;
-    });
-  };
-
-  // Switch template manually
-  const handleSelectTemplate = (type) => {
-    setTemplateType(type);
-    const isLotezaso = type === 'lotezaso';
-    const listPrice = Number(lead.lotPrice || lead.estimatedAmount || 0);
-    const soldPrice = Number(lead.estimatedAmount || lead.lotPrice || 0);
-    const hasCustomSoldPrice = listPrice > 0 && soldPrice > 0 && soldPrice !== listPrice;
-
-    const invList = isLotezaso ? lotezasoLots : jardinesLots;
-    const matchedLot = findInventoryLot(invList, formData.mz || lead.mz, formData.lote || lead.lote, lead.lotId);
-
-    setFormData(prev => {
-      const updated = {
-        ...prev,
-        proyecto: isLotezaso ? 'Lotezaso' : 'Jardines del Sol',
-        costoReal: isLotezaso ? '' : (listPrice ? formatSoles(listPrice) : prev.costoReal),
-        ubicacion: matchedLot?.referencia ? String(matchedLot.referencia).trim() : (isLotezaso ? '' : prev.ubicacion),
-        promocion: isLotezaso
-          ? (soldPrice ? formatSoles(soldPrice) : '')
-          : (hasCustomSoldPrice ? formatSoles(soldPrice) : 'Precio de Lista')
-      };
       const newQuota = computeQuotaForData(updated);
       if (newQuota) updated.montoCuota = newQuota;
       return updated;
@@ -489,70 +461,13 @@ export default function ChecklistModal({
                   transition: 'background 0.2s ease'
                 }}>
                   <ShieldCheck size={12} />
-                  {isEcosol ? 'PLANTILLA ECOSOL (JARDINES)' : 'PLANTILLA LOTEZASO'}
+                  {isEcosol ? 'JARDINES DEL SOL' : 'LOTEZASO'}
                 </span>
               </div>
               <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
                 Cliente: <strong style={{ color: '#ffffff' }}>{lead.clientName}</strong> • Mz {lead.mz || '-'} Lote {lead.lote || '-'}
               </p>
             </div>
-          </div>
-
-          {/* Center: Dynamic Project Template Selector */}
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            padding: '4px',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}>
-            <button
-              type="button"
-              onClick={() => handleSelectTemplate('ecosol')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
-                border: 'none',
-                fontSize: '0.8rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                background: isEcosol ? '#047857' : 'transparent',
-                color: isEcosol ? '#ffffff' : '#cbd5e1',
-                boxShadow: isEcosol ? '0 2px 8px rgba(4, 120, 87, 0.4)' : 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: isEcosol ? '#ffffff' : '#047857' }} />
-              <span>Jardines del Sol (Ecosol)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTemplate('lotezaso')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
-                border: 'none',
-                fontSize: '0.8rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                background: !isEcosol ? '#c2410c' : 'transparent',
-                color: !isEcosol ? '#ffffff' : '#cbd5e1',
-                boxShadow: !isEcosol ? '0 2px 8px rgba(194, 65, 12, 0.4)' : 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: !isEcosol ? '#ffffff' : '#c2410c' }} />
-              <span>Lotezaso</span>
-            </button>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

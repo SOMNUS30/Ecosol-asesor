@@ -24,6 +24,7 @@ import {
   matchesContactSearch
 } from '../services/storage';
 import DateFilterPopover, { matchesDateFilter, formatDateFilterLabel } from './DateFilterPopover';
+import { resolveSingleLeadProject } from '../services/convenioPdfService';
 
 const getOperationDate = (lead) => {
   const targetStatus = lead.status;
@@ -518,6 +519,8 @@ export default function SalesView({
               ) : (
                 filteredOperations.map(lead => {
                   const isVenta = lead.status === 'cerrado';
+                  const singleProject = resolveSingleLeadProject(lead);
+                  const projectDocLabel = singleProject === 'lotezaso' ? 'Lotezaso' : 'Jardines del Sol';
                   const isSeparado = lead.status === 'separado';
                   const isUsername = lead.phone && (lead.phone.startsWith('@') || /[a-zA-Z]/.test(lead.phone));
                   const contactDisplay = formatWhatsAppDisplay(lead.phone);
@@ -741,12 +744,12 @@ export default function SalesView({
                             <MessageCircle size={13} color="#16a34a" />
                           </a>
 
-                          {onOpenConvenioModal && (
+                          {singleProject && onOpenConvenioModal && (
                             <button
                               type="button"
                               onClick={() => onOpenConvenioModal(lead)}
                               className="btn btn-secondary btn-sm"
-                              title="Convenio Privado de Reservación (PDF)"
+                              title={`Convenio ${projectDocLabel} (PDF)`}
                               style={{
                                 minWidth: '30px',
                                 height: '27px',
@@ -769,12 +772,12 @@ export default function SalesView({
                             </button>
                           )}
 
-                          {isVenta && onOpenChecklistModal && (
+                          {singleProject && isVenta && onOpenChecklistModal && (
                             <button
                               type="button"
                               onClick={() => onOpenChecklistModal(lead)}
                               className="btn btn-secondary btn-sm"
-                              title="Check List Oficial (PDF)"
+                              title={`Check List ${projectDocLabel} (PDF)`}
                               style={{
                                 minWidth: '30px',
                                 height: '27px',
