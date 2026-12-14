@@ -69,7 +69,14 @@ export default function LoginView({ users, onLoginSuccess, companyInfo, isCloudC
       onLoginSuccess(safeUser);
     } catch (err) {
       console.error('Error en inicio de sesión:', err);
-      setError('Ocurrió un error al validar tus credenciales. Intenta nuevamente.');
+      const msg = String(err?.message || '').toLowerCase();
+      if (msg.includes('quota') || msg.includes('storage')) {
+        setError('El almacenamiento del navegador está lleno. Limpia la caché del navegador e intenta nuevamente.');
+      } else if (msg.includes('fetch') || msg.includes('network')) {
+        setError('Error de conexión con la base de datos. Verifica tu internet e intenta nuevamente.');
+      } else {
+        setError('Ocurrió un error al validar tus credenciales. Intenta nuevamente.');
+      }
     } finally {
       setIsSubmitting(false);
     }

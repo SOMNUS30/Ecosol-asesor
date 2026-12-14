@@ -40,6 +40,14 @@ const readCachedLots = (key, fallback) => {
   }
 };
 
+const safeCacheSet = (key, value) => {
+  try {
+    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+  } catch (err) {
+    console.warn(`No se pudo cachear ${key} en localStorage (cuota llena):`, err);
+  }
+};
+
 export default function App() {
   // En producción (Supabase activo) no iniciamos sesión automática como Admin si no hay sesión guardada
   const [currentUser, setCurrentUser] = useState(() => storage.getCurrentUser(!CLOUD_ENABLED));
@@ -134,7 +142,7 @@ export default function App() {
     const meta = {};
     if (inventoriesMap['JARDINES DEL SOL']?.lots?.length > 0) {
       setJardinesLots(inventoriesMap['JARDINES DEL SOL'].lots);
-      localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(inventoriesMap['JARDINES DEL SOL'].lots));
+      safeCacheSet(INV_JARDINES_KEY, inventoriesMap['JARDINES DEL SOL'].lots);
       meta['JARDINES DEL SOL'] = {
         updatedAt: inventoriesMap['JARDINES DEL SOL'].updatedAt,
         updatedBy: inventoriesMap['JARDINES DEL SOL'].updatedBy
@@ -142,7 +150,7 @@ export default function App() {
     }
     if (inventoriesMap['LOTEZASO']?.lots?.length > 0) {
       setLotezasoLots(inventoriesMap['LOTEZASO'].lots);
-      localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(inventoriesMap['LOTEZASO'].lots));
+      safeCacheSet(INV_LOTEZASO_KEY, inventoriesMap['LOTEZASO'].lots);
       meta['LOTEZASO'] = {
         updatedAt: inventoriesMap['LOTEZASO'].updatedAt,
         updatedBy: inventoriesMap['LOTEZASO'].updatedBy
@@ -170,24 +178,24 @@ export default function App() {
 
       if (sbUsers !== null) {
         setUsers(sbUsers);
-        localStorage.setItem('ecosol_users', JSON.stringify(sbUsers));
+        safeCacheSet('ecosol_users', sbUsers);
         syncSessionWithUsers(sbUsers);
       }
       if (sbLeads !== null) {
         setLeads(sbLeads);
-        localStorage.setItem('ecosol_leads', JSON.stringify(sbLeads));
+        safeCacheSet('ecosol_leads', sbLeads);
       }
       if (sbMessages !== null) {
         setMessages(sbMessages);
-        localStorage.setItem('ecosol_messages', JSON.stringify(sbMessages));
+        safeCacheSet('ecosol_messages', sbMessages);
       }
       if (sbSettings) {
         setCompanyInfo(sbSettings);
-        localStorage.setItem('ecosol_company_settings', JSON.stringify(sbSettings));
+        safeCacheSet('ecosol_company_settings', sbSettings);
       }
       if (sbCampaigns !== null) {
         setCampaigns(sbCampaigns);
-        localStorage.setItem('ecosol_campaigns', JSON.stringify(sbCampaigns));
+        safeCacheSet('ecosol_campaigns', sbCampaigns);
       }
       if (sbInventories) {
         applyLotInventories(sbInventories);
@@ -244,7 +252,7 @@ export default function App() {
           } else {
             return prev;
           }
-          localStorage.setItem('ecosol_leads', JSON.stringify(next));
+          safeCacheSet('ecosol_leads', next);
           return next;
         });
 
@@ -281,7 +289,7 @@ export default function App() {
           } else {
             return prev;
           }
-          localStorage.setItem('ecosol_messages', JSON.stringify(next));
+          safeCacheSet('ecosol_messages', next);
           return next;
         });
 
@@ -292,18 +300,18 @@ export default function App() {
       onUsers: (updatedUsers) => {
         if (!isMounted) return;
         setUsers(updatedUsers);
-        localStorage.setItem('ecosol_users', JSON.stringify(updatedUsers));
+        safeCacheSet('ecosol_users', updatedUsers);
         syncSessionWithUsers(updatedUsers);
       },
       onCampaigns: (updatedCampaigns) => {
         if (!isMounted) return;
         setCampaigns(updatedCampaigns);
-        localStorage.setItem('ecosol_campaigns', JSON.stringify(updatedCampaigns));
+        safeCacheSet('ecosol_campaigns', updatedCampaigns);
       },
       onCompanySettings: (updatedSettings) => {
         if (!isMounted || !updatedSettings) return;
         setCompanyInfo(updatedSettings);
-        localStorage.setItem('ecosol_company_settings', JSON.stringify(updatedSettings));
+        safeCacheSet('ecosol_company_settings', updatedSettings);
       },
       onLotInventories: (updatedInventories) => {
         if (!isMounted) return;
@@ -325,7 +333,7 @@ export default function App() {
   const toggleSidebarCollapse = () => {
     setIsSidebarCollapsed(prev => {
       const next = !prev;
-      localStorage.setItem('ecosol_sidebar_collapsed', String(next));
+      safeCacheSet('ecosol_sidebar_collapsed', String(next));
       return next;
     });
   };
@@ -379,10 +387,10 @@ export default function App() {
 
     if (isLotezaso) {
       setLotezasoLots(newLots);
-      localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(newLots));
+      safeCacheSet(INV_LOTEZASO_KEY, newLots);
     } else {
       setJardinesLots(newLots);
-      localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(newLots));
+      safeCacheSet(INV_JARDINES_KEY, newLots);
     }
 
     setInventoryMeta(prev => ({
@@ -437,10 +445,10 @@ export default function App() {
     const now = new Date().toISOString();
     if (isLotezaso) {
       setLotezasoLots(updatedLots);
-      localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(updatedLots));
+      safeCacheSet(INV_LOTEZASO_KEY, updatedLots);
     } else {
       setJardinesLots(updatedLots);
-      localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(updatedLots));
+      safeCacheSet(INV_JARDINES_KEY, updatedLots);
     }
 
     setInventoryMeta(prev => ({
@@ -577,10 +585,10 @@ export default function App() {
           const nowIso = new Date().toISOString();
           if (isLotezaso) {
             setLotezasoLots(nextLots);
-            localStorage.setItem(INV_LOTEZASO_KEY, JSON.stringify(nextLots));
+            safeCacheSet(INV_LOTEZASO_KEY, nextLots);
           } else {
             setJardinesLots(nextLots);
-            localStorage.setItem(INV_JARDINES_KEY, JSON.stringify(nextLots));
+            safeCacheSet(INV_JARDINES_KEY, nextLots);
           }
           setInventoryMeta(prev => ({
             ...prev,

@@ -932,11 +932,37 @@ export const storage = {
   setCurrentUser: (user) => {
     if (!user) return;
     const { password: _p, passwordHash: _ph, ...safeSessionUser } = user;
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeSessionUser));
+    // Evitar desbordar la cuota de localStorage (5MB) si la foto está guardada en base64 grande
+    const sessionForStorage =
+      typeof safeSessionUser.photo === 'string' &&
+      safeSessionUser.photo.startsWith('data:') &&
+      safeSessionUser.photo.length > 60000
+        ? { ...safeSessionUser, photo: '' }
+        : safeSessionUser;
+
+    try {
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(sessionForStorage));
+    } catch (err) {
+      // Si localStorage estaba lleno por cachés grandes, liberar cachés regenerables y reintentar
+      try {
+        localStorage.removeItem('ecosol_leads');
+        localStorage.removeItem('ecosol_users');
+        localStorage.removeItem('ecosol_messages');
+        localStorage.removeItem('ecosol_inventory_jardines_v3');
+        localStorage.removeItem('ecosol_inventory_lotezaso_v2');
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({ ...sessionForStorage, photo: '' }));
+      } catch {
+        console.warn('No se pudo persistir la sesión en localStorage (se mantendrá en memoria):', err);
+      }
+    }
   },
 
   logout: () => {
-    localStorage.removeItem(CURRENT_USER_KEY);
+    try {
+      localStorage.removeItem(CURRENT_USER_KEY);
+    } catch {
+      // ignore storage restrictions
+    }
   },
 
   getCompanySettings: () => {

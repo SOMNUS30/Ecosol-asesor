@@ -166,10 +166,22 @@ export const supabaseService = {
     const passwordHash = await hashPassword(plainPassword);
 
     // 1. Intentar validación vía función RPC en el servidor PostgreSQL
-    const { data: rpcData, error: rpcError } = await supabase.rpc('authenticate_user', {
-      p_email: cleanEmail,
-      p_password_hash: passwordHash
-    });
+    let rpcData = null;
+    let rpcError = null;
+    try {
+      const rpcRes = await supabase.rpc('authenticate_user', {
+        p_email: cleanEmail,
+        p_password_hash: passwordHash
+      });
+      rpcData = rpcRes.data;
+      rpcError = rpcRes.error;
+    } catch (netErr) {
+      console.error('Error de red al validar usuario en Supabase (RPC):', netErr);
+      return {
+        ok: false,
+        error: 'No se pudo conectar con el servidor de base de datos. Verifica tu conexión a internet e intenta nuevamente.'
+      };
+    }
 
     if (!rpcError) {
       const matched = Array.isArray(rpcData) ? rpcData[0] : rpcData;
@@ -182,15 +194,43 @@ export const supabaseService = {
       return { ok: true, user: mapUserRow(matched) };
     }
 
+    // Detectar si el error fue de red/conexión (p. ej. Supabase pausado o sin internet)
+    const rpcErrMsg = String(rpcError?.message || '').toLowerCase();
+    if (rpcErrMsg.includes('failed to fetch') || rpcErrMsg.includes('network') || rpcErrMsg.includes('load failed')) {
+      return {
+        ok: false,
+        error: 'No se pudo conectar con la base de datos. Verifica tu internet o el estado de Supabase.'
+      };
+    }
+
     // 2. Respaldo si aún no se ha ejecutado el SQL actualizado con el RPC
-    const { data: userRow, error: queryError } = await supabase
-      .from('users')
-      .select('id, name, email, phone, role, active, avatar_color, photo, password_hash, created_at')
-      .ilike('email', cleanEmail)
-      .maybeSingle();
+    let userRow = null;
+    let queryError = null;
+    try {
+      const qRes = await supabase
+        .from('users')
+        .select('id, name, email, phone, role, active, avatar_color, photo, password_hash, created_at')
+        .ilike('email', cleanEmail)
+        .maybeSingle();
+      userRow = qRes.data;
+      queryError = qRes.error;
+    } catch (netErr) {
+      console.error('Error de red al consultar usuario en Supabase:', netErr);
+      return {
+        ok: false,
+        error: 'No se pudo conectar con el servidor de base de datos. Verifica tu conexión a internet.'
+      };
+    }
 
     if (queryError) {
       console.error('Error autenticando usuario en Supabase:', queryError);
+      const qErrMsg = String(queryError?.message || '').toLowerCase();
+      if (qErrMsg.includes('failed to fetch') || qErrMsg.includes('network')) {
+        return {
+          ok: false,
+          error: 'No se pudo conectar con la base de datos. Verifica tu conexión a internet.'
+        };
+      }
       return {
         ok: false,
         error: 'Falta actualizar la columna de contraseñas en Supabase. Ejecuta el archivo supabase_schema.sql en el SQL Editor.'

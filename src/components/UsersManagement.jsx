@@ -109,33 +109,74 @@ export default function UsersManagement({
     setIsModalOpen(true);
   };
 
+  const compressAvatarFile = (file, maxSize = 256) =>
+    new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxSize / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          const w = Math.max(1, Math.round((img.naturalWidth || maxSize) * scale));
+          const h = Math.max(1, Math.round((img.naturalHeight || maxSize) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          canvas.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(objUrl);
+              const compressedFile = blob
+                ? new File([blob], 'avatar.jpg', { type: 'image/jpeg' })
+                : file;
+              resolve({ dataUrl, compressedFile });
+            },
+            'image/jpeg',
+            0.82
+          );
+        } catch (err) {
+          URL.revokeObjectURL(objUrl);
+          reject(err);
+        }
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(objUrl);
+        reject(err);
+      };
+      img.src = objUrl;
+    });
+
   const handlePhotoFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2.5 * 1024 * 1024) {
-      alert('La foto seleccionada supera los 2.5MB. Por favor selecciona una imagen más ligera.');
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La foto seleccionada supera los 5MB. Por favor selecciona una imagen más ligera.');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
+    try {
+      const { dataUrl, compressedFile } = await compressAvatarFile(file, 256);
       setFormData(prev => ({
         ...prev,
-        photo: event.target.result
+        photo: dataUrl
       }));
-    };
-    reader.readAsDataURL(file);
 
-    if (isSupabaseConfigured()) {
-      try {
-        const publicUrl = await supabaseService.uploadFile(file, 'avatars');
-        if (publicUrl) {
-          setFormData(prev => ({ ...prev, photo: publicUrl }));
+      if (isSupabaseConfigured()) {
+        try {
+          const publicUrl = await supabaseService.uploadFile(compressedFile, 'avatars');
+          if (publicUrl) {
+            setFormData(prev => ({ ...prev, photo: publicUrl }));
+          }
+        } catch (err) {
+          console.warn('Subida de foto a Supabase Storage diferida, usando avatar comprimido:', err);
         }
-      } catch (err) {
-        console.warn('Subida de foto a Supabase Storage diferida, usando preview local:', err);
       }
+    } catch (err) {
+      console.error('Error procesando foto de perfil:', err);
     }
   };
 
