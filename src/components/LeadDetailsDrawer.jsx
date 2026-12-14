@@ -611,7 +611,7 @@ export default function LeadDetailsDrawer({
                         fontWeight: 800,
                         padding: '2px 8px',
                         borderRadius: '9999px',
-                        background: lead.commissionData?.advisorStatus === 'pagado' ? '#047857' : '#b45309',
+                        background: lead.commissionData?.advisorStatus === 'pagado' ? '#047857' : '#ca8a04',
                         color: '#ffffff',
                         whiteSpace: 'nowrap'
                       }}

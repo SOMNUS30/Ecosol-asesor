@@ -18,7 +18,7 @@ import {
 import DateFilterPopover, { matchesDateFilter, formatDateFilterLabel } from './DateFilterPopover';
 
 const CONTRACT_OPTIONS = [
-  { value: 'pendiente', label: 'Contrato Pendiente', shortLabel: 'Pendiente', bg: '#b45309' },
+  { value: 'pendiente', label: 'Contrato Pendiente', shortLabel: 'Pendiente', bg: '#ca8a04' },
   { value: 'enviado', label: 'Contrato Enviado', shortLabel: 'Enviado', bg: '#1d4ed8' },
   { value: 'recibido', label: 'Contrato Recibido', shortLabel: 'Recibido', bg: '#7e22ce' },
   { value: 'entregado', label: 'Contrato Entregado', shortLabel: 'Entregado', bg: '#047857' }
@@ -27,7 +27,7 @@ const CONTRACT_OPTIONS = [
 const CONTRACT_MAP = Object.fromEntries(CONTRACT_OPTIONS.map((o) => [o.value, o]));
 
 const PAYMENT_OPTIONS = [
-  { value: 'pendiente', label: 'Pendiente', bg: '#b45309' },
+  { value: 'pendiente', label: 'Pendiente', bg: '#ca8a04' },
   { value: 'pagado', label: 'Pagado', bg: '#047857' }
 ];
 
@@ -746,21 +746,20 @@ export default function CommissionsView({
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '5px',
-                            height: '23px',
-                            padding: '0 8px',
-                            borderRadius: '7px',
+                            justifyContent: 'center',
+                            padding: '2px 8px',
+                            borderRadius: '9999px',
                             border: 'none',
                             background: contractMeta.bg,
                             color: '#ffffff',
                             fontSize: '0.68rem',
                             fontWeight: 800,
+                            lineHeight: 1.2,
                             cursor: 'pointer',
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          <span>{contractMeta.label}</span>
-                          <Edit3 size={10} />
+                          {contractMeta.label}
                         </button>
                       </td>
 
@@ -778,19 +777,18 @@ export default function CommissionsView({
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '3px',
-                                height: '18px',
-                                padding: '0 7px',
+                                justifyContent: 'center',
+                                padding: '2px 8px',
                                 borderRadius: '9999px',
-                                fontSize: '0.63rem',
+                                fontSize: '0.64rem',
                                 fontWeight: 800,
-                                background: isBartolomeoRecibido ? '#047857' : '#b45309',
+                                lineHeight: 1.2,
+                                background: isBartolomeoRecibido ? '#047857' : '#ca8a04',
                                 color: '#ffffff',
                                 whiteSpace: 'nowrap'
                               }}
                             >
-                              {isBartolomeoRecibido ? <CheckCircle2 size={9} /> : <Clock size={9} />}
-                              <span>{isBartolomeoRecibido ? 'Recibido' : 'Pendiente'}</span>
+                              {isBartolomeoRecibido ? 'Recibido' : 'Pendiente'}
                             </span>
                           </div>
                         ) : (
@@ -818,21 +816,20 @@ export default function CommissionsView({
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '3px',
-                                height: '19px',
-                                padding: '0 7px',
-                                borderRadius: '6px',
-                                border: isB1Paid ? '1px solid #047857' : '1px solid #cbd5e1',
+                                justifyContent: 'center',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                                border: isB1Paid ? 'none' : '1px solid #cbd5e1',
                                 background: isB1Paid ? '#047857' : '#ffffff',
                                 color: isB1Paid ? '#ffffff' : '#475569',
                                 fontSize: '0.64rem',
                                 fontWeight: 800,
+                                lineHeight: 1.2,
                                 cursor: 'pointer',
                                 whiteSpace: 'nowrap'
                               }}
                             >
-                              <span>{isB1Paid ? 'Pagado' : 'Pendiente'}</span>
-                              <Edit3 size={8} />
+                              {isB1Paid ? 'Pagado' : 'Pendiente'}
                             </button>
                           </div>
                         ) : (
@@ -860,21 +857,20 @@ export default function CommissionsView({
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '3px',
-                                height: '19px',
-                                padding: '0 7px',
-                                borderRadius: '6px',
-                                border: isB2Paid ? '1px solid #047857' : '1px solid #cbd5e1',
+                                justifyContent: 'center',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                                border: isB2Paid ? 'none' : '1px solid #cbd5e1',
                                 background: isB2Paid ? '#047857' : '#ffffff',
                                 color: isB2Paid ? '#ffffff' : '#475569',
                                 fontSize: '0.64rem',
                                 fontWeight: 800,
+                                lineHeight: 1.2,
                                 cursor: 'pointer',
                                 whiteSpace: 'nowrap'
                               }}
                             >
-                              <span>{isB2Paid ? 'Pagado' : 'Pendiente'}</span>
-                              <Edit3 size={8} />
+                              {isB2Paid ? 'Pagado' : 'Pendiente'}
                             </button>
                           </div>
                         ) : (
@@ -904,21 +900,20 @@ export default function CommissionsView({
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
-                            height: '23px',
-                            padding: '0 9px',
+                            justifyContent: 'center',
+                            padding: '2px 8px',
                             borderRadius: '9999px',
                             border: 'none',
-                            background: isAdvisorPagado ? '#047857' : '#b45309',
+                            background: isAdvisorPagado ? '#047857' : '#ca8a04',
                             color: '#ffffff',
                             fontSize: '0.68rem',
                             fontWeight: 800,
+                            lineHeight: 1.2,
                             cursor: 'pointer',
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          {isAdvisorPagado ? <CheckCircle2 size={10} /> : <Clock size={10} />}
-                          <span>{isAdvisorPagado ? 'Pagado' : 'Pendiente'}</span>
+                          {isAdvisorPagado ? 'Pagado' : 'Pendiente'}
                         </button>
                       </td>
 

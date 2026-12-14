@@ -276,7 +276,7 @@ export default function SalesView({
             </div>
             <div style={{ fontSize: '0.68rem', color: 'var(--slate-600)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px', fontWeight: 700 }}>
               <span style={{ color: '#047857' }}>Pagado: S/ {metrics.comisionesPagadas.toLocaleString('es-PE')}</span>
-              <span style={{ color: '#b45309' }}>Pendiente: S/ {metrics.comisionesPendientes.toLocaleString('es-PE')}</span>
+              <span style={{ color: '#ca8a04' }}>Pendiente: S/ {metrics.comisionesPendientes.toLocaleString('es-PE')}</span>
             </div>
           </div>
           <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#047857', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -741,23 +741,22 @@ export default function SalesView({
                                 <span
                                   title={tooltip}
                                   style={{
+                                    fontSize: '0.68rem',
+                                    fontWeight: 800,
+                                    background: isPaid ? '#047857' : '#ca8a04',
+                                    color: '#ffffff',
+                                    padding: '2px 8px',
+                                    borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '4px',
-                                    height: '22px',
-                                    padding: '0 8px',
-                                    borderRadius: '9999px',
-                                    background: isPaid ? '#047857' : '#b45309',
-                                    color: '#ffffff',
-                                    fontSize: '0.67rem',
-                                    fontWeight: 800,
+                                    justifyContent: 'center',
                                     whiteSpace: 'nowrap',
+                                    lineHeight: 1.2,
                                     cursor: 'default',
                                     userSelect: 'none'
                                   }}
                                 >
-                                  {isPaid ? <CheckCircle2 size={10} /> : <Clock size={10} />}
-                                  <span>{isPaid ? 'Pagado' : 'Pendiente'}</span>
+                                  {isPaid ? 'Pagado' : 'Pendiente'}
                                 </span>
                               );
                             })()
