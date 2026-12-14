@@ -315,40 +315,41 @@ export default function SalesView({
         </div>
       </div>
 
-      {/* 3. Filters y Sub-navigation */}
-      <div className="clean-card" style={{ padding: '16px 20px', borderRadius: '18px' }}>
+      {/* 3. Barra de Filtros Compacta y Ordenada (1 sola fila) */}
+      <div className="clean-card" style={{ padding: '9px 12px', borderRadius: '13px' }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px'
+          gap: '8px',
+          flexWrap: 'wrap'
         }}>
           {/* Sub-tabs: Todas | Ventas | Separaciones */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--slate-100)', padding: '4px', borderRadius: '14px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', background: 'var(--slate-100)', padding: '3px', borderRadius: '10px', flexShrink: 0 }}>
             <button
+              type="button"
               onClick={() => setTypeFilter('all')}
               style={{
                 border: 'none',
                 background: typeFilter === 'all' ? '#ffffff' : 'transparent',
                 color: typeFilter === 'all' ? 'var(--text-main)' : 'var(--slate-600)',
                 fontWeight: 700,
-                fontSize: '0.8rem',
-                padding: '6px 14px',
-                borderRadius: '10px',
+                fontSize: '0.73rem',
+                height: '26px',
+                padding: '0 9px',
+                borderRadius: '7px',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                boxShadow: typeFilter === 'all' ? '0 2px 5px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease'
+                gap: '5px',
+                boxShadow: typeFilter === 'all' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                whiteSpace: 'nowrap'
               }}
             >
               <span>Todas</span>
               <span style={{
-                fontSize: '0.68rem',
-                background: typeFilter === 'all' ? 'var(--slate-100)' : 'rgba(0,0,0,0.05)',
-                padding: '1px 6px',
+                fontSize: '0.65rem',
+                background: typeFilter === 'all' ? 'var(--slate-100)' : 'rgba(0,0,0,0.06)',
+                padding: '1px 5px',
                 borderRadius: '999px',
                 fontWeight: 800
               }}>
@@ -357,30 +358,32 @@ export default function SalesView({
             </button>
 
             <button
+              type="button"
               onClick={() => setTypeFilter('cerrado')}
               style={{
                 border: 'none',
                 background: typeFilter === 'cerrado' ? '#ffffff' : 'transparent',
                 color: typeFilter === 'cerrado' ? '#047857' : 'var(--slate-600)',
                 fontWeight: 700,
-                fontSize: '0.8rem',
-                padding: '6px 14px',
-                borderRadius: '10px',
+                fontSize: '0.73rem',
+                height: '26px',
+                padding: '0 9px',
+                borderRadius: '7px',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                boxShadow: typeFilter === 'cerrado' ? '0 2px 5px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease'
+                gap: '5px',
+                boxShadow: typeFilter === 'cerrado' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                whiteSpace: 'nowrap'
               }}
             >
-              <Award size={13} color="#059669" />
-              <span>Ventas Cerradas</span>
+              <Award size={12} color="#059669" />
+              <span>Ventas</span>
               <span style={{
-                fontSize: '0.68rem',
-                background: typeFilter === 'cerrado' ? '#ecfdf5' : 'rgba(0,0,0,0.05)',
+                fontSize: '0.65rem',
+                background: typeFilter === 'cerrado' ? '#ecfdf5' : 'rgba(0,0,0,0.06)',
                 color: '#047857',
-                padding: '1px 6px',
+                padding: '1px 5px',
                 borderRadius: '999px',
                 fontWeight: 800
               }}>
@@ -389,30 +392,32 @@ export default function SalesView({
             </button>
 
             <button
+              type="button"
               onClick={() => setTypeFilter('separado')}
               style={{
                 border: 'none',
                 background: typeFilter === 'separado' ? '#ffffff' : 'transparent',
                 color: typeFilter === 'separado' ? '#7e22ce' : 'var(--slate-600)',
                 fontWeight: 700,
-                fontSize: '0.8rem',
-                padding: '6px 14px',
-                borderRadius: '10px',
+                fontSize: '0.73rem',
+                height: '26px',
+                padding: '0 9px',
+                borderRadius: '7px',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                boxShadow: typeFilter === 'separado' ? '0 2px 5px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease'
+                gap: '5px',
+                boxShadow: typeFilter === 'separado' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                whiteSpace: 'nowrap'
               }}
             >
-              <BookmarkCheck size={13} color="#9333ea" />
+              <BookmarkCheck size={12} color="#9333ea" />
               <span>Separaciones</span>
               <span style={{
-                fontSize: '0.68rem',
-                background: typeFilter === 'separado' ? '#faf5ff' : 'rgba(0,0,0,0.05)',
+                fontSize: '0.65rem',
+                background: typeFilter === 'separado' ? '#faf5ff' : 'rgba(0,0,0,0.06)',
                 color: '#7e22ce',
-                padding: '1px 6px',
+                padding: '1px 5px',
                 borderRadius: '999px',
                 fontWeight: 800
               }}>
@@ -421,59 +426,55 @@ export default function SalesView({
             </button>
           </div>
 
-          {/* Right Filters: Project + Search + Admin Advisor */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: 1, justifyContent: 'flex-end' }}>
-            
-            {/* Search Input */}
-            <div style={{ position: 'relative', minWidth: '220px', flex: 1, maxWidth: '280px' }}>
-              <input
-                type="text"
-                placeholder="Buscar cliente, lote, teléfono..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="form-input"
-                style={{ paddingLeft: '36px', borderRadius: '14px', fontSize: '0.82rem', padding: '7px 12px 7px 34px' }}
-              />
-              <Search size={14} color="var(--slate-400)" style={{ position: 'absolute', left: '11px', top: '10px' }} />
-            </div>
-
-            {/* Date / Month Calendar Filter */}
-            <DateFilterPopover
-              value={dateFilter}
-              onChange={setDateFilter}
-              placeholder="Mes / Fecha"
-              title="Filtrar por Fecha de Venta / Sep."
+          {/* Buscador */}
+          <div style={{ position: 'relative', flex: '1 1 170px', minWidth: '150px' }}>
+            <input
+              type="text"
+              placeholder="Buscar cliente, lote, teléfono..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="form-input"
+              style={{ width: '100%', height: '32px', borderRadius: '9px', fontSize: '0.75rem', padding: '0 10px 0 30px' }}
             />
-
-            {/* Project Filter */}
-            <select
-              value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
-              className="form-select"
-              style={{ width: 'auto', padding: '7px 12px', fontSize: '0.82rem', borderRadius: '14px', fontWeight: 600 }}
-            >
-              <option value="all">Todos los Proyectos</option>
-              <option value="JARDINES DEL SOL">Jardines del Sol</option>
-              <option value="LOTEZASO">Lotezaso</option>
-            </select>
-
-            {/* Admin: Advisor Filter */}
-            {isAdmin && (
-              <select
-                value={advisorFilter}
-                onChange={(e) => setAdvisorFilter(e.target.value)}
-                className="form-select"
-                style={{ width: 'auto', padding: '7px 12px', fontSize: '0.82rem', borderRadius: '14px', fontWeight: 600 }}
-              >
-                <option value="all">Todos los Asesores</option>
-                {activeAdvisors.map(adv => (
-                  <option key={adv.id} value={adv.id}>
-                    {adv.name}
-                  </option>
-                ))}
-              </select>
-            )}
+            <Search size={13} color="var(--slate-400)" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
           </div>
+
+          {/* Filtro Mes / Fecha */}
+          <DateFilterPopover
+            value={dateFilter}
+            onChange={setDateFilter}
+            placeholder="Mes / Fecha"
+            title="Filtrar por Fecha de Venta / Sep."
+          />
+
+          {/* Filtro Proyecto */}
+          <select
+            value={projectFilter}
+            onChange={(e) => setProjectFilter(e.target.value)}
+            className="form-select"
+            style={{ width: 'auto', height: '32px', padding: '0 26px 0 9px', fontSize: '0.74rem', borderRadius: '9px', fontWeight: 700 }}
+          >
+            <option value="all">Todos los Proyectos</option>
+            <option value="JARDINES DEL SOL">Jardines del Sol</option>
+            <option value="LOTEZASO">Lotezaso</option>
+          </select>
+
+          {/* Admin: Filtro Asesor */}
+          {isAdmin && (
+            <select
+              value={advisorFilter}
+              onChange={(e) => setAdvisorFilter(e.target.value)}
+              className="form-select"
+              style={{ width: 'auto', height: '32px', padding: '0 26px 0 9px', fontSize: '0.74rem', borderRadius: '9px', fontWeight: 700 }}
+            >
+              <option value="all">Todos los Asesores</option>
+              {activeAdvisors.map(adv => (
+                <option key={adv.id} value={adv.id}>
+                  {adv.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
 

@@ -35,6 +35,7 @@ import {
   dataUrlToFile
 } from '../services/expedientePdfService';
 import { supabaseService, isSupabaseConfigured } from '../services/supabase';
+import UnsavedChangesDialog from './UnsavedChangesDialog';
 
 const CLOUD_ENABLED = isSupabaseConfigured();
 
@@ -467,6 +468,8 @@ export default function ExpedientePdfModal({
   };
 
   const [extraPages, setExtraPages] = useState(() => buildInitialPages(lead));
+  const initialSnapshotRef = useRef(JSON.stringify(extraPages));
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   // 'convenio' | 'checklist' | 'final-pdf' | <page.id>
   const [activeView, setActiveView] = useState('convenio');
   const [selectedItemId, setSelectedItemId] = useState(null);
@@ -494,7 +497,10 @@ export default function ExpedientePdfModal({
   // Sincronizar cuando cambia el lead abierto
   useEffect(() => {
     if (!isOpen || !lead) return;
-    setExtraPages(buildInitialPages(lead));
+    const initPages = buildInitialPages(lead);
+    setExtraPages(initPages);
+    initialSnapshotRef.current = JSON.stringify(initPages);
+    setShowDiscardConfirm(false);
     setActiveView('convenio');
     setSelectedItemId(null);
     setCroppingItemId(null);
@@ -986,6 +992,7 @@ export default function ExpedientePdfModal({
   const handleSaveAndClose = async () => {
     try {
       setIsSaving(true);
+      setShowDiscardConfirm(false);
       await persistExpedientePages();
       onClose();
     } catch (err) {
@@ -993,6 +1000,15 @@ export default function ExpedientePdfModal({
       alert('No se pudo guardar el expediente. Intenta nuevamente.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleRequestClose = () => {
+    const hasUnsaved = JSON.stringify(extraPages) !== initialSnapshotRef.current;
+    if (hasUnsaved) {
+      setShowDiscardConfirm(true);
+    } else {
+      onClose();
     }
   };
 
@@ -1201,6 +1217,27 @@ export default function ExpedientePdfModal({
             >
               {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
               <span>{isSaving ? 'Guardando...' : 'Guardar'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRequestClose}
+              disabled={isSaving || isDownloading}
+              title="Cerrar sin guardar"
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '10px',
+                border: 'none',
+                background: 'rgba(255, 255, 255, 0.12)',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={18} />
             </button>
           </div>
         </div>
@@ -2017,6 +2054,16 @@ export default function ExpedientePdfModal({
           }}
         />
       )}
+      <UnsavedChangesDialog
+        isOpen={showDiscardConfirm}
+        documentLabel="expediente PDF"
+        onContinueEditing={() => setShowDiscardConfirm(false)}
+        onDiscardAndClose={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+        onSaveAndClose={handleSaveAndClose}
+      />
     </div>
   );
 }

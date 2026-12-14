@@ -17,6 +17,7 @@ import {
 } from '../services/checklistPdfService';
 import { resolveSingleLeadProject } from '../services/convenioPdfService';
 import { lookupDniPeru } from '../services/dniService';
+import UnsavedChangesDialog from './UnsavedChangesDialog';
 
 // Helpers for numeric parsing and calculation
 const parseMoney = (val) => {
@@ -187,6 +188,8 @@ export default function ChecklistModal({
   };
 
   const [formData, setFormData] = useState(() => getInitialValues(templateType === 'lotezaso'));
+  const initialSnapshotRef = useRef(JSON.stringify(formData));
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [activeTab, setActiveTab] = useState(() => (typeof window !== 'undefined' && window.innerWidth <= 960 ? 'form' : 'both')); // 'form', 'preview', 'both'
   const [previewUrl, setPreviewUrl] = useState('');
   const [isUpdatingPreview, setIsUpdatingPreview] = useState(false);
@@ -198,7 +201,10 @@ export default function ChecklistModal({
   // Initialize data if lead changes
   useEffect(() => {
     if (lead) {
-      setFormData(getInitialValues(templateType === 'lotezaso'));
+      const nextInit = getInitialValues(templateType === 'lotezaso');
+      setFormData(nextInit);
+      initialSnapshotRef.current = JSON.stringify(nextInit);
+      setShowDiscardConfirm(false);
       setDniLookupState({ loading: false, error: '', found: '' });
       setCoDniLookupState({ loading: false, error: '', found: '' });
     }
@@ -366,7 +372,17 @@ export default function ChecklistModal({
     if (onSaveChecklist && lead?.id) {
       onSaveChecklist(lead.id, { ...formData, _templateType: templateType });
     }
+    setShowDiscardConfirm(false);
     onClose();
+  };
+
+  const handleRequestClose = () => {
+    const hasUnsaved = JSON.stringify(formData) !== initialSnapshotRef.current;
+    if (hasUnsaved) {
+      setShowDiscardConfirm(true);
+    } else {
+      onClose();
+    }
   };
 
   // Download official PDF file (and persist checklist fields in Supabase)
@@ -583,6 +599,27 @@ export default function ChecklistModal({
             >
               <Save size={15} />
               <span>Guardar</span>
+            </button>
+
+            {/* Cerrar sin guardar */}
+            <button
+              type="button"
+              onClick={handleRequestClose}
+              title="Cerrar sin guardar"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
+                border: 'none',
+                background: 'rgba(255, 255, 255, 0.12)',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={19} />
             </button>
           </div>
         </div>
@@ -1476,6 +1513,17 @@ export default function ChecklistModal({
           )}
         </div>
       </div>
+
+      <UnsavedChangesDialog
+        isOpen={showDiscardConfirm}
+        documentLabel="checklist"
+        onContinueEditing={() => setShowDiscardConfirm(false)}
+        onDiscardAndClose={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+        onSaveAndClose={handleSaveAndClose}
+      />
     </div>
   );
 }
