@@ -1191,7 +1191,7 @@ function ExecutiveDashboard({
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         {renderCampaignBadge(lead) || (
                           <span style={{ fontSize: '0.74rem', color: 'var(--slate-400)', fontStyle: 'italic' }}>
-                            Directo / Orgánico
+                            Sin campaña
                           </span>
                         )}
                       </td>

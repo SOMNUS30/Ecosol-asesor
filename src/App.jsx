@@ -618,10 +618,15 @@ export default function App() {
       if (checklistLead && checklistLead.id === leadId) {
         setChecklistLead(updatedLead);
       }
+      if (expedienteLead && expedienteLead.id === leadId) {
+        setExpedienteLead(updatedLead);
+      }
     }
+    showToast('Checklist guardado correctamente');
     if (CLOUD_ENABLED) {
       supabaseService.saveLeadChecklist(leadId, checklistData).catch(err => {
         console.error('Error guardando Check List en Supabase:', err);
+        showToast('Error al guardar Checklist en Supabase');
       });
     }
   };

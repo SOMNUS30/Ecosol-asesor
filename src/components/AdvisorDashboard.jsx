@@ -666,7 +666,7 @@ function AdvisorDashboard({
                       <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {renderCampaignBadge(lead) || (
                           <span style={{ fontSize: '0.68rem', color: 'var(--slate-400)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
-                            Directo / Orgánico
+                            Sin campaña
                           </span>
                         )}
                       </td>

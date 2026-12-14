@@ -8,7 +8,8 @@ import {
   ExternalLink,
   ShieldCheck,
   Search,
-  Loader2
+  Loader2,
+  Save
 } from 'lucide-react';
 import { 
   generateChecklistBlobUrl, 
@@ -360,6 +361,14 @@ export default function ChecklistModal({
     };
   }, []);
 
+  // Save form data and close modal
+  const handleSaveAndClose = () => {
+    if (onSaveChecklist && lead?.id) {
+      onSaveChecklist(lead.id, { ...formData, _templateType: templateType });
+    }
+    onClose();
+  };
+
   // Download official PDF file (and persist checklist fields in Supabase)
   const handleDownload = async () => {
     try {
@@ -446,7 +455,7 @@ export default function ChecklistModal({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h2 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em' }}>
-                  Generador de Check List Oficial
+                  Checklist
                 </h2>
                 <span style={{
                   fontSize: '0.72rem',
@@ -535,45 +544,45 @@ export default function ChecklistModal({
               onClick={handleDownload}
               disabled={isDownloading}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '9px 18px',
+                gap: '7px',
+                padding: '9px 16px',
                 borderRadius: '10px',
                 border: 'none',
-                background: isEcosol ? '#047857' : '#c2410c',
+                background: isEcosol ? '#0f766e' : '#c2410c',
                 color: '#ffffff',
                 fontWeight: 800,
-                fontSize: '0.86rem',
+                fontSize: '0.82rem',
                 cursor: isDownloading ? 'wait' : 'pointer',
-                boxShadow: isEcosol 
-                  ? '0 4px 12px rgba(4, 120, 87, 0.4)' 
-                  : '0 4px 12px rgba(194, 65, 12, 0.4)',
                 transition: 'background 0.2s ease'
               }}
             >
-              <Download size={16} />
-              <span>{isDownloading ? 'Guardando...' : `Descargar PDF (${isEcosol ? 'Ecosol' : 'Lotezaso'})`}</span>
+              <Download size={15} />
+              <span>{isDownloading ? 'Generando...' : 'Descargar PDF'}</span>
             </button>
 
-            {/* Close */}
+            {/* Guardar (guarda cambios y cierra) */}
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleSaveAndClose}
               style={{
-                width: '36px',
-                height: '36px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '9px 18px',
                 borderRadius: '10px',
                 border: 'none',
-                background: 'rgba(255, 255, 255, 0.1)',
+                background: '#047857',
                 color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer'
+                fontWeight: 800,
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+                boxShadow: '0 4px 12px rgba(4, 120, 87, 0.35)'
               }}
             >
-              <X size={20} />
+              <Save size={15} />
+              <span>Guardar</span>
             </button>
           </div>
         </div>

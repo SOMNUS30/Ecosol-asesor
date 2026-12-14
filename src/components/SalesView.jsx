@@ -255,65 +255,62 @@ export default function SalesView({
         </div>
       </div>
 
-      {/* 2. Top KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+      {/* 2. Top KPI Cards (Compactas) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
         
         {/* Card 1: Mis Comisiones (S/ 500 por lote vendido) */}
-        <div className="clean-card" style={{ padding: '20px 22px', borderRadius: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <div className="clean-card" style={{ padding: '11px 14px', borderRadius: '13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {isAdmin ? 'Comisiones por Ventas' : 'Mis Comisiones'}
-            </span>
-            <div className="squircle squircle-sm squircle-emerald">
-              <Award size={15} strokeWidth={2.4} />
+            </div>
+            <div style={{ fontSize: '1.22rem', fontWeight: 900, color: '#047857', letterSpacing: '-0.02em', lineHeight: 1.2, marginTop: '2px' }}>
+              S/ {metrics.totalComisiones.toLocaleString('es-PE')}
+            </div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--slate-600)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+              <CheckCircle2 size={11} color="#059669" />
+              <span><strong>{metrics.ventasCount}</strong> {metrics.ventasCount === 1 ? 'lote vendido' : 'lotes vendidos'} (S/ 500 c/u)</span>
             </div>
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 900, color: '#047857', letterSpacing: '-0.02em', marginBottom: '4px' }}>
-            S/ {metrics.totalComisiones.toLocaleString('es-PE')}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--slate-600)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-            <CheckCircle2 size={13} color="#059669" />
-            <span>S/ 500 por lote vendido • <strong>{metrics.ventasCount}</strong> {metrics.ventasCount === 1 ? 'lote vendido' : 'lotes vendidos'}</span>
-          </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--slate-400)', fontWeight: 600 }}>
-            Valor facturado en lotes: S/ {metrics.totalVentasMonto.toLocaleString('es-PE')}
+          <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#047857', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Award size={17} strokeWidth={2.3} />
           </div>
         </div>
 
         {/* Card 2: Total Recaudado en Separaciones */}
-        <div className="clean-card" style={{ padding: '20px 22px', borderRadius: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <div className="clean-card" style={{ padding: '11px 14px', borderRadius: '13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Separaciones de Lotes
-            </span>
-            <div className="squircle squircle-sm squircle-purple">
-              <BookmarkCheck size={15} strokeWidth={2.4} />
+            </div>
+            <div style={{ fontSize: '1.22rem', fontWeight: 900, color: '#7e22ce', letterSpacing: '-0.02em', lineHeight: 1.2, marginTop: '2px' }}>
+              S/ {metrics.totalSeparacionesMonto.toLocaleString('es-PE')}
+            </div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--slate-500)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+              <Clock size={11} color="#9333ea" />
+              <span><strong>{metrics.separacionesCount}</strong> {metrics.separacionesCount === 1 ? 'separación activa' : 'separaciones activas'}</span>
             </div>
           </div>
-          <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#7e22ce', letterSpacing: '-0.02em', marginBottom: '4px' }}>
-            S/ {metrics.totalSeparacionesMonto.toLocaleString('es-PE')}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--slate-500)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <Clock size={13} color="#9333ea" />
-            <span><strong>{metrics.separacionesCount}</strong> separaciones activas registradas</span>
+          <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#7e22ce', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <BookmarkCheck size={17} strokeWidth={2.3} />
           </div>
         </div>
 
-        {/* Card 3: Monto Total Movilizado */}
-        <div className="clean-card" style={{ padding: '20px 22px', borderRadius: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Volumen Comprometido
-            </span>
-            <div className="squircle squircle-sm squircle-blue">
-              <TrendingUp size={15} strokeWidth={2.4} />
+        {/* Card 3: Resumen de Operaciones (Lotes) */}
+        <div className="clean-card" style={{ padding: '11px 14px', borderRadius: '13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.65rem', fontWeight: 800, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {isAdmin ? 'Total Operaciones' : 'Mis Operaciones'}
+            </div>
+            <div style={{ fontSize: '1.22rem', fontWeight: 900, color: '#1d4ed8', letterSpacing: '-0.02em', lineHeight: 1.2, marginTop: '2px' }}>
+              {metrics.totalCount} {metrics.totalCount === 1 ? 'lote' : 'lotes'}
+            </div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--slate-500)', marginTop: '2px', fontWeight: 600 }}>
+              {metrics.ventasCount} ventas • {metrics.separacionesCount} separaciones
             </div>
           </div>
-          <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#1d4ed8', letterSpacing: '-0.02em', marginBottom: '4px' }}>
-            S/ {metrics.totalComprometido.toLocaleString('es-PE')}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--slate-500)' }}>
-            Ventas cerradas + separaciones registradas
+          <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#1d4ed8', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Handshake size={17} strokeWidth={2.3} />
           </div>
         </div>
       </div>
@@ -487,7 +484,7 @@ export default function SalesView({
             <thead>
               <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--border-color)', color: 'var(--slate-500)', fontSize: '0.67rem', textTransform: 'uppercase', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
                 <th style={{ padding: '8px 12px' }}>Cliente</th>
-                <th style={{ padding: '8px 10px' }}>WhatsApp / Contacto</th>
+                <th style={{ padding: '8px 10px' }}>Contacto</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center' }}>Proyecto</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center' }}>Campaña</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center' }}>Operación</th>
@@ -590,7 +587,7 @@ export default function SalesView({
                       <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         {renderCampaignBadge(lead) || (
                           <span style={{ fontSize: '0.68rem', color: 'var(--slate-400)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
-                            Directo / Orgánico
+                            Sin campaña
                           </span>
                         )}
                       </td>

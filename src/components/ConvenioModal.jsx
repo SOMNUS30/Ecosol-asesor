@@ -479,7 +479,7 @@ export default function ConvenioModal({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.12rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em' }}>
-                  {isLotezaso ? 'Convenio Privado de Reserva de Lote' : 'Convenio Privado de Reservación'}
+                  Convenio privado de reservación
                 </h2>
                 <span
                   style={{
