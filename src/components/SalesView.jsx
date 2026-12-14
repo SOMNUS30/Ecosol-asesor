@@ -120,7 +120,12 @@ export default function SalesView({
     const totalVentasMonto = ventas.reduce((sum, l) => sum + (Number(l.estimatedAmount) || 0), 0);
     const totalSeparacionesMonto = separaciones.reduce((sum, l) => sum + (Number(l.depositAmount) || 0), 0);
     const totalComprometido = totalVentasMonto + totalSeparacionesMonto;
-    const totalComisiones = ventas.length * 500;
+    const totalComisiones = ventas.reduce((sum, l) => sum + (Number(l.commissionData?.advisorAmount) || 500), 0);
+    const comisionesPagadas = ventas.reduce(
+      (sum, l) => (l.commissionData?.advisorStatus === 'pagado' ? sum + (Number(l.commissionData?.advisorAmount) || 500) : sum),
+      0
+    );
+    const comisionesPendientes = Math.max(0, totalComisiones - comisionesPagadas);
 
     return {
       ventasCount: ventas.length,
@@ -129,7 +134,9 @@ export default function SalesView({
       totalVentasMonto,
       totalSeparacionesMonto,
       totalComprometido,
-      totalComisiones
+      totalComisiones,
+      comisionesPagadas,
+      comisionesPendientes
     };
   }, [dateScopedOperations]);
 
@@ -267,9 +274,9 @@ export default function SalesView({
             <div style={{ fontSize: '1.22rem', fontWeight: 900, color: '#047857', letterSpacing: '-0.02em', lineHeight: 1.2, marginTop: '2px' }}>
               S/ {metrics.totalComisiones.toLocaleString('es-PE')}
             </div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--slate-600)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
-              <CheckCircle2 size={11} color="#059669" />
-              <span><strong>{metrics.ventasCount}</strong> {metrics.ventasCount === 1 ? 'lote vendido' : 'lotes vendidos'} (S/ 500 c/u)</span>
+            <div style={{ fontSize: '0.68rem', color: 'var(--slate-600)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px', fontWeight: 700 }}>
+              <span style={{ color: '#047857' }}>Pagado: S/ {metrics.comisionesPagadas.toLocaleString('es-PE')}</span>
+              <span style={{ color: '#b45309' }}>Pendiente: S/ {metrics.comisionesPendientes.toLocaleString('es-PE')}</span>
             </div>
           </div>
           <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#047857', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -490,7 +497,11 @@ export default function SalesView({
                 <th style={{ padding: '8px 10px', textAlign: 'center' }}>Campaña</th>
                 <th style={{ padding: '8px 10px', textAlign: 'center' }}>Operación</th>
                 <th style={{ padding: '8px 10px' }}>Monto (S/.)</th>
-                {isAdmin && <th style={{ padding: '8px 10px' }}>Asesor</th>}
+                {isAdmin ? (
+                  <th style={{ padding: '8px 10px' }}>Asesor</th>
+                ) : (
+                  <th style={{ padding: '8px 10px', textAlign: 'center' }}>Comisión</th>
+                )}
                 <th style={{ padding: '8px 10px' }}>Fecha</th>
                 <th style={{ padding: '8px 12px', textAlign: 'right' }}>Acciones</th>
               </tr>
@@ -498,7 +509,7 @@ export default function SalesView({
             <tbody>
               {filteredOperations.length === 0 ? (
                 <tr>
-                  <td colSpan={isAdmin ? 9 : 8} style={{ padding: '60px 20px', textAlign: 'center' }}>
+                  <td colSpan={9} style={{ padding: '60px 20px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
                       <div className="squircle squircle-lg squircle-emerald" style={{ opacity: 0.6 }}>
                         <Handshake size={28} />
@@ -699,12 +710,65 @@ export default function SalesView({
                         })()}
                       </td>
 
-                      {/* Asesor Comercial (Admin only) */}
-                      {isAdmin && (
+                      {/* Asesor Comercial (Admin) o Estado de Comisión solo lectura (Asesor) */}
+                      {isAdmin ? (
                         <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
                           <div style={{ fontWeight: 600, color: 'var(--slate-800)', fontSize: '0.74rem' }}>
                             {lead.advisorName || 'Sin Asignar'}
                           </div>
+                        </td>
+                      ) : (
+                        <td style={{ padding: '6px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          {isVenta ? (
+                            (() => {
+                              const isPaid = lead.commissionData?.advisorStatus === 'pagado';
+                              const amt = Number(lead.commissionData?.advisorAmount) || 500;
+                              const paidDateRaw = lead.commissionData?.advisorUpdatedAt;
+                              let dateLabel = '';
+                              if (paidDateRaw && /^\d{4}-\d{2}-\d{2}$/.test(String(paidDateRaw))) {
+                                const [yy, mm, dd] = String(paidDateRaw).split('-').map(Number);
+                                dateLabel = new Date(yy, mm - 1, dd).toLocaleDateString('es-PE', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric'
+                                });
+                              }
+                              const tooltip = isPaid
+                                ? `Comisión S/ ${amt.toLocaleString('es-PE')} pagada${dateLabel ? ` el ${dateLabel}` : ''}`
+                                : `Comisión S/ ${amt.toLocaleString('es-PE')} pendiente de pago`;
+
+                              return (
+                                <span
+                                  title={tooltip}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    height: '22px',
+                                    padding: '0 8px',
+                                    borderRadius: '9999px',
+                                    background: isPaid ? '#047857' : '#b45309',
+                                    color: '#ffffff',
+                                    fontSize: '0.67rem',
+                                    fontWeight: 800,
+                                    whiteSpace: 'nowrap',
+                                    cursor: 'default',
+                                    userSelect: 'none'
+                                  }}
+                                >
+                                  {isPaid ? <CheckCircle2 size={10} /> : <Clock size={10} />}
+                                  <span>{isPaid ? 'Pagado' : 'Pendiente'}</span>
+                                </span>
+                              );
+                            })()
+                          ) : (
+                            <span
+                              title="La comisión aplica al cerrar la venta"
+                              style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8' }}
+                            >
+                              —
+                            </span>
+                          )}
                         </td>
                       )}
 

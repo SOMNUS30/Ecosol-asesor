@@ -601,8 +601,23 @@ export default function LeadDetailsDrawer({
                   <Check size={16} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#047857' }}>
-                    Venta Cerrada y Registrada
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#047857' }}>
+                      Venta Cerrada y Registrada
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.66rem',
+                        fontWeight: 800,
+                        padding: '2px 8px',
+                        borderRadius: '9999px',
+                        background: lead.commissionData?.advisorStatus === 'pagado' ? '#047857' : '#b45309',
+                        color: '#ffffff',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      Comisión: {lead.commissionData?.advisorStatus === 'pagado' ? 'Pagado' : 'Pendiente'}
+                    </span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
                     {lead.saleType === 'contado' ? 'Operación al contado completada' : 'Lote vendido con cuota inicial'}
