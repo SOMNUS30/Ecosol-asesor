@@ -44,7 +44,22 @@ const formatSoles = (amount) => {
   })}`;
 };
 
+const isLotezasoLead = (lead) => {
+  if (!lead) return false;
+  const proj = String(lead.project || '').toUpperCase();
+  if (proj.includes('LOTEZASO') && !proj.includes('JARDINES')) return true;
+  if (proj.includes('JARDINES')) return false;
+  const lotId = String(lead.lotId || '').toLowerCase();
+  if (lotId.startsWith('lotz-')) return true;
+  if (lotId.startsWith('jds-')) return false;
+  const interest = String(lead.interest || '').toUpperCase();
+  return interest.includes('LOTEZASO') && !interest.includes('JARDINES');
+};
+
 const computeBartolomeoAmounts = (lead) => {
+  if (!isLotezasoLead(lead)) {
+    return { salePrice: 0, total30: 0, part1: 0, part2: 0 };
+  }
   const salePrice = Number(lead.estimatedAmount || lead.lotPrice || 0);
   const total30 = Math.round(salePrice * BARTOLOMEO_RATE * 100) / 100;
   const part1 = Math.min(BARTOLOMEO_PART1_FIXED, total30);
@@ -175,16 +190,20 @@ export default function CommissionsView({
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
   }, [users, leads]);
 
-  // All closed sales enriched with normalized commission data, close date & Bartolomeo 30% breakdown
+  // All closed sales enriched with normalized commission data, close date & Bartolomeo 30% breakdown (Lotezaso only)
   const closedSales = useMemo(() => {
     return leads
       .filter((l) => l.status === 'cerrado')
-      .map((lead) => ({
-        lead,
-        saleDate: getSaleCloseDate(lead),
-        commission: normalizeCommissionData(lead.commissionData),
-        bartolomeoAmounts: computeBartolomeoAmounts(lead)
-      }))
+      .map((lead) => {
+        const isLotezaso = isLotezasoLead(lead);
+        return {
+          lead,
+          isLotezaso,
+          saleDate: getSaleCloseDate(lead),
+          commission: normalizeCommissionData(lead.commissionData),
+          bartolomeoAmounts: computeBartolomeoAmounts(lead)
+        };
+      })
       .sort((a, b) => new Date(b.saleDate || 0).getTime() - new Date(a.saleDate || 0).getTime());
   }, [leads]);
 
@@ -193,10 +212,13 @@ export default function CommissionsView({
   }, [closedSales, dateFilter]);
 
   const filteredRows = useMemo(() => {
-    return dateScopedSales.filter(({ lead, commission }) => {
+    return dateScopedSales.filter(({ lead, isLotezaso, commission }) => {
       if (advisorFilter !== 'all' && lead.advisorId !== advisorFilter) return false;
       if (contractFilter !== 'all' && commission.contractStatus !== contractFilter) return false;
-      if (bartolomeoFilter !== 'all' && commission.bartolomeoStatus !== bartolomeoFilter) return false;
+      if (bartolomeoFilter !== 'all') {
+        if (!isLotezaso) return false;
+        if (commission.bartolomeoStatus !== bartolomeoFilter) return false;
+      }
       if (advisorPayFilter !== 'all' && commission.advisorStatus !== advisorPayFilter) return false;
 
       if (searchTerm.trim()) {
@@ -222,14 +244,18 @@ export default function CommissionsView({
     let totalComisionAsesor = 0;
     let pagadoComisionAsesor = 0;
 
-    dateScopedSales.forEach(({ commission, bartolomeoAmounts }) => {
+    dateScopedSales.forEach(({ isLotezaso, commission, bartolomeoAmounts }) => {
       if (commission.contractStatus === 'entregado') contratosEntregados += 1;
-      if (commission.bartolomeoStatus === 'recibido') bartolomeoRecibido += 1;
-      else bartolomeoPendiente += 1;
 
-      totalBartolomeoMonto += bartolomeoAmounts.total30;
-      if (commission.bartolomeo1 === 'pagado') cobradoBartolomeoMonto += bartolomeoAmounts.part1;
-      if (commission.bartolomeo2 === 'pagado') cobradoBartolomeoMonto += bartolomeoAmounts.part2;
+      // Comisión Bartolomeo aplica únicamente a ventas de Lotezaso
+      if (isLotezaso) {
+        if (commission.bartolomeoStatus === 'recibido') bartolomeoRecibido += 1;
+        else bartolomeoPendiente += 1;
+
+        totalBartolomeoMonto += bartolomeoAmounts.total30;
+        if (commission.bartolomeo1 === 'pagado') cobradoBartolomeoMonto += bartolomeoAmounts.part1;
+        if (commission.bartolomeo2 === 'pagado') cobradoBartolomeoMonto += bartolomeoAmounts.part2;
+      }
 
       const amt = commission.advisorAmount || ADVISOR_COMMISSION_AMOUNT;
       totalComisionAsesor += amt;
@@ -259,6 +285,9 @@ export default function CommissionsView({
   const authorName = currentUser?.name || 'Administrador';
 
   const openEditModal = (lead, commission, field) => {
+    if ((field === 'bartolomeo1' || field === 'bartolomeo2') && !isLotezasoLead(lead)) {
+      return;
+    }
     let currentValue = 'pendiente';
     let currentDate = getTodayLocalYMD();
 
@@ -421,10 +450,10 @@ export default function CommissionsView({
 
   const combinedHistory = useMemo(() => {
     if (!activeHistoryRow) return [];
-    const { commission } = activeHistoryRow;
+    const { commission, isLotezaso } = activeHistoryRow;
     const list = [
       ...commission.contractHistory.map((h) => ({ ...h, category: 'contract' })),
-      ...commission.bartolomeoHistory.map((h) => ({ ...h, category: 'bartolomeo' })),
+      ...(isLotezaso ? commission.bartolomeoHistory.map((h) => ({ ...h, category: 'bartolomeo' })) : []),
       ...commission.advisorHistory.map((h) => ({ ...h, category: 'advisor' }))
     ];
     list.sort((a, b) => {
@@ -507,7 +536,7 @@ export default function CommissionsView({
         <div className="clean-card" style={{ padding: '11px 14px', borderRadius: '13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <div>
             <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Comisión Bartolomeo (30%)
+              Comisión Bartolomeo (Lotezaso 30%)
             </div>
             <div style={{ fontSize: '1.22rem', fontWeight: 800, color: '#047857', lineHeight: 1.2, marginTop: '2px' }}>
               {formatSoles(metrics.totalBartolomeoMonto)}
@@ -659,7 +688,7 @@ export default function CommissionsView({
                   </td>
                 </tr>
               ) : (
-                filteredRows.map(({ lead, commission, bartolomeoAmounts }) => {
+                filteredRows.map(({ lead, isLotezaso, commission, bartolomeoAmounts }) => {
                   const contractMeta = CONTRACT_MAP[commission.contractStatus] || CONTRACT_OPTIONS[0];
                   const isBartolomeoRecibido = commission.bartolomeoStatus === 'recibido';
                   const isB1Paid = commission.bartolomeo1 === 'pagado';
@@ -667,7 +696,7 @@ export default function CommissionsView({
                   const isAdvisorPagado = commission.advisorStatus === 'pagado';
                   const totalHistoryCount =
                     commission.contractHistory.length +
-                    commission.bartolomeoHistory.length +
+                    (isLotezaso ? commission.bartolomeoHistory.length : 0) +
                     commission.advisorHistory.length;
 
                   return (
@@ -735,106 +764,124 @@ export default function CommissionsView({
                         </button>
                       </td>
 
-                      {/* 5. Estado General Comisión Bartolomeo (30% del precio vendido + Recibido/Pendiente) */}
+                      {/* 5. Estado General Comisión Bartolomeo (solo Lotezaso: 30% del precio vendido + Recibido/Pendiente) */}
                       <td style={{ ...tdStyle, textAlign: 'center' }}>
-                        <div
-                          style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px', lineHeight: 1.1 }}
-                          title={`30% sobre venta de ${formatSoles(bartolomeoAmounts.salePrice)}`}
-                        >
-                          <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
-                            {formatSoles(bartolomeoAmounts.total30)}
-                          </span>
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              height: '18px',
-                              padding: '0 7px',
-                              borderRadius: '9999px',
-                              fontSize: '0.63rem',
-                              fontWeight: 800,
-                              background: isBartolomeoRecibido ? '#047857' : '#b45309',
-                              color: '#ffffff',
-                              whiteSpace: 'nowrap'
-                            }}
+                        {isLotezaso ? (
+                          <div
+                            style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px', lineHeight: 1.1 }}
+                            title={`30% sobre venta de ${formatSoles(bartolomeoAmounts.salePrice)}`}
                           >
-                            {isBartolomeoRecibido ? <CheckCircle2 size={9} /> : <Clock size={9} />}
-                            <span>{isBartolomeoRecibido ? 'Recibido' : 'Pendiente'}</span>
+                            <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                              {formatSoles(bartolomeoAmounts.total30)}
+                            </span>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                height: '18px',
+                                padding: '0 7px',
+                                borderRadius: '9999px',
+                                fontSize: '0.63rem',
+                                fontWeight: 800,
+                                background: isBartolomeoRecibido ? '#047857' : '#b45309',
+                                color: '#ffffff',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              {isBartolomeoRecibido ? <CheckCircle2 size={9} /> : <Clock size={9} />}
+                              <span>{isBartolomeoRecibido ? 'Recibido' : 'Pendiente'}</span>
+                            </span>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }} title="Solo aplica para Lotezaso">
+                            —
                           </span>
-                        </div>
+                        )}
                       </td>
 
-                      {/* 6. Bartolomeo 1 (S/ 3,000 fijo + botón independiente con fecha calendario) */}
+                      {/* 6. Bartolomeo 1 (solo Lotezaso: S/ 3,000 fijo + botón independiente con fecha calendario) */}
                       <td style={{ ...tdStyle, textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px', lineHeight: 1.1 }}>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
-                            {formatSoles(bartolomeoAmounts.part1)}
+                        {isLotezaso ? (
+                          <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px', lineHeight: 1.1 }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                              {formatSoles(bartolomeoAmounts.part1)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(lead, commission, 'bartolomeo1')}
+                              title={
+                                commission.bartolomeo1Date
+                                  ? `Fecha: ${formatDisplayDate(commission.bartolomeo1Date)} • Clic para actualizar`
+                                  : 'Clic para actualizar Comisión Bartolomeo 1'
+                              }
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                height: '19px',
+                                padding: '0 7px',
+                                borderRadius: '6px',
+                                border: isB1Paid ? '1px solid #047857' : '1px solid #cbd5e1',
+                                background: isB1Paid ? '#047857' : '#ffffff',
+                                color: isB1Paid ? '#ffffff' : '#475569',
+                                fontSize: '0.64rem',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              <span>{isB1Paid ? 'Pagado' : 'Pendiente'}</span>
+                              <Edit3 size={8} />
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }} title="Solo aplica para Lotezaso">
+                            —
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(lead, commission, 'bartolomeo1')}
-                            title={
-                              commission.bartolomeo1Date
-                                ? `Fecha: ${formatDisplayDate(commission.bartolomeo1Date)} • Clic para actualizar`
-                                : 'Clic para actualizar Comisión Bartolomeo 1'
-                            }
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              height: '19px',
-                              padding: '0 7px',
-                              borderRadius: '6px',
-                              border: isB1Paid ? '1px solid #047857' : '1px solid #cbd5e1',
-                              background: isB1Paid ? '#047857' : '#ffffff',
-                              color: isB1Paid ? '#ffffff' : '#475569',
-                              fontSize: '0.64rem',
-                              fontWeight: 800,
-                              cursor: 'pointer',
-                              whiteSpace: 'nowrap'
-                            }}
-                          >
-                            <span>{isB1Paid ? 'Pagado' : 'Pendiente'}</span>
-                            <Edit3 size={8} />
-                          </button>
-                        </div>
+                        )}
                       </td>
 
-                      {/* 7. Bartolomeo 2 (Saldo restante del 30% + botón independiente con fecha calendario) */}
+                      {/* 7. Bartolomeo 2 (solo Lotezaso: Saldo restante del 30% + botón independiente con fecha calendario) */}
                       <td style={{ ...tdStyle, textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px', lineHeight: 1.1 }}>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
-                            {formatSoles(bartolomeoAmounts.part2)}
+                        {isLotezaso ? (
+                          <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px', lineHeight: 1.1 }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                              {formatSoles(bartolomeoAmounts.part2)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(lead, commission, 'bartolomeo2')}
+                              title={
+                                commission.bartolomeo2Date
+                                  ? `Fecha: ${formatDisplayDate(commission.bartolomeo2Date)} • Clic para actualizar`
+                                  : 'Clic para actualizar Comisión Bartolomeo 2'
+                              }
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                height: '19px',
+                                padding: '0 7px',
+                                borderRadius: '6px',
+                                border: isB2Paid ? '1px solid #047857' : '1px solid #cbd5e1',
+                                background: isB2Paid ? '#047857' : '#ffffff',
+                                color: isB2Paid ? '#ffffff' : '#475569',
+                                fontSize: '0.64rem',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              <span>{isB2Paid ? 'Pagado' : 'Pendiente'}</span>
+                              <Edit3 size={8} />
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }} title="Solo aplica para Lotezaso">
+                            —
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(lead, commission, 'bartolomeo2')}
-                            title={
-                              commission.bartolomeo2Date
-                                ? `Fecha: ${formatDisplayDate(commission.bartolomeo2Date)} • Clic para actualizar`
-                                : 'Clic para actualizar Comisión Bartolomeo 2'
-                            }
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              height: '19px',
-                              padding: '0 7px',
-                              borderRadius: '6px',
-                              border: isB2Paid ? '1px solid #047857' : '1px solid #cbd5e1',
-                              background: isB2Paid ? '#047857' : '#ffffff',
-                              color: isB2Paid ? '#ffffff' : '#475569',
-                              fontSize: '0.64rem',
-                              fontWeight: 800,
-                              cursor: 'pointer',
-                              whiteSpace: 'nowrap'
-                            }}
-                          >
-                            <span>{isB2Paid ? 'Pagado' : 'Pendiente'}</span>
-                            <Edit3 size={8} />
-                          </button>
-                        </div>
+                        )}
                       </td>
 
                       {/* 8. Comisión Asesor — Monto (S/ 500 automático) */}
@@ -1151,22 +1198,24 @@ export default function CommissionsView({
             </div>
 
             {/* Current Status Snapshot */}
-            <div style={{ padding: '10px 18px', borderBottom: '1px solid var(--border-light)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', background: '#ffffff' }}>
+            <div style={{ padding: '10px 18px', borderBottom: '1px solid var(--border-light)', display: 'grid', gridTemplateColumns: activeHistoryRow.isLotezaso ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: '8px', background: '#ffffff' }}>
               <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px', padding: '7px 9px' }}>
                 <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Contrato</div>
                 <div style={{ fontSize: '0.73rem', fontWeight: 800, color: CONTRACT_MAP[activeHistoryRow.commission.contractStatus]?.bg || '#0f172a', marginTop: '2px' }}>
                   {CONTRACT_MAP[activeHistoryRow.commission.contractStatus]?.label}
                 </div>
               </div>
-              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px', padding: '7px 9px' }}>
-                <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Bartolomeo (30%)</div>
-                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: activeHistoryRow.commission.bartolomeoStatus === 'recibido' ? '#047857' : '#b45309', marginTop: '2px' }}>
-                  {formatSoles(activeHistoryRow.bartolomeoAmounts.total30)} — {activeHistoryRow.commission.bartolomeoStatus === 'recibido' ? 'Recibido' : 'Pendiente'}
+              {activeHistoryRow.isLotezaso && (
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px', padding: '7px 9px' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Bartolomeo (30%)</div>
+                  <div style={{ fontSize: '0.73rem', fontWeight: 800, color: activeHistoryRow.commission.bartolomeoStatus === 'recibido' ? '#047857' : '#b45309', marginTop: '2px' }}>
+                    {formatSoles(activeHistoryRow.bartolomeoAmounts.total30)} — {activeHistoryRow.commission.bartolomeoStatus === 'recibido' ? 'Recibido' : 'Pendiente'}
+                  </div>
+                  <div style={{ fontSize: '0.64rem', color: '#64748b', fontWeight: 600, marginTop: '1px' }}>
+                    1: {formatSoles(activeHistoryRow.bartolomeoAmounts.part1)} • 2: {formatSoles(activeHistoryRow.bartolomeoAmounts.part2)}
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.64rem', color: '#64748b', fontWeight: 600, marginTop: '1px' }}>
-                  1: {formatSoles(activeHistoryRow.bartolomeoAmounts.part1)} • 2: {formatSoles(activeHistoryRow.bartolomeoAmounts.part2)}
-                </div>
-              </div>
+              )}
               <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px', padding: '7px 9px' }}>
                 <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Comisión Asesor</div>
                 <div style={{ fontSize: '0.73rem', fontWeight: 800, color: activeHistoryRow.commission.advisorStatus === 'pagado' ? '#047857' : '#b45309', marginTop: '2px' }}>
@@ -1179,9 +1228,18 @@ export default function CommissionsView({
             <div style={{ padding: '9px 18px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {[
-                  { id: 'all', label: 'Todo', count: activeHistoryRow.commission.contractHistory.length + activeHistoryRow.commission.bartolomeoHistory.length + activeHistoryRow.commission.advisorHistory.length },
+                  {
+                    id: 'all',
+                    label: 'Todo',
+                    count:
+                      activeHistoryRow.commission.contractHistory.length +
+                      (activeHistoryRow.isLotezaso ? activeHistoryRow.commission.bartolomeoHistory.length : 0) +
+                      activeHistoryRow.commission.advisorHistory.length
+                  },
                   { id: 'contract', label: 'Contrato', count: activeHistoryRow.commission.contractHistory.length },
-                  { id: 'bartolomeo', label: 'Com. Bartolomeo', count: activeHistoryRow.commission.bartolomeoHistory.length },
+                  ...(activeHistoryRow.isLotezaso
+                    ? [{ id: 'bartolomeo', label: 'Com. Bartolomeo', count: activeHistoryRow.commission.bartolomeoHistory.length }]
+                    : []),
                   { id: 'advisor', label: 'Com. Asesor', count: activeHistoryRow.commission.advisorHistory.length }
                 ].map((t) => {
                   const active = historyTab === t.id;
