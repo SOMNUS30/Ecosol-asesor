@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { JARDINES_DEL_SOL_LOTS } from '../data/jardinesDelSolLots';
 import { LOTEZASO_LOTS } from '../data/lotezasoLots';
+import { resolveSingleLeadProject } from '../services/convenioPdfService';
 
 export default function LeadActivityModal({
   isOpen,
@@ -60,6 +61,15 @@ export default function LeadActivityModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Proyecto bloqueado si el lead pertenece exclusivamente a Jardines del Sol o a Lotezaso
+  const lockedProjectType = resolveSingleLeadProject(lead);
+  const lockedProjectKey =
+    lockedProjectType === 'lotezaso'
+      ? 'LOTEZASO'
+      : lockedProjectType === 'ecosol'
+        ? 'JARDINES DEL SOL'
+        : null;
+
   // Reset or initialize state when opening modal or lead changes
   useEffect(() => {
     if (isOpen && lead) {
@@ -72,9 +82,11 @@ export default function LeadActivityModal({
       else if (initialType === 'cierre') status = 'cerrado';
       setNewStatus(status);
 
-      // Detect project
+      // Detect project (locked to lead's single project when applicable)
       const leadProj = (lead.project || lead.interest || '').toUpperCase();
-      const detectedProject = leadProj.includes('LOTEZASO') ? 'LOTEZASO' : 'JARDINES DEL SOL';
+      const detectedProject =
+        lockedProjectKey ||
+        (leadProj.includes('LOTEZASO') ? 'LOTEZASO' : 'JARDINES DEL SOL');
       setSelectedProject(detectedProject);
 
       const initialMz = lead.mz ? String(lead.mz) : '';
@@ -156,6 +168,7 @@ export default function LeadActivityModal({
   }, [currentProjectLots, mzSearch, loteSearch, newStatus]);
 
   const handleProjectChange = (proj) => {
+    if (lockedProjectKey && proj !== lockedProjectKey) return;
     setSelectedProject(proj);
     setSelectedLot(null);
     setPriceManuallyEdited(false);
@@ -617,51 +630,73 @@ export default function LeadActivityModal({
                   </span>
                 </div>
 
-                {/* Selector de Proyecto: Jardines Verde (#047857), Lotezaso Naranja (#c2410c), Colores Sólidos */}
+                {/* Proyecto Inmobiliario: si el lead pertenece a un proyecto único, mostrar SOLO ese inventario */}
                 <div>
                   <label style={{ fontSize: '0.76rem', fontWeight: 800, color: '#334155', marginBottom: '6px', display: 'block' }}>
                     Proyecto Inmobiliario
                   </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleProjectChange('JARDINES DEL SOL')}
+                  {lockedProjectKey ? (
+                    <div
                       style={{
                         padding: '10px 14px',
                         borderRadius: '12px',
-                        border: '2px solid #047857',
-                        background: selectedProject === 'JARDINES DEL SOL' ? '#047857' : '#ffffff',
-                        color: selectedProject === 'JARDINES DEL SOL' ? '#ffffff' : '#047857',
+                        border: `2px solid ${lockedProjectKey === 'LOTEZASO' ? '#c2410c' : '#047857'}`,
+                        background: lockedProjectKey === 'LOTEZASO' ? '#c2410c' : '#047857',
+                        color: '#ffffff',
                         fontWeight: 800,
                         fontSize: '0.85rem',
-                        cursor: 'pointer',
                         textAlign: 'center',
-                        transition: 'all 0.15s ease',
-                        boxShadow: selectedProject === 'JARDINES DEL SOL' ? '0 3px 10px rgba(4, 120, 87, 0.3)' : 'none'
+                        boxShadow: lockedProjectKey === 'LOTEZASO'
+                          ? '0 3px 10px rgba(194, 65, 12, 0.28)'
+                          : '0 3px 10px rgba(4, 120, 87, 0.28)'
                       }}
                     >
-                      Jardines del Sol ({jardinesData.length} lotes)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleProjectChange('LOTEZASO')}
-                      style={{
-                        padding: '10px 14px',
-                        borderRadius: '12px',
-                        border: '2px solid #c2410c',
-                        background: selectedProject === 'LOTEZASO' ? '#c2410c' : '#ffffff',
-                        color: selectedProject === 'LOTEZASO' ? '#ffffff' : '#c2410c',
-                        fontWeight: 800,
-                        fontSize: '0.85rem',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                        transition: 'all 0.15s ease',
-                        boxShadow: selectedProject === 'LOTEZASO' ? '0 3px 10px rgba(194, 65, 12, 0.3)' : 'none'
-                      }}
-                    >
-                      Lotezaso ({lotezasoData.length} lotes)
-                    </button>
-                  </div>
+                      {lockedProjectKey === 'LOTEZASO'
+                        ? `Lotezaso (${lotezasoData.length} lotes)`
+                        : `Jardines del Sol (${jardinesData.length} lotes)`}
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleProjectChange('JARDINES DEL SOL')}
+                        style={{
+                          padding: '10px 14px',
+                          borderRadius: '12px',
+                          border: '2px solid #047857',
+                          background: selectedProject === 'JARDINES DEL SOL' ? '#047857' : '#ffffff',
+                          color: selectedProject === 'JARDINES DEL SOL' ? '#ffffff' : '#047857',
+                          fontWeight: 800,
+                          fontSize: '0.85rem',
+                          cursor: 'pointer',
+                          textAlign: 'center',
+                          transition: 'all 0.15s ease',
+                          boxShadow: selectedProject === 'JARDINES DEL SOL' ? '0 3px 10px rgba(4, 120, 87, 0.3)' : 'none'
+                        }}
+                      >
+                        Jardines del Sol ({jardinesData.length} lotes)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleProjectChange('LOTEZASO')}
+                        style={{
+                          padding: '10px 14px',
+                          borderRadius: '12px',
+                          border: '2px solid #c2410c',
+                          background: selectedProject === 'LOTEZASO' ? '#c2410c' : '#ffffff',
+                          color: selectedProject === 'LOTEZASO' ? '#ffffff' : '#c2410c',
+                          fontWeight: 800,
+                          fontSize: '0.85rem',
+                          cursor: 'pointer',
+                          textAlign: 'center',
+                          transition: 'all 0.15s ease',
+                          boxShadow: selectedProject === 'LOTEZASO' ? '0 3px 10px rgba(194, 65, 12, 0.3)' : 'none'
+                        }}
+                      >
+                        Lotezaso ({lotezasoData.length} lotes)
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Buscadores independientes de Manzana y Lote */}
