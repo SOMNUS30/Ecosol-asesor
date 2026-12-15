@@ -319,6 +319,11 @@ END $$;
 -- ============================================================================
 -- 12. REALTIME EN SUPABASE (SINCRONIZACIÓN EN VIVO ENTRE ADMIN Y ASESORES)
 -- ============================================================================
+ALTER TABLE public.leads REPLICA IDENTITY FULL;
+ALTER TABLE public.lead_activities REPLICA IDENTITY FULL;
+ALTER TABLE public.messages REPLICA IDENTITY FULL;
+ALTER TABLE public.lot_inventories REPLICA IDENTITY FULL;
+
 DO $$
 DECLARE
     tbl TEXT;

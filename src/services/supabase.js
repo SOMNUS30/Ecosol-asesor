@@ -1074,6 +1074,51 @@ export const supabaseService = {
     return result;
   },
 
+  // Descarga solo los inventarios cuyo updated_at cambió (ahorro >90% de Egress en Supabase Free)
+  async getLotInventoriesIfChanged(knownMeta = {}) {
+    if (!supabase) return null;
+    const { data: metaRows, error: metaError } = await supabase
+      .from('lot_inventories')
+      .select('project, updated_at');
+
+    if (metaError) {
+      console.warn('No se pudo leer lot_inventories de Supabase (se usa catálogo local):', metaError.message);
+      return null;
+    }
+
+    const presentProjects = new Set((metaRows || []).map((r) => r.project).filter(Boolean));
+    const projectsToFetch = (metaRows || [])
+      .filter((r) => r.project && (!knownMeta[r.project]?.updatedAt || knownMeta[r.project].updatedAt !== r.updated_at))
+      .map((r) => r.project);
+
+    if (projectsToFetch.length === 0) {
+      return { unchanged: true, presentProjects: Array.from(presentProjects) };
+    }
+
+    const { data, error } = await supabase
+      .from('lot_inventories')
+      .select('project, lots, total_count, updated_by, updated_at')
+      .in('project', projectsToFetch);
+
+    if (error) {
+      console.warn('Error descargando inventarios actualizados de Supabase:', error.message);
+      return null;
+    }
+
+    const result = { presentProjects: Array.from(presentProjects) };
+    (data || []).forEach((row) => {
+      if (row.project && Array.isArray(row.lots) && row.lots.length > 0) {
+        result[row.project] = {
+          lots: row.lots,
+          totalCount: row.total_count || row.lots.length,
+          updatedBy: row.updated_by || 'Administrador',
+          updatedAt: row.updated_at
+        };
+      }
+    });
+    return result;
+  },
+
   async saveLotInventory(project, lots, updatedBy = 'Administrador') {
     if (!supabase) return null;
     const now = new Date().toISOString();
@@ -1187,10 +1232,11 @@ export const supabaseService = {
   },
 
   // --- 7. REALTIME SUBSCRIPTIONS (INCREMENTAL PARA MÍNIMO CONSUMO DE EGRESS) ---
-  subscribeToRealtime({ onLeadDelta, onMessageDelta, onLeads, onMessages, onUsers, onCampaigns, onCompanySettings, onLotInventories } = {}) {
+  subscribeToRealtime({ onLeadDelta, onMessageDelta, onLeads, onMessages, onUsers, onCampaigns, onCompanySettings, onLotInventories, onReconnect } = {}) {
     if (!supabase) return () => {};
 
     const timers = {};
+    let hadSubscribedOnce = false;
     const debounce = (key, fn, delay = 250) => {
       if (timers[key]) clearTimeout(timers[key]);
       timers[key] = setTimeout(fn, delay);
@@ -1202,7 +1248,15 @@ export const supabaseService = {
         if (onLeadDelta) {
           if (payload.eventType === 'DELETE') {
             const deletedId = payload.old?.id;
-            if (deletedId) onLeadDelta({ event: 'DELETE', id: deletedId });
+            if (deletedId) {
+              onLeadDelta({ event: 'DELETE', id: deletedId });
+            } else if (onLeads) {
+              // Respaldo si Postgres no tenía REPLICA IDENTITY FULL en DELETE
+              debounce('leads', async () => {
+                const data = await supabaseService.getLeads();
+                if (data !== null) onLeads(data);
+              }, 150);
+            }
             return;
           }
           const changedId = payload.new?.id;
@@ -1275,7 +1329,14 @@ export const supabaseService = {
           if (data !== null) onLotInventories(data);
         });
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          if (hadSubscribedOnce && onReconnect) {
+            onReconnect();
+          }
+          hadSubscribedOnce = true;
+        }
+      });
 
     return () => {
       Object.values(timers).forEach(clearTimeout);

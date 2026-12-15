@@ -106,6 +106,9 @@ export default function App() {
   const toastTimeoutRef = useRef(null);
   const currentUserRef = useRef(currentUser);
   currentUserRef.current = currentUser;
+  const inventoryMetaRef = useRef(inventoryMeta);
+  inventoryMetaRef.current = inventoryMeta;
+  const lastFullSyncRef = useRef(0);
 
   const handleQuoteLotFromPlan = useCallback((lot) => {
     setPreselectedQuoteLot(lot);
@@ -137,9 +140,13 @@ export default function App() {
     });
   }, [showToast]);
 
-  const applyLotInventories = useCallback((inventoriesMap) => {
+  const applyLotInventories = useCallback((inventoriesMap, isFullSync = false) => {
     if (!inventoriesMap) return;
+    const presentSet = Array.isArray(inventoriesMap.presentProjects)
+      ? new Set(inventoriesMap.presentProjects)
+      : null;
     const meta = {};
+
     if (inventoriesMap['JARDINES DEL SOL']?.lots?.length > 0) {
       setJardinesLots(inventoriesMap['JARDINES DEL SOL'].lots);
       safeCacheSet(INV_JARDINES_KEY, inventoriesMap['JARDINES DEL SOL'].lots);
@@ -147,7 +154,12 @@ export default function App() {
         updatedAt: inventoriesMap['JARDINES DEL SOL'].updatedAt,
         updatedBy: inventoriesMap['JARDINES DEL SOL'].updatedBy
       };
+    } else if (isFullSync && (!presentSet || !presentSet.has('JARDINES DEL SOL'))) {
+      // Evitar que una caché vieja en localStorage de un asesor muestre lotes vendidos que ya no existen en la nube
+      setJardinesLots(JARDINES_DEL_SOL_LOTS);
+      try { localStorage.removeItem(INV_JARDINES_KEY); } catch { /* ignore */ }
     }
+
     if (inventoriesMap['LOTEZASO']?.lots?.length > 0) {
       setLotezasoLots(inventoriesMap['LOTEZASO'].lots);
       safeCacheSet(INV_LOTEZASO_KEY, inventoriesMap['LOTEZASO'].lots);
@@ -155,15 +167,20 @@ export default function App() {
         updatedAt: inventoriesMap['LOTEZASO'].updatedAt,
         updatedBy: inventoriesMap['LOTEZASO'].updatedBy
       };
+    } else if (isFullSync && (!presentSet || !presentSet.has('LOTEZASO'))) {
+      setLotezasoLots(LOTEZASO_LOTS);
+      try { localStorage.removeItem(INV_LOTEZASO_KEY); } catch { /* ignore */ }
     }
+
     if (Object.keys(meta).length > 0) {
       setInventoryMeta(prev => ({ ...prev, ...meta }));
     }
   }, []);
 
-  // Carga inicial completa desde Supabase
+  // Carga inicial / reconciliación optimizada desde Supabase (bajo consumo de Egress)
   const syncWithSupabase = useCallback(async (showFeedback = false) => {
     if (!CLOUD_ENABLED) return;
+    lastFullSyncRef.current = Date.now();
     setIsSyncingCloud(true);
     try {
       await supabaseService.seedInitialDataIfEmpty();
@@ -173,7 +190,9 @@ export default function App() {
         supabaseService.getMessages(),
         supabaseService.getCompanySettings(),
         supabaseService.getCampaigns(),
-        supabaseService.getLotInventories()
+        showFeedback
+          ? supabaseService.getLotInventories()
+          : supabaseService.getLotInventoriesIfChanged(inventoryMetaRef.current)
       ]);
 
       if (sbUsers !== null) {
@@ -198,7 +217,7 @@ export default function App() {
         safeCacheSet('ecosol_campaigns', sbCampaigns);
       }
       if (sbInventories) {
-        applyLotInventories(sbInventories);
+        applyLotInventories(sbInventories, true);
       }
       if (showFeedback) {
         showToast('Datos sincronizados con Supabase');
@@ -235,9 +254,43 @@ export default function App() {
     if (!CLOUD_ENABLED) return;
 
     let isMounted = true;
+    let lastAutoSyncAt = Date.now();
     syncWithSupabase(false);
 
+    const triggerCloudRefreshIfStale = (minIntervalMs = 12000) => {
+      if (!isMounted) return;
+      const now = Date.now();
+      if (now - lastAutoSyncAt < minIntervalMs) return;
+      lastAutoSyncAt = now;
+      syncWithSupabase(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        // Reconciliación silenciosa solo si pasaron >= 5 min (Realtime mantiene todo en vivo mientras tanto)
+        triggerCloudRefreshIfStale(300000);
+      }
+    };
+    const handleOnline = () => {
+      triggerCloudRefreshIfStale(15000);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('online', handleOnline);
+
     const unsubscribe = supabaseService.subscribeToRealtime({
+      onLeads: (freshLeads) => {
+        if (!isMounted || !Array.isArray(freshLeads)) return;
+        setLeads(freshLeads);
+        safeCacheSet('ecosol_leads', freshLeads);
+        setSelectedLead(prev => (prev ? (freshLeads.find(l => l.id === prev.id) || null) : null));
+        setChecklistLead(prev => (prev ? (freshLeads.find(l => l.id === prev.id) || null) : null));
+        setConvenioLead(prev => (prev ? (freshLeads.find(l => l.id === prev.id) || null) : null));
+        setExpedienteLead(prev => (prev ? (freshLeads.find(l => l.id === prev.id) || null) : null));
+      },
+      onReconnect: () => {
+        triggerCloudRefreshIfStale(3000);
+      },
       onLeadDelta: ({ event, id, lead }) => {
         if (!isMounted) return;
         setLeads(prev => {
@@ -321,6 +374,8 @@ export default function App() {
 
     return () => {
       isMounted = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('online', handleOnline);
       unsubscribe();
     };
   }, [syncWithSupabase, syncSessionWithUsers, applyLotInventories]);
@@ -344,6 +399,9 @@ export default function App() {
     setCurrentUser(user);
     setCurrentTab(user.role === 'admin' ? 'dashboard' : 'leads');
     showToast(`Bienvenido, ${user.name}`);
+    if (CLOUD_ENABLED && Date.now() - lastFullSyncRef.current > 30000) {
+      syncWithSupabase(false);
+    }
   };
 
   const handleLogout = () => {
@@ -542,7 +600,58 @@ export default function App() {
     }
   };
 
+  // Helper centralizado para actualizar y sincronizar en Supabase el estado de un lote (VENDIDO <-> DISPONIBLE)
+  const syncSingleLotEstadoInCloud = useCallback((projectText, mz, lote, lotId, nextEstado, actorName = 'Sistema') => {
+    if (!mz || lote === undefined || lote === null || String(lote).trim() === '') return false;
+    const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+    const qMz = normMzKey(mz);
+    const qLote = String(lote).trim();
+    const isLotezaso = String(projectText || '').toUpperCase().includes('LOTEZASO');
+    const projectKey = isLotezaso ? 'LOTEZASO' : 'JARDINES DEL SOL';
+    const sourceList = isLotezaso ? lotezasoLots : jardinesLots;
+
+    let lotMatched = false;
+    let statusChanged = false;
+    const nextLots = sourceList.map((lot) => {
+      const sameLot =
+        (lotId && lot.id === lotId) ||
+        (normMzKey(lot.mz) === qMz && String(lot.lote).trim() === qLote);
+      if (sameLot) {
+        lotMatched = true;
+        if (String(lot.estado || '').toUpperCase() !== nextEstado) {
+          statusChanged = true;
+          return { ...lot, estado: nextEstado };
+        }
+      }
+      return lot;
+    });
+
+    if (!lotMatched || !statusChanged) return false;
+
+    const nowIso = new Date().toISOString();
+    if (isLotezaso) {
+      setLotezasoLots(nextLots);
+      safeCacheSet(INV_LOTEZASO_KEY, nextLots);
+    } else {
+      setJardinesLots(nextLots);
+      safeCacheSet(INV_JARDINES_KEY, nextLots);
+    }
+    setInventoryMeta(prev => ({
+      ...prev,
+      [projectKey]: { updatedAt: nowIso, updatedBy: actorName }
+    }));
+
+    if (CLOUD_ENABLED) {
+      supabaseService.saveLotInventory(projectKey, nextLots, actorName).catch(err => {
+        console.error(`Error sincronizando estado ${nextEstado} del lote ${mz}-${lote} en Supabase:`, err);
+        showToast('Error al sincronizar el estado del lote en la nube (Supabase)');
+      });
+    }
+    return true;
+  }, [lotezasoLots, jardinesLots, showToast]);
+
   const handleSaveActivity = (leadId, activityData) => {
+    const previousLead = leads.find(l => l.id === leadId);
     const stampedActivity = {
       id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       date: new Date().toISOString(),
@@ -555,53 +664,46 @@ export default function App() {
       setSelectedLead(updatedLead);
     }
 
+    const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+    const actorName = currentUser?.name || 'Asesor';
+
+    const isLotOccupiedByAnotherClosedLead = (projText, mzVal, loteVal) => {
+      const wantLotz = String(projText || '').toUpperCase().includes('LOTEZASO');
+      const wantMz = normMzKey(mzVal);
+      const wantLote = String(loteVal ?? '').trim();
+      return leads.some((other) => {
+        if (other.id === leadId || other.status !== 'cerrado') return false;
+        const otherLotz = String(other.project || other.interest || '').toUpperCase().includes('LOTEZASO');
+        return otherLotz === wantLotz && normMzKey(other.mz) === wantMz && String(other.lote ?? '').trim() === wantLote;
+      });
+    };
+
+    // Si el lead estaba CERRADO y se revierte a otro estado o cambia de lote, liberar el lote anterior en la nube
+    if (previousLead?.status === 'cerrado' && previousLead.mz && previousLead.lote !== undefined && previousLead.lote !== null) {
+      const nextStatus = activityData.newStatus || updatedLead?.status;
+      const nextProj = activityData.project || updatedLead?.project || previousLead.project;
+      const nextMz = activityData.mz ?? updatedLead?.mz;
+      const nextLote = activityData.lote ?? updatedLead?.lote;
+      const changedLot =
+        normMzKey(previousLead.mz) !== normMzKey(nextMz) ||
+        String(previousLead.lote).trim() !== String(nextLote ?? '').trim() ||
+        String(previousLead.project || '').toUpperCase().includes('LOTEZASO') !== String(nextProj || '').toUpperCase().includes('LOTEZASO');
+
+      if (nextStatus !== 'cerrado' || changedLot) {
+        const prevProj = previousLead.project || previousLead.interest || '';
+        if (!isLotOccupiedByAnotherClosedLead(prevProj, previousLead.mz, previousLead.lote)) {
+          syncSingleLotEstadoInCloud(prevProj, previousLead.mz, previousLead.lote, previousLead.lotId, 'DISPONIBLE', actorName);
+        }
+      }
+    }
+
     // Si se cerró una venta, marcar automáticamente el lote como VENDIDO en el inventario del Cotizador y Supabase
     if (activityData.newStatus === 'cerrado') {
       const targetProj = String(activityData.project || updatedLead?.project || '').toUpperCase();
       const targetMz = activityData.mz ?? updatedLead?.mz;
       const targetLote = activityData.lote ?? updatedLead?.lote;
-      const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
-
-      if (targetMz && targetLote !== undefined && targetLote !== null && String(targetLote).trim() !== '') {
-        const qMz = normMzKey(targetMz);
-        const qLote = String(targetLote).trim();
-        const isLotezaso = targetProj.includes('LOTEZASO');
-        const projectKey = isLotezaso ? 'LOTEZASO' : 'JARDINES DEL SOL';
-        const sourceList = isLotezaso ? lotezasoLots : jardinesLots;
-
-        let lotMatched = false;
-        const nextLots = sourceList.map((lot) => {
-          const sameLot =
-            (activityData.lotId && lot.id === activityData.lotId) ||
-            (normMzKey(lot.mz) === qMz && String(lot.lote).trim() === qLote);
-          if (sameLot) {
-            lotMatched = true;
-            return { ...lot, estado: 'VENDIDO' };
-          }
-          return lot;
-        });
-
-        if (lotMatched) {
-          const nowIso = new Date().toISOString();
-          if (isLotezaso) {
-            setLotezasoLots(nextLots);
-            safeCacheSet(INV_LOTEZASO_KEY, nextLots);
-          } else {
-            setJardinesLots(nextLots);
-            safeCacheSet(INV_JARDINES_KEY, nextLots);
-          }
-          setInventoryMeta(prev => ({
-            ...prev,
-            [projectKey]: { updatedAt: nowIso, updatedBy: currentUser?.name || 'Asesor' }
-          }));
-          if (CLOUD_ENABLED) {
-            supabaseService.saveLotInventory(projectKey, nextLots, currentUser?.name || 'Asesor').catch(err => {
-              console.error('Error actualizando estado VENDIDO del lote en Supabase:', err);
-            });
-          }
-        }
-      }
-      showToast('Venta cerrada guardada y lote marcado como VENDIDO en el inventario');
+      syncSingleLotEstadoInCloud(targetProj, targetMz, targetLote, activityData.lotId || updatedLead?.lotId, 'VENDIDO', actorName);
+      showToast('Venta cerrada guardada y lote marcado como VENDIDO en la nube');
     } else if (activityData.newStatus === 'separado') {
       showToast('Separación guardada');
     } else {
@@ -764,13 +866,50 @@ export default function App() {
       return;
     }
 
+    // Si el lead eliminado tenía un lote vendido o separado, liberarlo en el inventario en la nube (si ningún otro lead cerrado lo ocupa)
+    let releasedLot = false;
+    if (
+      (targetLead.status === 'cerrado' || targetLead.status === 'separado') &&
+      targetLead.mz &&
+      targetLead.lote !== undefined &&
+      targetLead.lote !== null &&
+      String(targetLead.lote).trim() !== ''
+    ) {
+      const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
+      const targetProj = String(targetLead.project || targetLead.interest || '').toUpperCase();
+      const targetIsLotz = targetProj.includes('LOTEZASO');
+      const targetMz = normMzKey(targetLead.mz);
+      const targetLoteStr = String(targetLead.lote).trim();
+
+      const occupiedByOtherClosed = leads.some((other) => {
+        if (other.id === leadId || other.status !== 'cerrado') return false;
+        const otherIsLotz = String(other.project || other.interest || '').toUpperCase().includes('LOTEZASO');
+        return otherIsLotz === targetIsLotz && normMzKey(other.mz) === targetMz && String(other.lote ?? '').trim() === targetLoteStr;
+      });
+
+      if (!occupiedByOtherClosed) {
+        releasedLot = syncSingleLotEstadoInCloud(
+          targetProj,
+          targetLead.mz,
+          targetLead.lote,
+          targetLead.lotId,
+          'DISPONIBLE',
+          currentUser?.name || 'Administrador'
+        );
+      }
+    }
+
     storage.deleteLead(leadId);
     setLeads(prev => prev.filter(l => l.id !== leadId));
     setMessages(prev => prev.filter(m => m.leadId !== leadId));
     if (selectedLead && selectedLead.id === leadId) {
       setSelectedLead(null);
     }
-    showToast(`Prospecto "${targetLead?.clientName || 'Lead'}" eliminado del sistema`);
+    showToast(
+      releasedLot
+        ? `Prospecto "${targetLead?.clientName || 'Lead'}" eliminado y lote Mz ${targetLead.mz}-${targetLead.lote} liberado en la nube`
+        : `Prospecto "${targetLead?.clientName || 'Lead'}" eliminado del sistema`
+    );
 
     if (CLOUD_ENABLED) {
       supabaseService.deleteLead(leadId).catch(err => {
@@ -894,28 +1033,40 @@ export default function App() {
     }
   }, [leads, showToast]);
 
-  // Sincronizar en vivo cualquier venta cerrada en el CRM como VENDIDO en los catálogos del Cotizador y Planos
+  // Sincronizar en vivo cualquier venta cerrada (VENDIDO) o separación (RESERVADO) del CRM en los catálogos del Cotizador y Planos
   const { effectiveJardinesLots, effectiveLotezasoLots } = useMemo(() => {
     const normMzKey = (v) => String(v || '').trim().toUpperCase().replace(/[´’`]/g, "'");
     const soldJardines = new Set();
     const soldLotezaso = new Set();
+    const reservedJardines = new Set();
+    const reservedLotezaso = new Set();
 
     leads.forEach((l) => {
-      if (l.status !== 'cerrado' || !l.mz || l.lote === undefined || l.lote === null || l.lote === '') return;
+      if ((l.status !== 'cerrado' && l.status !== 'separado') || !l.mz || l.lote === undefined || l.lote === null || l.lote === '') return;
       const key = `${normMzKey(l.mz)}|${String(l.lote).trim()}`;
       const proj = String(l.project || l.interest || '').toUpperCase();
-      if (proj.includes('LOTEZASO')) soldLotezaso.add(key);
-      else soldJardines.add(key);
+      if (l.status === 'cerrado') {
+        if (proj.includes('LOTEZASO')) soldLotezaso.add(key);
+        else soldJardines.add(key);
+      } else if (l.status === 'separado') {
+        if (proj.includes('LOTEZASO')) reservedLotezaso.add(key);
+        else reservedJardines.add(key);
+      }
     });
 
-    const applySold = (list, soldSet) => {
-      if (soldSet.size === 0) return list;
+    const applyOccupancy = (list, soldSet, reservedSet) => {
+      if (soldSet.size === 0 && reservedSet.size === 0) return list;
       let changed = false;
       const mapped = list.map((lot) => {
         const key = `${normMzKey(lot.mz)}|${String(lot.lote).trim()}`;
-        if (soldSet.has(key) && String(lot.estado).toUpperCase() !== 'VENDIDO') {
+        const curEstado = String(lot.estado || '').toUpperCase();
+        if (soldSet.has(key) && curEstado !== 'VENDIDO') {
           changed = true;
           return { ...lot, estado: 'VENDIDO' };
+        }
+        if (!soldSet.has(key) && reservedSet.has(key) && curEstado === 'DISPONIBLE') {
+          changed = true;
+          return { ...lot, estado: 'RESERVADO' };
         }
         return lot;
       });
@@ -923,8 +1074,8 @@ export default function App() {
     };
 
     return {
-      effectiveJardinesLots: applySold(jardinesLots, soldJardines),
-      effectiveLotezasoLots: applySold(lotezasoLots, soldLotezaso)
+      effectiveJardinesLots: applyOccupancy(jardinesLots, soldJardines, reservedJardines),
+      effectiveLotezasoLots: applyOccupancy(lotezasoLots, soldLotezaso, reservedLotezaso)
     };
   }, [jardinesLots, lotezasoLots, leads]);
 
