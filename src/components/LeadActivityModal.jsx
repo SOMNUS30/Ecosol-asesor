@@ -78,8 +78,10 @@ export default function LeadActivityModal({
       setActivityType(actType);
 
       let status = lead.status || 'en_gestion';
-      if (initialType === 'separacion') status = 'separado';
-      else if (initialType === 'cierre') status = 'cerrado';
+      if (actType === 'separacion') status = 'separado';
+      else if (actType === 'cierre') status = 'cerrado';
+      else if (actType === 'descartar') status = 'descartado';
+      else if (status !== 'cerrado' && status !== 'separado') status = 'en_gestion';
       setNewStatus(status);
 
       // Detect project (locked to lead's single project when applicable)
@@ -225,30 +227,6 @@ export default function LeadActivityModal({
         setNewStatus('separado');
       } else {
         setNewStatus('en_gestion');
-      }
-    }
-  };
-
-  // Fully dynamic status dropdown change
-  const handleStatusChange = (status) => {
-    setNewStatus(status);
-    if (status === 'separado') {
-      setActivityType('separacion');
-      if (!depositAmount) setDepositAmount('500');
-      if (selectedLot && (!soldPrice || soldPrice === '0')) {
-        setSoldPrice(String(selectedLot.precio));
-      }
-    } else if (status === 'cerrado') {
-      setActivityType('cierre');
-      if (selectedLot && (!soldPrice || soldPrice === '0')) {
-        setSoldPrice(String(selectedLot.precio));
-      }
-    } else if (status === 'descartado') {
-      setActivityType('descartar');
-    } else {
-      // status is 'nuevo' or 'en_gestion'
-      if (activityType === 'separacion' || activityType === 'cierre' || activityType === 'descartar') {
-        setActivityType('llamada');
       }
     }
   };
@@ -496,70 +474,6 @@ export default function LeadActivityModal({
                   );
                 })}
               </div>
-            </div>
-
-            {/* 2. Selector de Estado del Lead (Sincronizado dinámicamente) */}
-            <div className="form-group" style={{ margin: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <label className="form-label" style={{ margin: 0, fontWeight: 800, color: '#334155' }}>
-                  Actualizar Estado del Lead
-                </label>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.74rem', fontWeight: 800 }}>
-                  {newStatus === 'nuevo' && (
-                    <span style={{ background: '#d97706', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
-                      Nuevo
-                    </span>
-                  )}
-                  {newStatus === 'en_gestion' && (
-                    <span style={{ background: '#2563eb', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
-                      En Gestión
-                    </span>
-                  )}
-                  {newStatus === 'separado' && (
-                    <span style={{ background: '#7e22ce', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
-                      Separado
-                    </span>
-                  )}
-                  {newStatus === 'cerrado' && (
-                    <span style={{ background: '#047857', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
-                      Venta Cerrada
-                    </span>
-                  )}
-                  {newStatus === 'descartado' && (
-                    <span style={{ background: '#64748b', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>
-                      Descartado
-                    </span>
-                  )}
-                </div>
-              </div>
-              <select
-                value={newStatus}
-                onChange={(e) => handleStatusChange(e.target.value)}
-                className="form-select"
-                style={{ fontWeight: 700, borderRadius: '12px', border: '1.5px solid #cbd5e1', color: '#0f172a' }}
-              >
-                {lead.status === 'cerrado' ? (
-                  <>
-                    <option value="cerrado">Venta Cerrada (Completada)</option>
-                    <option value="descartado">Descartado / Anulado</option>
-                  </>
-                ) : lead.status === 'separado' ? (
-                  <>
-                    <option value="separado">Separado (Adelanto de Reserva)</option>
-                    <option value="cerrado">Venta Cerrada (Completada)</option>
-                    <option value="en_gestion">En Gestión / Seguimiento</option>
-                    <option value="descartado">Descartado / Anulado</option>
-                  </>
-                ) : (
-                  <>
-                    <option value="nuevo">Nuevo / Por Contactar</option>
-                    <option value="en_gestion">En Gestión / Contactado</option>
-                    <option value="separado">Separado (Adelanto de Reserva)</option>
-                    <option value="cerrado">Venta Cerrada (Completada)</option>
-                    <option value="descartado">Descartado / No Interesado</option>
-                  </>
-                )}
-              </select>
             </div>
 
             {/* Si el lead ya tiene un lote asignado y solo está registrando una llamada o visita */}
