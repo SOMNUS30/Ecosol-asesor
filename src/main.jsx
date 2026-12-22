@@ -3,6 +3,18 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// Evitar que la ruedita del mouse altere precios o montos en <input type="number"> al hacer scroll
+document.addEventListener(
+  'wheel',
+  () => {
+    const active = document.activeElement;
+    if (active && active.tagName === 'INPUT' && active.type === 'number') {
+      active.blur();
+    }
+  },
+  { capture: true, passive: true }
+);
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
